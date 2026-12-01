@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="Asfalt Rüzgârı: sonsuz otobanda 11 farklı araçla hız, nitro ve yakın geçiş skoru peşinde sürüş oyunu.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Asfalt Rüzgârı">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Asfalt Rüzgârı</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="boot"><b>ASFALT RÜZGÂRI</b><i></i></div>
+<noscript><p style="color:#fff;font:16px system-ui;padding:24px">Oyun için JavaScript gerekir.</p></noscript>
+<canvas id="c"></canvas>
+<div id="safe"></div>
+<div id="ui">
+  <div class="btn" id="left" data-hold="left" role="button" aria-label="Sola"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+  <div class="btn" id="right" data-hold="right" role="button" aria-label="Sağa"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  <div class="btn pedal" id="brake" data-hold="brake" role="button" aria-label="Fren"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>FREN</span></div>
+  <div class="btn pedal" id="nos" data-hold="nos" role="button" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span>NOS</span></div>
+  <div class="btn pedal" id="gas" data-hold="gas" role="button" aria-label="Gaz"><svg viewBox="0 0 24 24"><path d="M6 13l6-6 6 6"/><path d="M6 19l6-6 6 6"/></svg><span>GAZ</span></div>
+  <div class="btn pedal" id="fire" data-tap="fire" role="button" aria-label="Bazuka"><svg viewBox="0 0 24 24"><path d="M12 3c3 3 4.5 7 3 11l-3 3-3-3c-1.500-4 0-8 3-11z"/><path d="M9 16l-2.500 4.500 3.500-1M15 16l2.500 4.500-3.500-1"/></svg><span>ATEŞ</span></div>
+  <div class="btn" id="ps" data-tap="ps" role="button" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></div>
+  <div class="btn" id="mu" data-tap="mu" role="button" aria-label="Ses"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM17 9a4 4 0 010 6"/><path class="slash" d="M4 4l16 16"/></svg></div>
+  <div class="btn" id="fs" data-tap="fs" role="button" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></div>
+</div>
+<script src="js/config.js"></script><script src="js/sprites.js"></script><script src="js/touch.js"></script><script src="js/game.js"></script>
+<script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+// Yeni sürüm yüklenince garajdaysak sayfayı bir kez yenile; oyun sırasında kesme (sonraki açılışta güncellenir)
+const had=!!navigator.serviceWorker.controller;let rl=false;
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&document.documentElement.classList.contains('title')){rl=true;location.reload()}});
+addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body></html>
