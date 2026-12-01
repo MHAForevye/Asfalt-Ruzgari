@@ -1,8 +1,12 @@
 // Asfalt Rüzgârı: tüm ayarlar ve renk şablonu burada
-const CFG={ver:'2.2.1',name:'Asfalt Rüzgârı',lane:80,lanes:4,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
+const CFG={ver:'2.3.0',name:'Asfalt Rüzgârı',lane:80,lanes:4,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
 // Çarpma eşikleri (km/h cinsinden çarpma hızı = çarpışma yönündeki göreli hız)
 // soft altı: hiçbir şey olmaz • soft-hard arası: polis tetiklenir • hard üstü: kaza (oyun biter)
 hit:{soft:30,hard:50},
+// Arkadan çarpılma: kaza yok, sadece savrulma • kick: yana yatma (rad) • push: yanal itme • time: savrulma süresi (sn) • stun: bu sürede direksiyon yetkisi çarpanı
+rear:{kick:.5,push:230,time:.9,stun:.3},
+// Otomatik mesafe freni (ayarlardan açılır/kapanır) • start: frenin devreye girdiği gereken yavaşlama • follow: bu mesafede öndeki aracın hızına eşitler (px)
+assist:{start:60,follow:140},
 // Polis takibi: arkadan tabancayla ateş
 // every: iki atış serisi arası saniye • burst: bir seride kaç mermi • hp: aracı patlatan isabetli mermi sayısı
 // slow: ateş sırasındaki yavaşlatma çarpanı • align: hizalanma toleransı (px) • giveUp: bu mesafeden uzakta polis bırakır

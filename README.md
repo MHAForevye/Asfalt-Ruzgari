@@ -1,6 +1,15 @@
-# Asfalt Rüzgârı v2.2.1
+# Asfalt Rüzgârı v2.3.0
 
 Asfalt Rüzgârı; Canvas tabanlı, çevrimdışı çalışabilen ve bilgisayar/telefon tarayıcılarında oynanabilen sonsuz otoban sürüş oyunudur. Oyun motoru, araç çizimleri ve motor sesleri tarayıcıda üretilir; harici servis veya sunucu gerekmez.
+
+## v2.3.0 yaması (mobil sürüş rahatlığı)
+
+- **Ayarlar paneli** (⚙ tuşu, duraklatma menüsünde AYARLAR, klavyede **O**): ayarlar tarayıcıda saklanır.
+  - **Direksiyon açısı:** %80 / %100 / %130 / %160 / %200. Varsayılan %130. Büyüdükçe sağa-sola dönüş daha açılı ve hızlı olur.
+  - **Gaz modu:** *Basılı tut* (eski davranış) • *Otomatik* (gaz hep açık, sadece direksiyon + fren) • *Kilitli* (GAZ'a bir dokun kilitlenir; tekrar dokun ya da fren yap çözülür).
+  - **Otomatik mesafe freni** (varsayılan açık): şeridinde öndeki araca yaklaşınca hızı kendiliğinden düşer, fren lambaları yanar, araca çarpmadan takip eder. NOS basılıyken veya sen frenlerken devreye girmez.
+- **Arkadan çarpılma:** arkandan gelen araç (polis dahil) artık kazaya yol açmaz; seni yana savurur, kısa süre direksiyon yetkin azalır, hasar görürsün ama oyun bitmez. Ön ve yan çarpmalar eskisi gibi.
+- Ayar değerleri `js/config.js` içinde: `rear` (savrulma şiddeti) ve `assist` (frenin devreye girme eşiği).
 
 ## v2.2.1 yaması (mobil kararlılık ve menüler)
 
@@ -40,13 +49,13 @@ Asfalt Rüzgârı; Canvas tabanlı, çevrimdışı çalışabilen ve bilgisayar/
 - Fren: **S**, **↓** veya **Boşluk**
 - Nitro: **Shift**
 - Bazuka (polis aracı): **F** veya **E**
-- Duraklat: **P** veya **Esc** • Ses: **M**
+- Duraklat: **P** veya **Esc** • Ayarlar: **O** • Ses: **M**
 - Garajda araç seçimi: **← / →** • Başlat: **Enter** veya **Boşluk**
 
 ### Telefon / tablet
 - Sol alttaki iki tuşla direksiyon; sağ alttaki büyük **GAZ**, yanındaki **FREN** ve üstündeki **NOS** tuşlarıyla sürüş.
 - Birden fazla tuşa aynı anda basılabilir. Parmağı basılı tutarken başka tuşa kaydırmak da desteklenir.
-- Sağ üstte ses, duraklatma ve desteklenen tarayıcılarda tam ekran tuşları bulunur.
+- Sağ üstte ayarlar, ses, duraklatma ve desteklenen tarayıcılarda tam ekran tuşları bulunur.
 - Hem **yatay** hem **dikey** kullanım desteklenir; ekran döndürüldüğünde kontroller yeniden konumlanır.
 
 ## Oyun sistemleri
@@ -78,6 +87,7 @@ Proje klasöründe `python -m http.server 8000` komutunu çalıştırıp `http:/
 - `js/config.js`: fizik ve oyun ayarları
 - `js/sprites.js`: araç çizimleri, performans ve motor ses profilleri
 - `js/touch.js`: çoklu dokunma yönetimi
+- `js/settings.js`: ayarlar paneli (direksiyon açısı, gaz modu, mesafe freni)
 - `js/game.js`: fizik, ses, trafik, kamera ve oyun arayüzü
 - `sw.js`: çevrimdışı önbellek
 - `manifest.webmanifest`, ikonlar: PWA kurulumu
