@@ -1,6 +1,15 @@
-# Asfalt Rüzgârı v2.3.0
+# Asfalt Rüzgârı v2.6.0
 
 Asfalt Rüzgârı; Canvas tabanlı, çevrimdışı çalışabilen ve bilgisayar/telefon tarayıcılarında oynanabilen sonsuz otoban sürüş oyunudur. Oyun motoru, araç çizimleri ve motor sesleri tarayıcıda üretilir; harici servis veya sunucu gerekmez.
+
+## v2.4.0 yaması (nadir bomba nakliyesi olayı)
+
+- Trafikte çok düşük olasılıkla açık kasasında patlayıcı yükü görünen özel bir bomba nakliye tırı belirir.
+- Tır oyuncuya yaklaşırken arkasından kırmızı kaçak tır gelir ve aynı şeritte nakliye tırına çarpar.
+- Patlama yakın şeritlerdeki bot araçları ağır hasarlı enkazlara dönüştürür; araçlar savrulur, kendi ekseninde takla atar ve duman çıkarır.
+- Patlama oyuncuya çok yakınsa oyuncu aracının canından en az yarısı gider; araç yavaşlar ve yana savrulur.
+- Patlama anında ekran kısa süre grileşir, dalgalanma bantları görünür, güçlü kamera sarsıntısı, flaş, parçacık, ses ve titreşim efekti oynar.
+- Olay nadirdir ve patlamadan sonra tekrar ortaya çıkması için bekleme süresi vardır.
 
 ## v2.3.0 yaması (mobil sürüş rahatlığı)
 
@@ -91,3 +100,38 @@ Proje klasöründe `python -m http.server 8000` komutunu çalıştırıp `http:/
 - `js/game.js`: fizik, ses, trafik, kamera ve oyun arayüzü
 - `sw.js`: çevrimdışı önbellek
 - `manifest.webmanifest`, ikonlar: PWA kurulumu
+
+## Mobil dokunmatik sürüş ve polis görevi
+- Mobilde gaz otomatik verilir; ekranda direksiyon/joystick/pedal butonları gösterilmez.
+- Parmağını ekran üzerinde sağa veya sola kaydırarak aracı yönlendirirsin.
+- Polis aracıyla göreve girildiğinde ekrana kısa dokunuş bazukayı ateşler; sağ üst bölgeye kısa dokunuş oyunu duraklatır.
+- Polis görevinde sırasıyla beş hedef araç bulunur: kırmızı otomobil, beyaz panelvan, siyah otomobil, ağır tır ve kırmızı tır. Beş hedefin tamamı imha edilince görev tamamlanır.
+
+
+## v2.5 — Rampalı kamyon olayı
+- Orta nadirlikte, arkası açılır yükleme rampalı düz kasalı kamyon trafiğe eklenir.
+- Aynı şeritte ve yeterli hızla rampaya yaklaşınca araç otomatik olarak rampadan havalanır.
+- Havada yavaş çekim, gri/doygunluğu azalmış görüntü ve yanlamasına takla animasyonu oynar.
+- Araç aynı şeride iner; başka bir aracın üzerine denk gelirse kısa süre üstünde kalıp tekrar yola iner.
+- Atlama ve iniş koruması sırasında çarpışma hasarı uygulanmaz.
+
+
+## v2.6 — Altı şerit ve ambulans görevi
+- Otoban altı şeride çıkarıldı; şerit çizgileri ve trafik üretimi yeni genişliğe uyarlanır.
+- Garaja sürülebilir ambulans eklendi. Ambulans seçilince 112 görev modu başlar.
+- Hedef hastaneye hasarsız ulaşılması gerekir; varışta trafik ilgili şeritte yavaşlayıp durur.
+- Hastanın sedyeyle indirilmesini anlatan kısa hastane sahnesinden sonra yeni hastane hedefi atanır.
+- Trafik araçları zaman zaman hızlanıp sollama yapar; nadiren yapay zekâ kaynaklı trafik kazası yaşanır.
+
+
+## v2.7 – Bisikletçi sollaması, rampalı kamyon çeşitleri ve ses
+- Bisikletçiler hız farklarına göre kısa süreli yana açılarak birbirlerini sollar ve sağ şeride geri döner.
+- Rampalı kamyonlar alçak, orta ve yüksek rampa varyantlarıyla rastgele gelir; atlayış süresi ve yükselme yüksekliği varyanta göre değişir.
+- Motor sesi temel frekans, harmonik ve alt frekans katmanlarıyla güçlendirildi; gaz ve devir tepkisi daha dolgun hale getirildi.
+
+
+## v2.8.0 — araç kimlikleri ve ses
+- Marka/model çağrışımı yapan beş araç adı özgün sınıf adlarıyla değiştirildi: Vektor S1, Kuzey GT, Anadolu 4x4, Mira S ve Apex R.
+- Her yeni araç için ayrı motor karakteri: rölanti, devir eğrisi, alt frekans, gaz tepkisi ve harmonik dengesi.
+- Vites değişimlerinde kısa devir kesilmesi ve mekanik kavrama sesi eklendi.
+- Önbellek sürümü yenilendi.

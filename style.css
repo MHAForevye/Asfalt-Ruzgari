@@ -5,7 +5,7 @@ body{position:fixed;inset:0;font-family:system-ui,-apple-system,"Segoe UI",Robot
 canvas{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
 #safe{position:absolute;visibility:hidden;pointer-events:none;padding:var(--sat) var(--sar) var(--sab) var(--sal)}
 #ui{position:absolute;inset:0;z-index:5;pointer-events:none;display:none}
-.touch #ui{display:block}
+.touch #ui{display:none}
 .btn{position:absolute;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   width:var(--b);height:var(--b);border-radius:50%;color:#fff;background:rgba(8,13,20,.58);border:1.5px solid rgba(255,255,255,.52);
   box-shadow:0 5px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);

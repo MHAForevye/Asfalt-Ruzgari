@@ -31,6 +31,32 @@ x.fillStyle='rgba(0,0,0,.28)';rr(x,3,4,w,h,5);x.fill();
 x.fillStyle='#0c0d0f';for(const yy of[10,h-46,h-26])for(const xx of[-2,w-2]){rr(x,xx,yy,4,18,2);x.fill()}x.fillStyle=cab;rr(x,2,0,w-4,34,7);x.fill();x.fillStyle='#16222d';rr(x,w*.14,8,w*.72,10,3);x.fill();
 x.fillStyle=tr;rr(x,0,36,w,h-36,4);x.fill();x.fillStyle='rgba(0,0,0,.12)';
 for(let i=46;i<h-6;i+=14)x.fillRect(2,i,w-4,3);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,36,w*.3,h-36)})}
+function bombHauler(){return mk(66,204,x=>{x.translate(5,5);const w=56,h=194;
+// Heavy open-bed tractor and exposed hazardous cargo
+x.fillStyle='rgba(0,0,0,.32)';rr(x,4,5,w,h,7);x.fill();
+x.fillStyle='#101316';for(const yy of[16,42,145,168])for(const xx of[-1,w-3]){rr(x,xx,yy,5,20,2);x.fill();x.fillStyle='#777d82';x.fillRect(xx+1,yy+6,2,7);x.fillStyle='#101316'}
+x.fillStyle='#b8bfc4';rr(x,3,0,w-6,42,8);x.fill();x.fillStyle='#1b2b36';rr(x,10,8,w-20,14,4);x.fill();
+x.fillStyle='#d2a72d';x.fillRect(6,45,w-12,4);x.fillStyle='#555d62';x.fillRect(5,50,4,118);x.fillRect(w-9,50,4,118);x.fillRect(5,50,w-10,4);x.fillRect(5,164,w-10,4);
+// Open cargo bed: four clearly visible strapped bomb canisters
+for(let i=0;i<4;i++){const yy=61+i*23;x.fillStyle='#28333a';rr(x,12,yy,32,17,5);x.fill();x.fillStyle='#d6a62b';x.fillRect(14,yy+4,28,3);x.fillStyle='#e4e0c9';x.fillRect(18,yy+7,20,2);x.fillStyle='#b42b20';x.beginPath();x.arc(28,yy+8,3,0,7);x.fill()}
+x.fillStyle='#ffcf35';x.fillRect(7,46,5,7);x.fillRect(w-12,46,5,7);x.fillStyle='#b51f1f';x.fillRect(8,h-8,12,5);x.fillRect(w-20,h-8,12,5);
+})}
+
+function rampTruck(height=1){return mk(66,224,x=>{x.translate(5,5);const w=56,h=214;
+// Medium-duty flatbed with a long rear loading ramp
+x.fillStyle='rgba(0,0,0,.3)';rr(x,4,5,w,h,6);x.fill();
+x.fillStyle='#101316';for(const yy of[14,40,150,174])for(const xx of[-1,w-3]){rr(x,xx,yy,5,19,2);x.fill();x.fillStyle='#858b90';x.fillRect(xx+1,yy+6,2,7);x.fillStyle='#101316'}
+x.fillStyle='#e7edf0';rr(x,3,0,w-6,43,8);x.fill();x.fillStyle='#183344';rr(x,10,8,w-20,15,4);x.fill();
+x.fillStyle='#aeb8be';rr(x,4,45,w-8,112,4);x.fill();x.fillStyle='#59646b';x.fillRect(7,49,w-14,4);
+// loading deck and visible anti-slip strips
+x.fillStyle='#30383d';rr(x,8,54,w-16,99,3);x.fill();x.fillStyle='#aab4ba';for(let y=61;y<150;y+=11)x.fillRect(10,y,w-20,2);
+// rear ramp extends beyond the flatbed
+x.fillStyle='#6b747a';x.beginPath();x.moveTo(8,151);x.lineTo(w-8,151);x.lineTo(w-2,151+(40*height));x.lineTo(2,151+(40*height));x.closePath();x.fill();
+x.strokeStyle='#d5dde1';x.lineWidth=2;x.beginPath();x.moveTo(12,155);x.lineTo(8,151+(36*height));x.moveTo(w-12,155);x.lineTo(w-8,151+(36*height));x.stroke();
+x.fillStyle='#d3a83a';for(let y=164;y<151+40*height;y+=10)x.fillRect(7,y,w-14,3);
+x.fillStyle='#f5d36b';x.fillRect(7,47,5,5);x.fillRect(w-12,47,5,5);x.fillStyle='#b51f1f';x.fillRect(8,42,12,5);x.fillRect(w-20,42,12,5);
+})}
+
 function palm(){return mk(120,120,x=>{x.translate(60,60);
 x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.arc(8,8,34,0,7);x.fill();
 for(let i=0;i<9;i++){x.save();x.rotate(i*Math.PI*2/9);x.fillStyle=i%2?'#2f6b2a':'#3f8a35';
@@ -47,7 +73,7 @@ function cone(){return mk(90,300,x=>{const r=x.createLinearGradient(0,300,0,0);r
 function init(){
 const P=CFG.pal,C=P.cars;
 Sprites.player=car(C.player,40,78,{stripe:1});Sprites.red=car(C.red,38,72);Sprites.dark=car(C.dark,38,74);Sprites.grey=car(C.grey,40,78);
-Sprites.white=car(C.white,46,96,{van:1});Sprites.truck=truck('#8d9196','#d9dcde',50,170);Sprites.truckRed=truck(C.redTruck,'#b9bdc0',50,150);
+Sprites.white=car(C.white,46,96,{van:1});Sprites.truck=truck('#8d9196','#d9dcde',50,170);Sprites.truckRed=truck(C.redTruck,'#b9bdc0',50,150);Sprites.bombTruck=bombHauler();Sprites.rampTruck=rampTruck(1);Sprites.rampTruckLow=rampTruck(.55);Sprites.rampTruckHigh=rampTruck(1.35);
 Sprites.glowW=glow('rgba(255,244,205,1)');Sprites.glowR=glow('rgba(255,40,30,1)');Sprites.glowO=glow('rgba(255,160,20,1)');Sprites.cone=cone();
 Sprites.taxi=car(C.taxi,40,78,{taxi:1});
 Sprites.palm=palm();Sprites.rock=rock();Sprites.agave=agave();
@@ -182,11 +208,11 @@ function detailedCar(color,kind,variant=0){
 // Beş performans otomobili de ayrı gövde kitiyle çizilir; yalnızca renk değişimi değildir.
 Sprites.skins=Sprites.skinCols.map((c,i)=>detailedCar(c,'sport',i));
 Sprites.newCars=[
-  {name:'Murat 124',short:'MURAT 124',kind:'murat',color:'#4d9b87',desc:'Klasik • nostaljik sedan'},
-  {name:'Tofaş Şahin',short:'ŞAHİN',kind:'sahin',color:'#e6e1d4',desc:'Köşeli • yerli klasik'},
-  {name:'Renault 12 Toros',short:'TOROS',kind:'toros',color:'#c96b35',desc:'Klasik • geniş aile aracı'},
-  {name:'Fiat Egea',short:'EGEA',kind:'egea',color:'#27628e',desc:'Modern • şehir sedanı'},
-  {name:'BMW M3',short:'BMW M3',kind:'bmw',color:'#333a42',desc:'Sportif • coupe'}
+  {name:'Vektor S1',short:'VEKTOR S1',kind:'murat',color:'#4d9b87',desc:'Klasik • nostaljik sedan'},
+  {name:'Kuzey GT',short:'KUZEY GT',kind:'sahin',color:'#e6e1d4',desc:'Köşeli • yerli klasik'},
+  {name:'Anadolu 4x4',short:'ANADOLU 4X4',kind:'toros',color:'#c96b35',desc:'Klasik • geniş aile aracı'},
+  {name:'Mira S',short:'MIRA S',kind:'egea',color:'#27628e',desc:'Modern • şehir sedanı'},
+  {name:'Apex R',short:'APEX R',kind:'bmw',color:'#333a42',desc:'Sportif • coupe'}
 ].map(v=>({...v,sprite:detailedCar(v.color,v.kind)}));
 Sprites.garageCars=[
   ...Sprites.skinCols.map((color,i)=>({name:['Spor Mavi','Spor Kırmızı','Spor Sarı','Spor Yeşil','Spor Mor'][i],short:['SPOR MAVİ','SPOR KIRM.','SPOR SARI','SPOR YEŞİL','SPOR MOR'][i],desc:'Spor • klasik model',color,sprite:Sprites.skins[i]})),
@@ -206,16 +232,19 @@ Sprites.fugitive=(()=>{const base=detailedCar('#9bdc2a','bmw');
   return mk(54,88,x=>{x.drawImage(base,0,0,54,88);x.save();x.translate(4,4);const w=46,h=80;
     x.fillStyle='rgba(12,14,16,.88)';x.fillRect(w*.42,3,w*.06,h-6);x.fillRect(w*.52,3,w*.06,h-6);
     x.fillRect(w*.12,h-10,w*.76,4);x.restore()})})();
+// Oyuncunun kullanabildiği ambulans: beyaz gövde, kırmızı şerit ve mavi tepe lambası.
+Sprites.ambulance=(()=>{const base=detailedCar('#f5f7f8','toros');return mk(56,100,x=>{x.drawImage(base,0,0,56,100);x.save();x.fillStyle='#d92732';x.fillRect(5,35,46,8);x.fillRect(5,72,46,7);x.fillStyle='#fff';x.fillRect(23,31,10,17);x.fillRect(19,35,18,9);x.fillStyle='#d92732';x.fillRect(26,32,4,15);x.fillRect(21,37,14,4);x.fillStyle='#14243a';rr(x,20,5,16,8,2);x.fill();x.fillStyle='#28a9ff';x.fillRect(21,6,6,5);x.fillStyle='#ff3a48';x.fillRect(29,6,6,5);x.fillStyle='#fff';x.font='900 5px system-ui';x.textAlign='center';x.fillText('112',28,61);x.restore()})})();
 Sprites.garageCars.push({name:'Polis Aracı',short:'POLİS',desc:'Görev modu • kaçak aracı bazukayla yakala',color:'#2a62ff',sprite:Sprites.police,cop:true});
+Sprites.garageCars.push({name:'Ambulans',short:'AMBULANS',desc:'112 • Hasta taşıma ve hastane görevleri',color:'#e8f4ff',sprite:Sprites.ambulance,ambulance:true});
 
 // Her araç için ayrı performans karakteri (hız, ivme, direksiyon ve yol tutuşu).
 // Top speed oyun içi birim/saniye; ekrandaki km/sa değeri bunun 0.2 katıdır.
 const driveTunes=[
-  {topSpeed:930,accel:1.08,steer:1.03,grip:1.04,drift:1.02,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.00,idle:42,range:105,shift:10,volume:1.00,filter:1.00,octave:1.48}},
-  {topSpeed:970,accel:1.17,steer:.98,grip:.98,drift:1.12,sound:{wave:'square',harmonic:'sawtooth',pitch:1.14,idle:48,range:122,shift:12,volume:.92,filter:1.12,octave:1.92}},
-  {topSpeed:1010,accel:1.02,steer:.96,grip:1.00,drift:1.08,sound:{wave:'sawtooth',harmonic:'square',pitch:1.05,idle:44,range:118,shift:11,volume:.96,filter:1.16,octave:1.72}},
-  {topSpeed:880,accel:1.00,steer:1.15,grip:1.18,drift:.88,sound:{wave:'triangle',harmonic:'sine',pitch:.82,idle:36,range:92,shift:8,volume:1.06,filter:.82,octave:1.34}},
-  {topSpeed:950,accel:1.12,steer:1.12,grip:1.10,drift:.96,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.10,idle:46,range:132,shift:13,volume:.94,filter:1.22,octave:1.58}},
+  {topSpeed:930,accel:1.08,steer:1.03,grip:1.04,drift:1.02,sound:{wave:'sawtooth',harmonic:'triangle',pitch:.91,idle:34,range:88,shift:7,volume:.92,filter:.82,octave:1.42,sub:.30,throttle:.72,rough:.10,shiftDrop:.20}},
+  {topSpeed:970,accel:1.17,steer:.98,grip:.98,drift:1.12,sound:{wave:'square',harmonic:'sawtooth',pitch:1.16,idle:48,range:126,shift:11,volume:.90,filter:1.18,octave:1.88,sub:.18,throttle:.92,rough:.16,shiftDrop:.12}},
+  {topSpeed:1010,accel:1.02,steer:.96,grip:1.00,drift:1.08,sound:{wave:'sawtooth',harmonic:'square',pitch:.82,idle:30,range:76,shift:8,volume:1.00,filter:.78,octave:1.52,sub:.42,throttle:.60,rough:.08,shiftDrop:.25}},
+  {topSpeed:880,accel:1.00,steer:1.15,grip:1.18,drift:.88,sound:{wave:'triangle',harmonic:'sine',pitch:.95,idle:38,range:92,shift:8,volume:.90,filter:.90,octave:1.30,sub:.28,throttle:.64,rough:.04,shiftDrop:.18}},
+  {topSpeed:950,accel:1.12,steer:1.12,grip:1.10,drift:.96,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.25,idle:55,range:154,shift:15,volume:.88,filter:1.38,octave:2.04,sub:.14,throttle:1.00,rough:.06,shiftDrop:.10}},
   {topSpeed:735,accel:.79,steer:.88,grip:.88,drift:1.18,sound:{wave:'triangle',harmonic:'square',pitch:.78,idle:32,range:78,shift:7,volume:1.14,filter:.78,octave:1.30}},
   {topSpeed:805,accel:.90,steer:.94,grip:.94,drift:1.12,sound:{wave:'square',harmonic:'triangle',pitch:.90,idle:38,range:93,shift:9,volume:1.08,filter:.92,octave:1.62}},
   {topSpeed:710,accel:.76,steer:.86,grip:.90,drift:1.20,sound:{wave:'triangle',harmonic:'sawtooth',pitch:.72,idle:29,range:72,shift:6,volume:1.18,filter:.72,octave:1.42}},
@@ -223,7 +252,13 @@ const driveTunes=[
   {topSpeed:1090,accel:1.23,steer:1.13,grip:1.13,drift:.90,sound:{wave:'sawtooth',harmonic:'square',pitch:1.26,idle:52,range:148,shift:15,volume:1.00,filter:1.32,octave:2.08}},
   {topSpeed:900,accel:1.05,steer:1.00,grip:1.02,drift:1.00,sound:{wave:'square',harmonic:'sawtooth',pitch:1.02,idle:45,range:112,shift:11,volume:1.02,filter:1.08,octave:1.82}}
 ];
-Sprites.garageCars.forEach((model,i)=>{model.stats=driveTunes[i]||driveTunes[0]});
+// Five original road cars each have a distinct engine signature and transmission response.
+driveTunes[5].sound={wave:'triangle',harmonic:'sine',pitch:.78,idle:29,range:74,shift:7,volume:1.04,filter:.76,octave:1.32,sub:.48,throttle:.56,rough:.10,shiftDrop:.26};
+driveTunes[6].sound={wave:'square',harmonic:'sawtooth',pitch:1.02,idle:43,range:116,shift:11,volume:.94,filter:1.08,octave:1.82,sub:.20,throttle:.88,rough:.15,shiftDrop:.13};
+driveTunes[7].sound={wave:'sawtooth',harmonic:'triangle',pitch:.88,idle:33,range:86,shift:8,volume:1.02,filter:.84,octave:1.44,sub:.38,throttle:.66,rough:.07,shiftDrop:.22};
+driveTunes[8].sound={wave:'triangle',harmonic:'sawtooth',pitch:1.06,idle:46,range:124,shift:12,volume:.90,filter:1.16,octave:1.76,sub:.22,throttle:.90,rough:.05,shiftDrop:.12};
+driveTunes[9].sound={wave:'sawtooth',harmonic:'square',pitch:1.28,idle:56,range:158,shift:15,volume:.88,filter:1.42,octave:2.12,sub:.12,throttle:1.00,rough:.04,shiftDrop:.09};
+Sprites.garageCars.forEach((model,i)=>{model.stats=driveTunes[i]||driveTunes[0];model.stats.sound=model.stats.sound||driveTunes[0].sound});
 
 Sprites.coin=mk(24,24,x=>{const gr=x.createRadialGradient(9,9,2,12,12,12);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.6,'#f5c518');gr.addColorStop(1,'#b8860b');
 x.fillStyle=gr;x.beginPath();x.arc(12,12,10.5,0,7);x.fill();x.strokeStyle='#8a6208';x.lineWidth=1.5;x.stroke();
