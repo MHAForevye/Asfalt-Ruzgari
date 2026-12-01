@@ -235,7 +235,7 @@ Sprites.fugitive=(()=>{const base=detailedCar('#9bdc2a','bmw');
 // Oyuncunun kullanabildiği ambulans: beyaz gövde, kırmızı şerit ve mavi tepe lambası.
 Sprites.ambulance=(()=>{const base=detailedCar('#f5f7f8','toros');return mk(56,100,x=>{x.drawImage(base,0,0,56,100);x.save();x.fillStyle='#d92732';x.fillRect(5,35,46,8);x.fillRect(5,72,46,7);x.fillStyle='#fff';x.fillRect(23,31,10,17);x.fillRect(19,35,18,9);x.fillStyle='#d92732';x.fillRect(26,32,4,15);x.fillRect(21,37,14,4);x.fillStyle='#14243a';rr(x,20,5,16,8,2);x.fill();x.fillStyle='#28a9ff';x.fillRect(21,6,6,5);x.fillStyle='#ff3a48';x.fillRect(29,6,6,5);x.fillStyle='#fff';x.font='900 5px system-ui';x.textAlign='center';x.fillText('112',28,61);x.restore()})})();
 Sprites.garageCars.push({name:'Polis Aracı',short:'POLİS',desc:'Görev modu • kaçak aracı bazukayla yakala',color:'#2a62ff',sprite:Sprites.police,cop:true});
-Sprites.garageCars.push({name:'Ambulans',short:'AMBULANS',desc:'112 • Hasta taşıma ve hastane görevleri',color:'#e8f4ff',sprite:Sprites.ambulance,ambulance:true});
+
 
 // Her araç için ayrı performans karakteri (hız, ivme, direksiyon ve yol tutuşu).
 // Top speed oyun içi birim/saniye; ekrandaki km/sa değeri bunun 0.2 katıdır.

@@ -102,8 +102,8 @@ hp=PC.hp;cop=null;bombTruck=bombChaser=null;bombEventCd=0;bombGray=bombShock=bom
 for(let i=0;i<6;i++)spawn(-300-i*260,false)}
 function spawn(y,fast){const lv=Math.min(1,dist/8000),x=laneX((Math.random()*CFG.lanes)|0);
 if(npcs.some(n=>Math.abs(n.x-x)<L*.6&&Math.abs(n.y-y)<260))return;
-const rareBomb=!bombTruck&&!bombChaser&&bombEventCd<=0&&!fast&&Math.random()<.012;const rampSpawn=!rampJump&&rampEventCd<=0&&!fast&&!rareBomb&&Math.random()<.045;const k=rareBomb?'bombTruck':rampSpawn?'rampTruck':(Math.random()<.07?'taxi':TYPES[(Math.random()*TYPES.length)|0]),n=mkV(k,x,y,fast?rnd(600,750)+lv*150:rnd(200,520)+lv*140);
-if(k.startsWith('truck')||k==='bombTruck'||k==='rampTruck'){n.v*=.8;n.lt=1e9}if(k==='rampTruck'){n.v=Math.min(n.v,300);n.isRampTruck=true;n.rampHeight=[.55,1,1.35][(Math.random()*3)|0];n.s=n.rampHeight<.8?Sprites.rampTruckLow:n.rampHeight>1.2?Sprites.rampTruckHigh:Sprites.rampTruck;n.w=n.s.width/2-8;n.h=n.s.height/2-8;rampEventCd=18}if(k==='bombTruck'){n.v=Math.min(n.v,310);n.isBombHauler=true;n.w=Sprites.bombTruck.width/2-8;n.h=Sprites.bombTruck.height/2-8;bombTruck=n}npcs.push(n)}
+const rareBomb=!bombTruck&&!bombChaser&&bombEventCd<=0&&!fast&&Math.random()<.012;const rampSpawn=!rampJump&&rampEventCd<=0&&!fast&&!rareBomb&&Math.random()<.082;const k=rareBomb?'bombTruck':rampSpawn?'rampTruck':(Math.random()<.07?'taxi':TYPES[(Math.random()*TYPES.length)|0]),n=mkV(k,x,y,fast?rnd(600,750)+lv*150:rnd(200,520)+lv*140);
+if(k.startsWith('truck')||k==='bombTruck'||k==='rampTruck'){n.v*=.8;n.lt=1e9}if(k==='rampTruck'){n.v=Math.min(n.v,300);n.isRampTruck=true;n.rampHeight=[.55,1,1.35][(Math.random()*3)|0];n.s=n.rampHeight<.8?Sprites.rampTruckLow:n.rampHeight>1.2?Sprites.rampTruckHigh:Sprites.rampTruck;n.w=n.s.width/2-8;n.h=n.s.height/2-8;rampEventCd=11}if(k==='bombTruck'){n.v=Math.min(n.v,310);n.isBombHauler=true;n.w=Sprites.bombTruck.width/2-8;n.h=Sprites.bombTruck.height/2-8;bombTruck=n}npcs.push(n)}
 function spawnCoins(y){const x=laneX((Math.random()*CFG.lanes)|0),n=4+((Math.random()*4)|0);
 if(npcs.some(b=>Math.abs(b.x-x)<L*.6&&Math.abs(b.y-y)<400))return;for(let i=0;i<n;i++)coins.push({x,y:y-i*64,t:Math.random()*6})}
 // Trafik yapay zekası: öndekini takip, sinyal verip şerit değiştirme
@@ -528,7 +528,9 @@ for(const s of[-1,1]){const x=s*(lim+10);g.fillStyle='rgba(0,0,0,.3)';g.fillRect
 g.fillStyle=CFG.pal.rail;g.fillRect(x-4,top,8,bot-top);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x-1,top,2,bot-top);
 g.fillStyle=CFG.pal.railPost;for(let y=Math.floor(top/60)*60;y<bot;y+=60)g.fillRect(x-6,y,12,5)}
 for(const c of coins){const k=Math.abs(Math.cos(tm*4+c.t));g.save();g.translate(c.x,c.y);g.scale(.25+.75*k,1);g.drawImage(Sprites.coin,-12,-12,24,24);g.restore()}
-for(const n of npcs){spr(n,n.x,n.y,n.ang);if(n.damage>0)drawVehicleDamage(n,n.damage)}
+for(const n of npcs){spr(n,n.x,n.y,n.ang);
+ if(n.isBombHauler){const blink=(Math.sin(performance.now()/105)>0)?1:.18,yy=n.y+n.h*.43,xx=n.w*.28;g.save();g.globalCompositeOperation='lighter';for(const side of[-1,1]){g.fillStyle='rgba(255,24,20,'+blink+')';g.beginPath();g.arc(n.x+side*xx,yy,5.5,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,70,55,'+(blink*.48)+')';g.beginPath();g.arc(n.x+side*xx,yy,11,0,Math.PI*2);g.fill()}g.restore()}
+ if(n.damage>0)drawVehicleDamage(n,n.damage)}
 for(const rider of cyclists)drawCyclist(rider);
 if(fug)spr(fug,fug.x,fug.y,fug.ang);if(cop)spr(cop,cop.x,cop.y,cop.ang);
 for(const r of rockets){g.fillStyle='#e9ebed';g.fillRect(r.x-2.5,r.y-10,5,22);g.fillStyle='#d6402d';g.beginPath();g.moveTo(r.x-2.5,r.y-10);g.lineTo(r.x,r.y-17);g.lineTo(r.x+2.5,r.y-10);g.fill()}

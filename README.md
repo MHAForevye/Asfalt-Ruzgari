@@ -1,4 +1,15 @@
-# Asfalt Rüzgârı v2.6.0
+# Asfalt Rüzgârı v2.9.1
+
+## v2.9.0 yaması (iki kontrol modu ve dokunmatik hareketler)
+
+- Ayarlara **Kontrol Modu** eklendi: **Hareket / Kaydırma** veya **Klasik Tuşlar**.
+- Hareket modunda yatay parmak hareketi direksiyonu yönetir; hızlı yukarı kaydırma 5 saniyelik nitroyu başlatır; ekrana basılı tutmak fren yapar.
+- Klasik modda ekrandaki sol/sağ, gaz, fren ve nitro tuşları kullanılır.
+- Polis aracı seçiliyken ekrana veya ATEŞ tuşuna çift dokunmak füze gönderir.
+- Klasik moddaki SOL, SAĞ, GAZ PEDALI, FREN, NİTRO ve FÜZE tuşları ayarlardan bağımsız açılıp kapatılabilir. Tercihler cihazda saklanır; gaz pedalı kapatılırsa araç otomatik ilerler.
+- Ambulans garaj listesinden çıkarıldı.
+- Rampalı araçların çıkma sıklığı artırıldı.
+- Bomba nakliye aracının römorkuna yanıp sönen kırmızı uyarı lambaları eklendi.
 
 Asfalt Rüzgârı; Canvas tabanlı, çevrimdışı çalışabilen ve bilgisayar/telefon tarayıcılarında oynanabilen sonsuz otoban sürüş oyunudur. Oyun motoru, araç çizimleri ve motor sesleri tarayıcıda üretilir; harici servis veya sunucu gerekmez.
 
