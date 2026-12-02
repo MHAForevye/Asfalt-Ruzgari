@@ -1,5 +1,5 @@
 # Asfalt Rüzgârı v2.9.7
-g
+
 ## v2.9.7 yaması (yeni nehir, büyük gemiler, bisikletli ve köprü hataları)
 
 - **Yeni nehir:** kıvrımlı kıyılar, köpük, sazlık, kayalar; akan, dalgalı su.
