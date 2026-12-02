@@ -1,4 +1,12 @@
-# Asfalt Rüzgârı v2.9.4
+# Asfalt Rüzgârı v2.9.5
+
+## v2.9.5 yaması (gündüz renkleri, açılır köprüler ve bisikletli çarpışmaları)
+
+- **Gündüz canlılığı geri geldi:** soğuk mavi ton, soluk sis ve kırağılı çim görünümü artık gündüze uygulanmaz; soğuk atmosfer yalnızca gece belirginleşir. Egzoz buharı da gece görünür.
+- **Nehir ve açılır köprüler:** otobanda belirli aralıklarla yatay bir nehir, iki yana yükselmiş köprü rampaları ve ortada gemi geçiş açıklığı oluşur. Gemi köprünün altından geçer.
+- **Köprü atlayışı:** oyuncu aracı ve trafik botları rampaya geldiğinde açıklığı otomatik olarak atlar. Botlar yaklaşınca yeterli hıza çıkar, havadayken çarpışma hesabına girmez ve karşı rampaya iner.
+- **Bisikletli–trafik etkileşimi:** bisikletliler otomobil ve kamyonların içinden geçmez; temas durumunda bisikletli düşer, trafik aracı yavaşlayıp hasar alır.
+- Çevrimdışı önbellek sürümü yenilendi.
 
 ## v2.9.4 yaması (bisikletli çarpışması, sarı sokak lambaları, kış havası)
 

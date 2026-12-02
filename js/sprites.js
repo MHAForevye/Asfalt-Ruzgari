@@ -99,7 +99,7 @@ Sprites.taxi=car(C.taxi,40,78,{taxi:1});
 Sprites.palm=palm();Sprites.rock=rock();Sprites.agave=agave();
 Sprites.grassTile=tex(P.grass[0],x=>{x.globalAlpha=.35;for(let i=0;i<500;i++){x.fillStyle=P.grass[i%3];const px=Math.random()*256,py=Math.random()*256,r=4+Math.random()*14;
 for(const dx of[-256,0,256])for(const dy of[-256,0,256]){x.beginPath();x.arc(px+dx,py+dy,r,0,7);x.fill()}}
-x.globalAlpha=.5;for(let i=0;i<900;i++){x.fillStyle=i%3?'#5c6a58':'#e3ecea';x.fillRect(Math.random()*255,Math.random()*255,2,3)}});
+x.globalAlpha=.5;for(let i=0;i<900;i++){x.fillStyle=i%3?'#536f4b':'#b0c887';x.fillRect(Math.random()*255,Math.random()*255,2,3)}});
 Sprites.roadTile=tex(P.road,x=>{for(let i=0;i<2500;i++){x.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.12)';x.fillRect(Math.random()*255,Math.random()*255,2,2)}});
 }
 init();

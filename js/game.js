@@ -36,7 +36,7 @@ const gasEl=document.getElementById('gas');
 // Polis takibi, çarpma, görev ve bazuka durumu
 const PC=CFG.police,MC=CFG.mission;
 let hp=PC.hp,cop=null,copSt='chase',copFireT=0,copPh=0,copShots=0,copShotT=0,copLockX=0,copFar=0,copTail=0,muzzle=0,bullets=[],rings=[],hurt=0,flare=0,copMode=false,
-ambulanceMode=false,medMission=0,medGoal=0,medUnload=0,medLane=0,medHospital=0,medTrips=0,ambulanceModeUnused=false,fug=null,fugT=0,fugLvl=0,fugSpawnT=0,caught=0,rockets=[],rockCd=0,tsNow=1,grayNow=0,focus=0,rtm=0,exploded=false,overMsg='KAZA!',overNote='',padFire=false,bombTruck=null,bombChaser=null,bombEventCd=0,bombGray=0,bombShock=0,bombRipple=0,cyclists=[],cyclistWaveCd=42,rampJump=null,rampEventCd=0,rampSafeT=0,rampLandT=0,rockSlow=0,rockHold=0,rockHit=0,bombEta=-1;
+ambulanceMode=false,medMission=0,medGoal=0,medUnload=0,medLane=0,medHospital=0,medTrips=0,ambulanceModeUnused=false,fug=null,fugT=0,fugLvl=0,fugSpawnT=0,caught=0,rockets=[],rockCd=0,tsNow=1,grayNow=0,focus=0,rtm=0,exploded=false,overMsg='KAZA!',overNote='',padFire=false,bombTruck=null,bombChaser=null,bombEventCd=0,bombGray=0,bombShock=0,bombRipple=0,cyclists=[],cyclistWaveCd=42,rampJump=null,rampEventCd=0,rampSafeT=0,rampLandT=0,rockSlow=0,rockHold=0,rockHit=0,bombEta=-1,riverBridges=[],nextBridgeDist=1200,riverBridgeSerial=0;
 // Kayıtlar (tarayıcı belleği)
 try{best=+localStorage.getItem('ar_best')||0;const sv=localStorage.getItem('ar_car');skin=sv!==null?clamp(+sv||0,0,Sprites.garageCars.length-1):0;muted=localStorage.getItem('ar_mute')=='1'}catch(e){}
 const saveMute=()=>{try{localStorage.setItem('ar_mute',muted?1:0)}catch(e){}};
@@ -98,7 +98,7 @@ let car,npcs,spawnT;
 const pat={grass:g.createPattern(Sprites.grassTile,'repeat'),road:g.createPattern(Sprites.roadTile,'repeat')};
 function reset(){lastGear=-1;shiftDrop=0;cyclists=[];cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];cn=topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
 state='play';lockGas=false;gasPrev=false;gasOn=false;assistBr=false;dist=bonus=score=0;shake=0;camX=camY=camLA=0;camZ=1;combo=comboT=0;pop=null;nos=1;steerSm=0;crashT=0;paused=false;newBest=false;Kcursor=0;clearInput();
-hp=PC.hp;cop=null;bombTruck=bombChaser=null;bombEventCd=0;bombGray=bombShock=bombRipple=0;rampJump=null;rampEventCd=0;rampSafeT=0;rampLandT=0;copSt='chase';bullets.length=0;rings.length=0;hurt=flare=muzzle=0;exploded=false;overMsg='KAZA!';overNote='';tsNow=1;grayNow=0;focus=0;rockSlow=rockHold=rockHit=0;bombEta=-1;missionInit();
+hp=PC.hp;cop=null;bombTruck=bombChaser=null;bombEventCd=0;bombGray=bombShock=bombRipple=0;rampJump=null;rampEventCd=0;rampSafeT=0;rampLandT=0;riverBridges.length=0;nextBridgeDist=rnd(1050,1450);riverBridgeSerial=0;copSt='chase';bullets.length=0;rings.length=0;hurt=flare=muzzle=0;exploded=false;overMsg='KAZA!';overNote='';tsNow=1;grayNow=0;focus=0;rockSlow=rockHold=rockHit=0;bombEta=-1;missionInit();
 for(let i=0;i<6;i++)spawn(-300-i*260,false)}
 function spawn(y,fast){const lv=Math.min(1,dist/8000),x=laneX((Math.random()*CFG.lanes)|0);
 if(npcs.some(n=>Math.abs(n.x-x)<L*.6&&Math.abs(n.y-y)<260))return;
@@ -185,6 +185,43 @@ function updateCyclists(dt){
     else if(!c.stopped){c.y-=c.v*dt;c.x+=(c.targetX-c.x)*Math.min(1,dt*.8);c.lean+=(Math.sin(c.phase*.35)*.025-c.lean)*Math.min(1,dt*2);}
   }
   let w=0;for(const c of cyclists)if(Math.abs(c.y-car.y)<3200)cyclists[w++]=c;cyclists.length=w;
+}
+// Bisikletçi ile trafik aracı aynı noktaya geldiğinde artık birbirlerinin içinden geçmez.
+function cyclistTrafficCrash(c,n){
+  c.down=true;c.stopped=true;c.evading=false;c.passing=0;c.fallT=0;c.norm=false;c.injured=Math.random()<.65;
+  c.sy=-Math.max(130,n.v*.42+Math.abs(n.v-c.v)*.24);c.v=0;
+  c.tx=clamp(c.x+Math.sign(c.x||1)*rnd(42,68),-lim+14,lim-14);c.lean0=c.lean;
+  const dir=Math.random()<.5?-1:1;c.finalRot=dir*rnd(1.25,1.65)+dir*6.2832;c.restRot=c.finalRot-dir*6.2832;
+  n.v=Math.max(80,n.v*.7);n.br=.75;n.damage=Math.min(2,(n.damage||0)+1);
+  sparks(n.x,n.y,n.x>=c.x?1:-1);shake=Math.max(shake,.12);vib(35);
+}
+function updateCyclistTrafficContacts(){
+  for(const c of cyclists){if(c.down)continue;
+    for(const n of npcs){if(n.wrecked||n.bridgeAirborne)continue;
+      const dx=Math.abs(c.x-n.x)-(n.w+12),dy=Math.abs(c.y-n.y)-(n.h+22);
+      if(dx<0&&dy<0){cyclistTrafficCrash(c,n);break}
+    }
+  }
+}
+// Nehir geçişleri belli aralıklarla oluşturulur; araçlar açık köprü boşluğunu rampadan atlayarak geçer.
+function scheduleRiverBridges(){
+  while(dist>=nextBridgeDist-260){
+    const d=nextBridgeDist;
+    riverBridges.push({id:++riverBridgeSerial,distance:d,centerY:-d*10,boatPhase:rnd(0,6000),boatDir:Math.random()<.5?-1:1,playerUsed:false});
+    nextBridgeDist+=rnd(4800,6400);
+  }
+  let keep=0;for(const b of riverBridges)if(dist<=b.distance+300)riverBridges[keep++]=b;riverBridges.length=keep;
+}
+function updateBridgeTraffic(dt){
+  for(const b of riverBridges){
+    for(const n of npcs){
+      if(n.wrecked||n.bridgeJumpId===b.id)continue;
+      if(n.y<=b.centerY+132&&n.y>=b.centerY+58){
+        n.bridgeJumpId=b.id;n.bridgeJumpD=clamp(300/Math.max(n.v,350),.3,1.02);n.bridgeJumpT=n.bridgeJumpD;n.bridgeJumpH=1.05;n.bridgeAirborne=true;n.v=Math.max(n.v,350);
+      }
+    }
+  }
+  for(const n of npcs){if(n.bridgeJumpT>0){n.bridgeJumpT=Math.max(0,n.bridgeJumpT-dt);if(n.bridgeJumpT===0)n.bridgeAirborne=false}}
 }
 // ---------- Bisikletçi çizimi (yukarıdan görünüm): ince tekerlekler, dönen pedallar, bacak/diz hareketi ----------
 const CY_JERSEY=[['#d7263d','#ffffff'],['#1f6fd0','#ffe14a'],['#1fa86a','#ffffff'],['#f28a1c','#1f2630'],['#7a4fd1','#ffffff'],['#f4f4f2','#d7263d'],['#13a9b8','#ffffff'],['#e8c71a','#1f2630']],
@@ -383,8 +420,8 @@ if(shake>0)shake=Math.max(0,shake-dt*1.5);if(bombShock>0)shake=Math.max(shake,bo
 for(let i=P.length-1;i>=0;i--){const p=P[i];p.l-=dt;if(p.l<=0){P[i]=P[P.length-1];P.pop();continue}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.gr)p.r+=p.gr*dt}
 if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}if(pop){pop.t-=dt;if(pop.t<=0)pop=null}
 night=Math.pow(clamp(.5+.5*Math.sin(dist/2000-1.1),0,1),1.4)*.9;
-if(car.v>40&&Math.random()<dt*10)pt({x:car.x+rnd(-6,6),y:car.y+car.h/2+3,vx:rnd(-8,8),vy:rnd(10,40),l:rnd(.7,1.2),r:3,gr:10,a:.32,k:5});
-for(const n of npcs)if(n.y>car.y-1100&&n.y<car.y+500&&Math.random()<dt*2.2)pt({x:n.x+rnd(-5,5),y:n.y+n.h/2+3,vx:rnd(-8,8),vy:rnd(10,40),l:rnd(.7,1.1),r:3,gr:9,a:.26,k:5});
+if(night>.32&&car.v>40&&Math.random()<dt*10)pt({x:car.x+rnd(-6,6),y:car.y+car.h/2+3,vx:rnd(-8,8),vy:rnd(10,40),l:rnd(.7,1.2),r:3,gr:10,a:.32,k:5});
+if(night>.32)for(const n of npcs)if(n.y>car.y-1100&&n.y<car.y+500&&Math.random()<dt*2.2)pt({x:n.x+rnd(-5,5),y:n.y+n.h/2+3,vx:rnd(-8,8),vy:rnd(10,40),l:rnd(.7,1.1),r:3,gr:9,a:.26,k:5});
 nosOn=false;skid=false;gasOn=false;assistBr=false;
 if(state=='crash'){
   car.v*=1-Math.min(1,dt*2.4);car.spin*=1-Math.min(1,dt*1.8);car.ang+=car.spin*dt;car.yaw=car.ang;car.x=clamp(car.x+car.vx*dt,-(lim-car.w/2),lim-car.w/2);car.vx*=1-Math.min(1,dt*2);car.y-=car.v*dt;
@@ -419,9 +456,10 @@ else{
   const mx=lim-car.w/2;
   if(Math.abs(car.x)>mx){const s=Math.sign(car.x);if(Math.abs(car.vx)>30&&car.v>150)sparks(car.x+s*car.w/2,car.y,s);
     car.x=s*mx;car.vx*=-.25;car.ang*=-.3;car.v*=1-Math.min(.9,dt*1.4);shake=Math.max(shake,.22)}
-  car.y-=car.v*dt;dist=Math.max(dist,(-car.y/10)|0);
+  car.y-=car.v*dt;dist=Math.max(dist,(-car.y/10)|0);scheduleRiverBridges();
+  if(!rampJump){for(const b of riverBridges){if(!b.playerUsed&&car.y<=b.centerY+132&&car.y>=b.centerY+58){b.playerUsed=true;car.v=Math.max(car.v,350);const bridgeX=clamp(car.x,-half+car.w/2,half-car.w/2);rampJump={t:0,duration:clamp(300/car.v,.3,1.02),truck:null,bridge:b,x:bridgeX,hold:0,landed:false,height:1.2};car.x=bridgeX;car.vx=0;steerSm=0;shake=Math.max(shake,.2);tone('triangle',180,560,.3,.09);say('AÇILIR KÖPRÜ! RAMPA — GEMİ GEÇİYOR',2.1);break}}}
   if(!rampJump){for(const rt of npcs){if(rt.isRampTruck&&!rt.rampUsed){const gap=car.y-rt.y;if(gap>35&&gap<Math.max(120,rt.h*.72)&&Math.abs(car.x-rt.x)<L*.34&&car.v>210){rt.rampUsed=true;rampJump={t:0,duration:1.35+(rt.rampHeight||1)*.32,truck:rt,x:rt.x,hold:0,landed:false,height:rt.rampHeight||1};car.x=rt.x;car.vx=0;steerSm=0;shake=Math.max(shake,.18);tone('triangle',180,520,.28,.08);say('RAMPA! HAVALANIYORSUN!',1.5);break}}}}
-  if(rampJump){const j=rampJump;j.t+=dt;car.x=j.x;car.vx=0;car.ang=0;car.yaw=0;steerSm=0;if(j.t>=j.duration&&!j.landed){j.landed=true;rampLandT=.62;shake=Math.max(shake,.34);tone('triangle',125,65,.18,.07);const under=npcs.find(n=>n!==j.truck&&!n.wrecked&&Math.abs(n.x-j.x)<(n.w+car.w)*.38&&Math.abs(n.y-car.y)<(n.h+car.h)*.42);if(under){j.hold=.42;j.under=under;say('ARACIN ÜZERİNE İNDİN!',1.1)}}if(j.landed&&j.hold>0)j.hold=Math.max(0,j.hold-dt);if(j.landed&&j.hold<=0){rampJump=null;rampSafeT=.7;}}
+  if(rampJump){const j=rampJump;j.t+=dt;car.x=j.x;car.vx=0;car.ang=0;car.yaw=0;steerSm=0;if(j.t>=j.duration&&!j.landed){j.landed=true;rampLandT=.62;shake=Math.max(shake,.34);tone('triangle',125,65,.18,.07);const under=j.bridge?null:npcs.find(n=>n!==j.truck&&!n.wrecked&&!n.bridgeAirborne&&Math.abs(n.x-j.x)<(n.w+car.w)*.38&&Math.abs(n.y-car.y)<(n.h+car.h)*.42);if(under){j.hold=.42;j.under=under;say('ARACIN ÜZERİNE İNDİN!',1.1)}}if(j.landed&&j.hold>0)j.hold=Math.max(0,j.hold-dt);if(j.landed&&j.hold<=0){rampJump=null;rampSafeT=.7;}}
   rampLandT=Math.max(0,rampLandT-dt);
   skid=(dn&&car.v>380)||Math.abs(tv-car.vx)>150;skidMarks(skid);if(skid&&Math.random()<dt*40)smoke(car.x,car.y+car.h*.3,.35,5);
   if(up&&car.v<500&&Math.random()<dt*14)smoke(car.x+rnd(-8,8),car.y+car.h*.5,.22,3);
@@ -432,10 +470,11 @@ if(state=='play'&&dist>=(mile+1)*1000){mile++;bonus+=50;pop={t:1.6,s:'MESAFE '+m
 score=Math.max(0,dist+bonus);
 // Trafik üretimi ve güncellemesi
 spawnT-=dt;if(spawnT<=0){const lv=Math.min(1,dist/8000);spawnT=rnd(.5,1.1)*(1.25-.5*lv);{const ah=spawnAhead();Math.random()<.25?spawn(car.y+850,true):spawn(car.y-ah-Math.random()*300,false);if(Math.random()<.2)spawnCoins(car.y-ah-150)}}
-for(const a of npcs)for(const b of npcs)if(a!==b&&!(a.isBombChaser&&b.isBombHauler)&&Math.abs(a.x-b.x)<L*.55&&b.y<a.y&&a.y-b.y<(a.h+b.h)/2+60&&a.v>b.v){a.v=b.v;a.br=.25}
+for(const a of npcs)for(const b of npcs)if(a!==b&&!a.bridgeAirborne&&!b.bridgeAirborne&&!(a.isBombChaser&&b.isBombHauler)&&Math.abs(a.x-b.x)<L*.55&&b.y<a.y&&a.y-b.y<(a.h+b.h)/2+60&&a.v>b.v){a.v=b.v;a.br=.25}
 for(const n of npcs){if(n.wrecked)continue;npcAI(n,dt);n.y-=n.v*dt}
+updateBridgeTraffic(dt);
 let nw=0;for(let i=0;i<npcs.length;i++){const n=npcs[i];if(Math.abs(n.y-car.y)<2400)npcs[nw++]=n}npcs.length=nw;
-updateCyclists(dt);
+updateCyclists(dt);updateCyclistTrafficContacts();
 if(ambulanceMode&&state==='play'){if(medUnload>0){medUnload=Math.max(0,medUnload-dt);car.v=Math.min(car.v,35);if(medUnload===0){medGoal=rnd(2100,3600);say('YENİ GÖREV: BAŞKA HASTANEYE HAREKET ET!',3);}for(const n of npcs){if(Math.abs(n.x-laneX(medLane))<L*.58&&Math.abs(n.y-car.y)<520)n.v=Math.min(n.v,12);}}else{medGoal-=Math.max(0,car.v)*dt;if(medGoal<=0){medUnload=4.8;medLane=clamp(Math.round((car.x+half)/L-.5),0,CFG.lanes-1);car.v=0;car.vx=0;for(const n of npcs)if(Math.abs(n.x-laneX(medLane))<L*.62&&Math.abs(n.y-car.y)<700)n.v=0;medTrips++;say('HASTANEYE ULAŞTIN — SEDYEYLE İNDİRİLİYOR',4.8);vib([80,60,80]);} }}
 let cw=0;for(let i=0;i<coins.length;i++){const c=coins[i];if(Math.abs(c.y-car.y)<2400)coins[cw++]=c}coins.length=cw;
 if(state=='play'){
@@ -447,7 +486,7 @@ if(state=='play'){
   if(hp<=PC.hp*.4&&Math.random()<dt*(hp<=PC.hp*.2?40:18))smoke(car.x+rnd(-6,6),car.y+car.h*.1,.5,5);
   if(hp<=PC.hp*.2&&Math.random()<dt*30)pt({x:car.x+rnd(-5,5),y:car.y,vx:rnd(-15,15),vy:rnd(20,80),l:.3,r:6,gr:-14,a:.8,k:4});
   for(let i=coins.length-1;i>=0;i--){const c=coins[i];if(Math.abs(c.x-car.x)<car.w/2+14&&Math.abs(c.y-car.y)<car.h/2+14){coins.splice(i,1);cn++;bonus+=5;blip()}}
-  for(const n of npcs){if(n.wrecked)continue;if(rampJump||rampSafeT>0)continue;
+  for(const n of npcs){if(n.wrecked||n.bridgeAirborne)continue;if(rampJump||rampSafeT>0)continue;
     const dx=Math.abs(n.x-car.x)-(n.w+car.w)/2*.9,dy=Math.abs(n.y-car.y)-(n.h+car.h)/2*.92;
     if(dx<0&&dy<0){if(contact(n))break;continue}
     if(!n.nm&&dy<0&&dx<22&&car.v>260){n.nm=1;combo=comboT>0?combo+1:1;comboT=3;const p=10*combo;bonus+=p;pop={t:1.4,s:'YAKIN GEÇİŞ +'+p+(combo>1?'  x'+combo:'')};nb=Math.max(nb,.2)}}
@@ -476,6 +515,66 @@ const h=n=>hs(k*13.7+s*5.3+n),r=h(1),t=r<.38?'palm':r<.52?'rock':r<.64?'agave':n
 if(!t||(t=='palm')!=(pass==1))continue;
 const c=Sprites[t],sc=.8+h(4)*.6;g.save();g.translate(s*(lim+70+h(2)*240),k*110+h(3)*110);g.rotate(h(5)*6.28);g.scale(sc,sc);
 g.drawImage(c,-c.width/4,-c.height/4,c.width/2,c.height/2);g.restore()}}
+// Nehir kıyısı ve su yüzeyi: yolun altından geçen yatay akarsu.
+function drawRiverWater(lx,rx,top,bot){
+  for(const b of riverBridges){const y=b.centerY;if(y+235<top||y-235>bot)continue;
+    const water=g.createLinearGradient(0,y-230,0,y+230);water.addColorStop(0,'#286b83');water.addColorStop(.48,'#247f9b');water.addColorStop(1,'#1e627b');
+    g.fillStyle=water;g.fillRect(lx,y-230,rx-lx,460);
+    g.fillStyle='rgba(202,226,209,.72)';g.fillRect(lx,y-230,rx-lx,7);g.fillRect(lx,y+223,rx-lx,7);
+    g.fillStyle='rgba(238,231,190,.36)';g.fillRect(lx,y-237,rx-lx,5);g.fillRect(lx,y+230,rx-lx,5);
+    g.save();g.beginPath();g.rect(lx,y-222,rx-lx,444);g.clip();
+    g.strokeStyle='rgba(187,226,231,.28)';g.lineWidth=2;
+    for(let i=0;i<13;i++){const yy=y-190+i*31,shift=(tm*42+i*71)%150;g.beginPath();for(let x=lx-150+shift;x<rx+100;x+=150){g.moveTo(x,yy);g.lineTo(x+52,yy-2)}g.stroke()}
+    g.restore();
+  }
+}
+function drawRiverBoat(b,lx,rx){
+  const x=Math.sin((dist-b.distance)*.035)*(half+80),y=b.centerY;
+  if(x<-half-130||x>half+130)return;
+  g.save();g.translate(x,y);g.scale(b.boatDir||1,1);
+  // wake, hull and deck are drawn from above; the boat passes beneath the raised leaves.
+  g.fillStyle='rgba(4,25,35,.28)';g.beginPath();g.ellipse(-3,4,76,18,0,0,Math.PI*2);g.fill();
+  g.strokeStyle='rgba(204,238,241,.55)';g.lineWidth=2;g.beginPath();g.moveTo(-78,-10);g.lineTo(-103,-19);g.moveTo(-82,8);g.lineTo(-108,17);g.stroke();
+  g.fillStyle='#d9e2e3';g.beginPath();g.moveTo(-74,-11);g.lineTo(55,-13);g.lineTo(78,0);g.lineTo(55,13);g.lineTo(-74,11);g.lineTo(-83,0);g.closePath();g.fill();
+  g.strokeStyle='#263c45';g.lineWidth=2;g.stroke();
+  g.fillStyle='#b44832';g.fillRect(-66,-7,117,14);
+  g.fillStyle='#e4e4d8';g.fillRect(-25,-9,38,18);
+  g.fillStyle='#223d49';g.fillRect(-17,-7,22,14);
+  g.fillStyle='#f6d16c';g.fillRect(27,-7,13,14);
+  g.fillStyle='rgba(255,255,255,.75)';g.fillRect(-20,-6,3,12);g.fillRect(-12,-6,3,12);
+  g.restore();
+}
+// İki açık köprü kanadı, sudaki gemi için ortada açıklık bırakır; araçlar rampalardan atlar.
+function drawRiverBridgeDecks(top,bot,lx,rx){
+  for(const b of riverBridges){const y=b.centerY;if(y+250<top||y-250>bot)continue;
+    g.save();
+    // Açık orta bölüm: köprü kanatlarının arasında su ve gemi görünür.
+    const gap=g.createLinearGradient(0,y-66,0,y+66);gap.addColorStop(0,'#1e6178');gap.addColorStop(.5,'#318ca2');gap.addColorStop(1,'#1e6178');
+    g.fillStyle=gap;g.fillRect(-half-9,y-67,half*2+18,134);
+    g.strokeStyle='rgba(198,230,226,.5)';g.lineWidth=2;
+    for(let i=0;i<6;i++){const yy=y-48+i*19,shift=(tm*38+i*39)%70;g.beginPath();g.moveTo(-half+shift,yy);g.lineTo(-half+shift+34,yy-2);g.stroke()}
+    drawRiverBoat(b,lx,rx);
+    for(const side of[-1,1]){
+      const y1=y+side*68,y2=y+side*220,lo=Math.min(y1,y2),hi=Math.max(y1,y2);
+      const deck=g.createLinearGradient(0,y2,0,y1);deck.addColorStop(0,'#59666a');deck.addColorStop(.48,'#858f91');deck.addColorStop(1,'#c1c9c6');
+      g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-half-5,lo+7,half*2+10,hi-lo);
+      g.fillStyle=deck;g.fillRect(-half+1,lo,half*2-2,hi-lo);
+      g.fillStyle='rgba(235,241,232,.18)';g.fillRect(-half+7,lo+5,half*2-14,hi-lo-10);
+      // Deck panels, lane guides and raised side beams.
+      g.strokeStyle='rgba(28,38,42,.36)';g.lineWidth=2;
+      for(let yy=lo+12;yy<hi-5;yy+=22){g.beginPath();g.moveTo(-half+5,yy);g.lineTo(half-5,yy);g.stroke()}
+      g.strokeStyle='rgba(244,247,235,.8)';g.lineWidth=3;g.beginPath();g.moveTo(-half+8,lo);g.lineTo(-half+8,hi);g.moveTo(half-8,lo);g.lineTo(half-8,hi);g.stroke();
+      g.strokeStyle='rgba(246,211,102,.9)';g.lineWidth=3;g.beginPath();g.moveTo(-half+2,lo+2);g.lineTo(half-2,lo+2);g.stroke();
+      g.fillStyle='rgba(240,195,77,.9)';for(let x=-half+18;x<half-10;x+=42){g.fillRect(x,side>0?y+65:y-71,20,5)}
+    }
+    // The lifted tips have visible steel lips and hinge blocks.
+    g.fillStyle='#d6dedb';g.fillRect(-half-3,y-72,half*2+6,5);g.fillRect(-half-3,y+67,half*2+6,5);
+    g.fillStyle='#3e4b50';g.fillRect(-half-3,y-67,half*2+6,5);g.fillRect(-half-3,y+62,half*2+6,5);
+    for(const x of[-half+14,half-14]){g.fillStyle='#303b40';g.fillRect(x-4,y-76,8,18);g.fillRect(x-4,y+58,8,18);g.fillStyle='#e1b84f';g.fillRect(x-2,y-73,4,12);g.fillRect(x-2,y+61,4,12)}
+    g.restore();
+  }
+}
+
 // Aydınlatma direkleri: iki yanda dönüşümlü, geceleri yolu aydınlatır
 const LAMP=388; // şerit 68 px = 3,5 m  =>  20 m ≈ 388 px
 function eachLamp(top,bot,fn){for(let k=Math.floor(top/LAMP)-1;k<=Math.floor(bot/LAMP)+1;k++)for(const s of[-1,1]){const y=k*LAMP;if(y<top-60||y>bot+60)continue;fn(s,y,s*(lim+34),s*(lim+34)-s*44)}}
@@ -584,19 +683,20 @@ zz=Math.max(.12,S*camZ);shx=(Math.random()-.5)*shake*16;shy=(Math.random()-.5)*s
 g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);wt();
 const vh=H*.7/zz+140,top=camY-vh,bot=camY+vh,lx=camX-W/zz/2-140,rx=camX+W/zz/2+140;
 g.fillStyle=pat.grass;g.fillRect(lx,top,rx-lx,bot-top);
-decor(0,top,bot);drawKmSigns(top,bot);
+decor(0,top,bot);drawKmSigns(top,bot);drawRiverWater(lx,rx,top,bot);
 g.fillStyle=pat.road;g.fillRect(-lim-6,top,(lim+6)*2,bot-top);
 g.fillStyle='rgba(0,0,0,.07)';for(let i=0;i<CFG.lanes;i++){const cx=laneX(i);g.fillRect(cx-22,top,9,bot-top);g.fillRect(cx+13,top,9,bot-top)}
 g.fillStyle='rgba(255,255,255,.5)';for(let y=Math.floor(top/24)*24;y<bot;y+=24){g.fillRect(-half-8,y,8,12);g.fillRect(half,y,8,12)}
 g.fillStyle=CFG.pal.line;g.fillRect(-half+2,top,4,bot-top);g.fillRect(half-6,top,4,bot-top);
 const y0=Math.floor(top/80)*80;
 for(let i=1;i<CFG.lanes;i++){const x=-half+L*i;if(i==CFG.lanes/2){g.fillStyle='#e8c547';g.fillRect(x-5,top,3,bot-top);g.fillRect(x+2,top,3,bot-top);g.fillStyle=CFG.pal.line}else for(let y=y0;y<bot;y+=80)g.fillRect(x-2,y,4,40)}
+drawRiverBridgeDecks(top,bot,lx,rx);
 g.strokeStyle='rgba(12,12,12,.42)';g.lineWidth=4;g.lineCap='round';g.beginPath();for(const k of K)if(k&&k[1]>top&&k[1]<bot){g.moveTo(k[0],k[1]);g.lineTo(k[2],k[3])}g.stroke();
 for(const s of[-1,1]){const x=s*(lim+10);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-4+s*5,top,10,bot-top);
 g.fillStyle=CFG.pal.rail;g.fillRect(x-4,top,8,bot-top);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x-1,top,2,bot-top);
 g.fillStyle=CFG.pal.railPost;for(let y=Math.floor(top/60)*60;y<bot;y+=60)g.fillRect(x-6,y,12,5)}
 for(const c of coins){const k=Math.abs(Math.cos(tm*4+c.t));g.save();g.translate(c.x,c.y);g.scale(.25+.75*k,1);g.drawImage(Sprites.coin,-12,-12,24,24);g.restore()}
-for(const n of npcs){spr(n,n.x,n.y,n.ang);
+for(const n of npcs){if(n.bridgeJumpT>0&&n.bridgeJumpD>0){const p=1-n.bridgeJumpT/n.bridgeJumpD,arc=Math.sin(clamp(p,0,1)*Math.PI),lift=arc*86/zz;g.save();g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(n.x,n.y+n.h*.35,n.w*.62,n.h*.22,0,0,Math.PI*2);g.fill();g.restore();spr(n,n.x,n.y-lift,n.ang)}else spr(n,n.x,n.y,n.ang);
  if(n.isBombHauler){const blink=(Math.sin(performance.now()/105)>0)?1:.18,yy=n.y+n.h*.43,xx=n.w*.28;g.save();g.globalCompositeOperation='lighter';for(const side of[-1,1]){g.fillStyle='rgba(255,24,20,'+blink+')';g.beginPath();g.arc(n.x+side*xx,yy,5.5,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,70,55,'+(blink*.48)+')';g.beginPath();g.arc(n.x+side*xx,yy,11,0,Math.PI*2);g.fill()}g.restore()}
  if(n.damage>0)drawVehicleDamage(n,n.damage)}
 for(const rider of cyclists){drawCyclist(rider);if(rider.down&&rider.injured)drawInjured(rider)}
@@ -614,8 +714,8 @@ else if(p.k==4){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,'+(11
 else if(p.k==5){g.fillStyle='rgba(236,243,250,'+p.a*q+')';g.beginPath();g.arc(p.x,p.y,Math.max(.5,p.r),0,7);g.fill()}
 else{g.fillStyle=p.c;g.globalAlpha=q;g.fillRect(p.x-2,p.y-2,4,4);g.globalAlpha=1}}
 // gece: karartma + farlar, stop lambaları, sinyaller, sokak lambaları (toplamsal ışık)
-g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='rgba(135,178,226,'+(.14-.06*night)+')';g.fillRect(0,0,W,H);
-{const mg=g.createLinearGradient(0,0,0,H*.5);mg.addColorStop(0,'rgba(222,233,244,.38)');mg.addColorStop(1,'rgba(222,233,244,0)');g.globalAlpha=1-night*.45;g.fillStyle=mg;g.fillRect(0,0,W,H*.5);g.globalAlpha=1}wt();
+g.setTransform(DPR,0,0,DPR,0,0);if(night>.01){g.fillStyle='rgba(135,178,226,'+(.12*night)+')';g.fillRect(0,0,W,H);}
+{const mg=g.createLinearGradient(0,0,0,H*.5);mg.addColorStop(0,'rgba(222,233,244,.2)');mg.addColorStop(1,'rgba(222,233,244,0)');g.globalAlpha=night*.72;g.fillStyle=mg;g.fillRect(0,0,W,H*.5);g.globalAlpha=1}wt();
 if(night>.01){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='rgba(4,8,30,'+.66*night+')';g.fillRect(0,0,W,H);wt()}
 g.globalCompositeOperation='lighter';
 if(night>.05)eachLamp(top,bot,(s,y,px,hx)=>{gl(Sprites.glowY,hx,y,310,.62*night);gl(Sprites.glowY,hx-s*70,y,180,.30*night)});
