@@ -112,7 +112,12 @@ if(n.sig){n.sigT-=dt;if(n.sigT<=0){n.tx=n.nx;n.sig=0;n.lt=rnd(5,12)}}
 else{n.lt-=dt;if(n.lt<=0){n.lt=rnd(3,8);const d=Math.random()<.5?-1:1,li=Math.round((n.tx+half)/L-.5)+d;
 if(li>=0&&li<CFG.lanes){const nx=laneX(li);
 if(!npcs.some(b=>b!==n&&Math.abs(b.x-nx)<L*.6&&Math.abs(b.y-n.y)<(b.h+n.h)/2+130)&&!(Math.abs(car.x-nx)<L*.6&&Math.abs(car.y-n.y)<300)&&!(fug&&Math.abs(fug.x-nx)<L*.6&&Math.abs(fug.y-n.y)<260)&&!(cop&&Math.abs(cop.x-nx)<L*.6&&Math.abs(cop.y-n.y)<300)){n.sig=d;n.nx=nx;n.sigT=.9}}}}
-if(!n.wrecked&&!n.isBombChaser&&!n.isBombHauler&&Math.random()<dt*.0018&&n.v>500){n.wrecked=true;n.damage=4;n.wreckT=0;n.wreckSpin=rnd(-7,7);n.vx=rnd(-150,150);say('TRAFİK KAZASI!',1.4)}if(!n.wrecked&&!n.isBombChaser&&!n.isBombHauler&&Math.random()<dt*.012&&n.v<760){n.v+=rnd(90,210);n.fastOvertake=true}n.x+=(n.tx-n.x)*Math.min(1,dt*2.4);n.ang=clamp((n.tx-n.x)*.011,-.22,.22)}
+if(!n.wrecked&&!n.isBombChaser&&!n.isBombHauler&&Math.random()<dt*.0018&&n.v>500){n.wrecked=true;n.damage=4;n.wreckT=0;n.wreckSpin=rnd(-7,7);n.vx=rnd(-150,150);say('TRAFİK KAZASI!',1.4)}if(!n.wrecked&&!n.isBombChaser&&!n.isBombHauler&&Math.random()<dt*.012&&n.v<760){n.v+=rnd(90,210);n.fastOvertake=true}
+// Bisikletli de trafiktir: aynı şeritte önünde gidiyorsa araç hız kesip takip mesafesi bırakır.
+let rider=null,riderGap=1e9;
+for(const c of cyclists){if(c.down||c.stopped||c.y>=n.y)continue;const gap=n.y-c.y;if(gap<=0||gap>250)continue;if(Math.min(Math.abs(c.x-n.tx),Math.abs(c.x-n.x))>L*.46)continue;if(gap<riderGap){rider=c;riderGap=gap}}
+if(rider){const follow=Math.max(135,rider.v-(riderGap<95?24:12));n.v+=clamp(follow-n.v,-950*dt,260*dt);n.br=Math.max(n.br,riderGap<100?.72:.34)}
+n.x+=(n.tx-n.x)*Math.min(1,dt*2.4);n.ang=clamp((n.tx-n.x)*.011,-.22,.22)}
 
 function clearInput(){for(const k in keys)keys[k]=0;TC.reset()}
 function pad(){const o={steer:0,gas:0,brake:0,nos:0,fire:0};try{const list=navigator.getGamepads&&navigator.getGamepads(),p=list&&(list[0]||list[1]||list[2]||list[3]);
@@ -132,8 +137,8 @@ function spawnCyclistWave(){
   if(cyclists.length)return;
   // Grup ekranın üst kenarının hemen dışında doğar; oyuncu yavaşsa bile ekrandan kaçıp gitmesin diye hızı oyuncuya göre ayarlanır.
   const count=8+((Math.random()*8)|0),x=laneX(CFG.lanes-1),base=car.y-spawnAhead()+60,vMax=Math.max(220,Math.min(rnd(470,580),car.v*.7));
-  for(let i=0;i<count;i++)cyclists.push({x:x+rnd(-5,5),y:base-i*92,v:vMax*rnd(.94,1.04),gender:Math.random()<.5?'female':'male',hair:Math.random()<.5?'pony':'bun',variant:i%4,phase:Math.random()*6.28,lean:rnd(-.035,.035),targetX:x,evading:false,stopped:false,escapeT:0,passCd:rnd(1,4),passing:0});
-  say('DİKKAT! BİSİKLETÇİ GRUBU — SAĞ ŞERİT',2.8);cyclistWaveCd=rnd(16,30);
+  for(let i=0;i<count;i++){const riderV=vMax*rnd(.94,1.04);cyclists.push({x:x+rnd(-5,5),y:base-i*92,v:riderV,cruiseV:riderV,gender:Math.random()<.5?'female':'male',hair:Math.random()<.5?'pony':'bun',variant:i%4,phase:Math.random()*6.28,lean:rnd(-.035,.035),targetX:x,evading:false,stopped:false,escapeT:0,passCd:rnd(1,4),passing:0,passState:0,passLeader:null});}
+  cyclistWaveCd=rnd(16,30);
 }
 let cyHitCd=0;
 function cyKnock(c,k){
@@ -168,40 +173,48 @@ function drawInjured(c){
   g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(0,0,6.5,0,7);g.fill();
   g.fillStyle='#d62828';g.fillRect(-1.6,-4.2,3.2,8.4);g.fillRect(-4.2,-1.6,8.4,3.2);g.restore();
 }
+function cyclistLaneClear(c,x,ahead,behind){
+  for(const n of npcs){if(n.wrecked||n.bridgeAirborne)continue;const lateral=Math.min(Math.abs(n.x-x),Math.abs((n.tx??n.x)-x));if(lateral<(n.w||40)*.5+14&&n.y>c.y-ahead&&n.y<c.y+behind)return false}
+  for(const other of cyclists){if(other===c||other.down)continue;if(Math.abs(other.x-x)<28&&other.y>c.y-ahead&&other.y<c.y+behind)return false}
+  return true;
+}
+function cyclistLeaderAhead(c){
+  let best=null,bestGap=1e9;
+  const consider=o=>{if(!o||o===c||o.down||o.stopped||o.wrecked||o.bridgeAirborne)return;const gap=c.y-o.y;if(gap<=10||gap>240||o.v>=c.v-24)return;if(Math.abs(o.x-c.x)>L*.46)return;if(gap<bestGap){best=o;bestGap=gap}};
+  for(const o of cyclists)consider(o);
+  for(const o of npcs)consider(o);
+  return best;
+}
 function updateCyclists(dt){
   cyclistWaveCd-=dt;
   if(cyclistWaveCd<=0&&cyclists.length===0&&state==='play'&&car.v>260)spawnCyclistWave();
-  // Bisikletçiler artık araçtan kaçmaz: şeritlerinde pedallamaya devam eder.
+  // Bisikletli oyuncuyla çarpışabilir; diğer trafik araçları ise bisikletliyi takip eder.
   cyHitCd=Math.max(0,cyHitCd-dt);
   if(state==='play'&&cyHitCd<=0&&!(rampJump&&!rampJump.landed))for(const c of cyclists){if(c.down)continue;if(Math.abs(c.x-car.x)<car.w/2+8&&Math.abs(c.y-car.y)<car.h/2+20){cyclistCrash(c);break}}
+  const rightX=laneX(CFG.lanes-1),passX=laneX(Math.max(0,CFG.lanes-2));
   for(const c of cyclists){
     if(c.down){cyFallen(c,dt);continue}
-    c.phase+=dt*(c.stopped?0:10+(c.v-600)*.018);c.rot=(c.rot||0)+(c.stopped?0:c.v*dt);
-    // Faster riders briefly move aside to pass slower riders, then merge back.
-    c.passCd-=dt;
-    if(!c.evading&&!c.stopped&&c.passCd<=0&&!c.passing){const slower=cyclists.find(b=>b!==c&&!b.stopped&&!b.evading&&b.y<c.y&&b.y>c.y-150&&Math.abs(b.x-c.x)<26&&c.v>b.v+18);if(slower){c.passing=rnd(.8,1.25);c.targetX=clamp(c.x+(Math.random()<.5?-1:1)*rnd(18,27),laneX(CFG.lanes-1)-28,laneX(CFG.lanes-1)+28);c.passCd=rnd(4,8)}}
-    if(c.passing>0){c.passing-=dt;if(c.passing<=0){c.targetX=laneX(CFG.lanes-1);c.passCd=rnd(3,7)}}
+    c.phase+=dt*(c.stopped?0:10+(c.v-600)*.018);c.rot=(c.rot||0)+(c.stopped?0:c.v*dt);c.passCd-=dt;
+    if(c.passState===1){
+      const leader=c.passLeader;
+      if(!leader||leader.down||leader.wrecked||c.y<leader.y-90){
+        if(cyclistLaneClear(c,rightX,75,75)){c.passState=2;c.targetX=rightX}
+      }
+    }else if(c.passState===2&&Math.abs(c.x-rightX)<5){
+      c.passState=0;c.passLeader=null;c.passCd=rnd(2.5,5);
+    }
+    if(c.passState===0){
+      const leader=cyclistLeaderAhead(c);
+      if(leader){
+        if(c.passCd<=0&&cyclistLaneClear(c,passX,230,280)){
+          c.passState=1;c.passLeader=leader;c.targetX=passX;c.passCd=rnd(1.3,2.1);
+        }else c.v+=clamp(Math.max(145,leader.v-14)-c.v,-380*dt,220*dt);
+      }else c.v+=clamp(c.cruiseV-c.v,-200*dt,150*dt);
+    }else c.v+=clamp(c.cruiseV-c.v,-180*dt,130*dt);
     if(c.evading&&!c.stopped){c.escapeT+=dt;c.x+=(c.targetX-c.x)*Math.min(1,dt*2.8);c.lean+=(.16-c.lean)*Math.min(1,dt*3);if(Math.abs(c.targetX-c.x)<5||c.escapeT>2.8){c.x=c.targetX;c.stopped=true;c.v=0;c.lean=0;}}
-    else if(!c.stopped){c.y-=c.v*dt;c.x+=(c.targetX-c.x)*Math.min(1,dt*.8);c.lean+=(Math.sin(c.phase*.35)*.025-c.lean)*Math.min(1,dt*2);}
+    else if(!c.stopped){c.y-=c.v*dt;c.x+=(c.targetX-c.x)*Math.min(1,dt*2.2);const lean=Math.sign(c.targetX-c.x)*.13;c.lean+=(lean+Math.sin(c.phase*.35)*.018-c.lean)*Math.min(1,dt*2.4);}
   }
   let w=0;for(const c of cyclists)if(Math.abs(c.y-car.y)<3200)cyclists[w++]=c;cyclists.length=w;
-}
-// Bisikletçi ile trafik aracı aynı noktaya geldiğinde artık birbirlerinin içinden geçmez.
-function cyclistTrafficCrash(c,n){
-  c.down=true;c.stopped=true;c.evading=false;c.passing=0;c.fallT=0;c.norm=false;c.injured=Math.random()<.65;
-  c.sy=-Math.max(130,n.v*.42+Math.abs(n.v-c.v)*.24);c.v=0;
-  c.tx=clamp(c.x+Math.sign(c.x||1)*rnd(42,68),-lim+14,lim-14);c.lean0=c.lean;
-  const dir=Math.random()<.5?-1:1;c.finalRot=dir*rnd(1.25,1.65)+dir*6.2832;c.restRot=c.finalRot-dir*6.2832;
-  n.v=Math.max(80,n.v*.7);n.br=.75;n.damage=Math.min(2,(n.damage||0)+1);
-  sparks(n.x,n.y,n.x>=c.x?1:-1);shake=Math.max(shake,.12);vib(35);
-}
-function updateCyclistTrafficContacts(){
-  for(const c of cyclists){if(c.down)continue;
-    for(const n of npcs){if(n.wrecked||n.bridgeAirborne)continue;
-      const dx=Math.abs(c.x-n.x)-(n.w+12),dy=Math.abs(c.y-n.y)-(n.h+22);
-      if(dx<0&&dy<0){cyclistTrafficCrash(c,n);break}
-    }
-  }
 }
 // Nehir geçişleri belli aralıklarla oluşturulur; araçlar açık köprü boşluğunu rampadan atlayarak geçer.
 function scheduleRiverBridges(){
@@ -474,7 +487,7 @@ for(const a of npcs)for(const b of npcs)if(a!==b&&!a.bridgeAirborne&&!b.bridgeAi
 for(const n of npcs){if(n.wrecked)continue;npcAI(n,dt);n.y-=n.v*dt}
 updateBridgeTraffic(dt);
 let nw=0;for(let i=0;i<npcs.length;i++){const n=npcs[i];if(Math.abs(n.y-car.y)<2400)npcs[nw++]=n}npcs.length=nw;
-updateCyclists(dt);updateCyclistTrafficContacts();
+updateCyclists(dt);
 if(ambulanceMode&&state==='play'){if(medUnload>0){medUnload=Math.max(0,medUnload-dt);car.v=Math.min(car.v,35);if(medUnload===0){medGoal=rnd(2100,3600);say('YENİ GÖREV: BAŞKA HASTANEYE HAREKET ET!',3);}for(const n of npcs){if(Math.abs(n.x-laneX(medLane))<L*.58&&Math.abs(n.y-car.y)<520)n.v=Math.min(n.v,12);}}else{medGoal-=Math.max(0,car.v)*dt;if(medGoal<=0){medUnload=4.8;medLane=clamp(Math.round((car.x+half)/L-.5),0,CFG.lanes-1);car.v=0;car.vx=0;for(const n of npcs)if(Math.abs(n.x-laneX(medLane))<L*.62&&Math.abs(n.y-car.y)<700)n.v=0;medTrips++;say('HASTANEYE ULAŞTIN — SEDYEYLE İNDİRİLİYOR',4.8);vib([80,60,80]);} }}
 let cw=0;for(let i=0;i<coins.length;i++){const c=coins[i];if(Math.abs(c.y-car.y)<2400)coins[cw++]=c}coins.length=cw;
 if(state=='play'){

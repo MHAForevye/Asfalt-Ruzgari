@@ -1,4 +1,12 @@
-# Asfalt Rüzgârı v2.9.5
+# Asfalt Rüzgârı v2.9.6
+
+## v2.9.6 yaması (bisikletliler trafik akışına katılıyor)
+
+- **Araçlar bisikletlilere çarpmaz:** trafik botları aynı şeritte önlerinde bisikletli gördüğünde hız keser ve takip mesafesi bırakır. Önceki yamadaki bisikletliyi düşüren yapay trafik çarpışması kaldırıldı.
+- **Sağ şerit uyarısı kaldırıldı:** bisikletli grupları artık ekrana uyarı/pop-up çıkarmadan trafiğe katılır.
+- **Gerçek sollama:** bisikletli, önündeki daha yavaş bisikletliyi veya aracı sollamak için yalnızca bir şerit sola geçer. Sol şeridin önünü ve arkasını kontrol eder; güvenliyse sollar ve uygun boşluk oluşunca sağ şeride döner. Yer yoksa hızını düşürerek takip eder.
+- Çevrimdışı önbellek sürümü yenilendi.
+
 
 ## v2.9.5 yaması (gündüz renkleri, açılır köprüler ve bisikletli çarpışmaları)
 
