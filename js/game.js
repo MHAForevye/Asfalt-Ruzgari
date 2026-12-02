@@ -101,18 +101,18 @@ state='play';lockGas=false;gasPrev=false;gasOn=false;assistBr=false;dist=bonus=s
 hp=PC.hp;cop=null;bombTruck=bombChaser=null;bombEventCd=0;bombGray=bombShock=bombRipple=0;rampJump=null;rampEventCd=0;rampSafeT=0;rampLandT=0;riverBridges.length=0;nextBridgeDist=rnd(1050,1450);riverBridgeSerial=0;copSt='chase';bullets.length=0;rings.length=0;hurt=flare=muzzle=0;exploded=false;overMsg='KAZA!';overNote='';tsNow=1;grayNow=0;focus=0;rockSlow=rockHold=rockHit=0;bombEta=-1;missionInit();
 for(let i=0;i<6;i++)spawn(-300-i*260,false)}
 function spawn(y,fast){const lv=Math.min(1,dist/8000),x=laneX((Math.random()*CFG.lanes)|0);
-if(npcs.some(n=>Math.abs(n.x-x)<L*.6&&Math.abs(n.y-y)<260))return;
+if(nearBridge(y,150)||npcs.some(n=>Math.abs(n.x-x)<L*.6&&Math.abs(n.y-y)<260))return;
 const rareBomb=!bombTruck&&!bombChaser&&bombEventCd<=0&&!fast&&Math.random()<.012;const rampSpawn=!rampJump&&rampEventCd<=0&&!fast&&!rareBomb&&Math.random()<.082;const k=rareBomb?'bombTruck':rampSpawn?'rampTruck':(Math.random()<.07?'taxi':TYPES[(Math.random()*TYPES.length)|0]),n=mkV(k,x,y,fast?rnd(600,750)+lv*150:rnd(200,520)+lv*140);
-if(k.startsWith('truck')||k==='bombTruck'||k==='rampTruck'){n.v*=.8;n.lt=1e9}if(k==='rampTruck'){n.v=Math.min(n.v,300);n.isRampTruck=true;n.rampHeight=[.55,1,1.35][(Math.random()*3)|0];n.s=n.rampHeight<.8?Sprites.rampTruckLow:n.rampHeight>1.2?Sprites.rampTruckHigh:Sprites.rampTruck;n.w=n.s.width/2-8;n.h=n.s.height/2-8;rampEventCd=11}if(k==='bombTruck'){n.v=Math.min(n.v,310);n.isBombHauler=true;n.w=Sprites.bombTruck.width/2-8;n.h=Sprites.bombTruck.height/2-8;n.y=car.y-Math.min(2150,spawnAhead()+560+Math.random()*180);bombTruck=n}npcs.push(n)}
+if(k.startsWith('truck')||k==='bombTruck'||k==='rampTruck'){n.v*=.8;n.lt=1e9}if(k==='rampTruck'){n.v=Math.min(n.v,300);n.isRampTruck=true;n.rampHeight=[.55,1,1.35][(Math.random()*3)|0];n.s=n.rampHeight<.8?Sprites.rampTruckLow:n.rampHeight>1.2?Sprites.rampTruckHigh:Sprites.rampTruck;n.w=n.s.width/2-8;n.h=n.s.height/2-8;rampEventCd=11}if(k==='bombTruck'){n.v=Math.min(n.v,310);n.isBombHauler=true;n.w=Sprites.bombTruck.width/2-8;n.h=Sprites.bombTruck.height/2-8;n.y=car.y-Math.min(2150,spawnAhead()+560+Math.random()*180);if(nearBridge(n.y,260))return;bombTruck=n}npcs.push(n)}
 function spawnCoins(y){const x=laneX((Math.random()*CFG.lanes)|0),n=4+((Math.random()*4)|0);
-if(npcs.some(b=>Math.abs(b.x-x)<L*.6&&Math.abs(b.y-y)<400))return;for(let i=0;i<n;i++)coins.push({x,y:y-i*64,t:Math.random()*6})}
+if(nearBridge(y,220)||npcs.some(b=>Math.abs(b.x-x)<L*.6&&Math.abs(b.y-y)<400))return;for(let i=0;i<n;i++)coins.push({x,y:y-i*64,t:Math.random()*6})}
 // Trafik yapay zekası: öndekini takip, sinyal verip şerit değiştirme
 function npcAI(n,dt){n.br=Math.max(0,n.br-dt);n.hc=Math.max(0,n.hc-dt);
 if(n.sig){n.sigT-=dt;if(n.sigT<=0){n.tx=n.nx;n.sig=0;n.lt=rnd(5,12)}}
 else{n.lt-=dt;if(n.lt<=0){n.lt=rnd(3,8);const d=Math.random()<.5?-1:1,li=Math.round((n.tx+half)/L-.5)+d;
 if(li>=0&&li<CFG.lanes){const nx=laneX(li);
-if(!npcs.some(b=>b!==n&&Math.abs(b.x-nx)<L*.6&&Math.abs(b.y-n.y)<(b.h+n.h)/2+130)&&!(Math.abs(car.x-nx)<L*.6&&Math.abs(car.y-n.y)<300)&&!(fug&&Math.abs(fug.x-nx)<L*.6&&Math.abs(fug.y-n.y)<260)&&!(cop&&Math.abs(cop.x-nx)<L*.6&&Math.abs(cop.y-n.y)<300)){n.sig=d;n.nx=nx;n.sigT=.9}}}}
-if(!n.wrecked&&!n.isBombChaser&&!n.isBombHauler&&Math.random()<dt*.0018&&n.v>500){n.wrecked=true;n.damage=4;n.wreckT=0;n.wreckSpin=rnd(-7,7);n.vx=rnd(-150,150);say('TRAFİK KAZASI!',1.4)}if(!n.wrecked&&!n.isBombChaser&&!n.isBombHauler&&Math.random()<dt*.012&&n.v<760){n.v+=rnd(90,210);n.fastOvertake=true}
+if(!cyclists.some(c=>!c.down&&Math.abs(c.x-nx)<L*.62&&Math.abs(c.y-n.y)<n.h/2+190)&&!npcs.some(b=>b!==n&&Math.abs(b.x-nx)<L*.6&&Math.abs(b.y-n.y)<(b.h+n.h)/2+130)&&!(Math.abs(car.x-nx)<L*.6&&Math.abs(car.y-n.y)<300)&&!(fug&&Math.abs(fug.x-nx)<L*.6&&Math.abs(fug.y-n.y)<260)&&!(cop&&Math.abs(cop.x-nx)<L*.6&&Math.abs(cop.y-n.y)<300)){n.sig=d;n.nx=nx;n.sigT=.9}}}}
+if(!n.wrecked&&!n.isBombChaser&&!n.isBombHauler&&!n.bridgeAirborne&&!nearBridge(n.y,160)&&Math.random()<dt*.0018&&n.v>500){n.wrecked=true;n.damage=4;n.wreckT=0;n.wreckSpin=rnd(-7,7);n.vx=rnd(-150,150);say('TRAFİK KAZASI!',1.4)}if(!n.wrecked&&!n.isBombChaser&&!n.isBombHauler&&Math.random()<dt*.012&&n.v<760){n.v+=rnd(90,210);n.fastOvertake=true}
 // Bisikletli de trafiktir: aynı şeritte önünde gidiyorsa araç hız kesip takip mesafesi bırakır.
 let rider=null,riderGap=1e9;
 for(const c of cyclists){if(c.down||c.stopped||c.y>=n.y)continue;const gap=n.y-c.y;if(gap<=0||gap>250)continue;if(Math.min(Math.abs(c.x-n.tx),Math.abs(c.x-n.x))>L*.46)continue;if(gap<riderGap){rider=c;riderGap=gap}}
@@ -137,13 +137,13 @@ function spawnCyclistWave(){
   if(cyclists.length)return;
   // Grup ekranın üst kenarının hemen dışında doğar; oyuncu yavaşsa bile ekrandan kaçıp gitmesin diye hızı oyuncuya göre ayarlanır.
   const count=8+((Math.random()*8)|0),x=laneX(CFG.lanes-1),base=car.y-spawnAhead()+60,vMax=Math.max(220,Math.min(rnd(470,580),car.v*.7));
-  for(let i=0;i<count;i++){const riderV=vMax*rnd(.94,1.04);cyclists.push({x:x+rnd(-5,5),y:base-i*92,v:riderV,cruiseV:riderV,gender:Math.random()<.5?'female':'male',hair:Math.random()<.5?'pony':'bun',variant:i%4,phase:Math.random()*6.28,lean:rnd(-.035,.035),targetX:x,evading:false,stopped:false,escapeT:0,passCd:rnd(1,4),passing:0,passState:0,passLeader:null});}
+  for(let i=0;i<count;i++){if(inGap(base-i*92,96))continue;const riderV=vMax*rnd(.94,1.04);cyclists.push({x:x+rnd(-5,5),y:base-i*92,v:riderV,cruiseV:riderV,gender:Math.random()<.5?'female':'male',hair:Math.random()<.5?'pony':'bun',variant:i%4,phase:Math.random()*6.28,lean:rnd(-.035,.035),targetX:x,evading:false,stopped:false,escapeT:0,passCd:rnd(1,4),passing:0,passState:0,passLeader:null});}
   cyclistWaveCd=rnd(16,30);
 }
 let cyHitCd=0;
 function cyKnock(c,k){
   c.down=true;c.stopped=true;c.evading=false;c.passing=0;c.fallT=0;c.norm=false;c.injured=Math.random()<.6;
-  c.sy=-Math.max(150,car.v*.5*k+c.v*.35);c.v=0;c.tx=lim+rnd(34,64);c.lean0=c.lean;
+  c.sy=-Math.max(150,car.v*.5*k+c.v*.35);c.v=0;c.tx=nearBridge(c.y,80)?half-16:lim+rnd(34,64);c.lean0=c.lean;
   const dir=Math.random()<.5?-1:1;c.finalRot=dir*rnd(1.35,1.7)+dir*6.2832;c.restRot=c.finalRot-dir*6.2832;
   for(let i=0;i<7;i++)smoke(c.x+rnd(-8,8),c.y+rnd(-8,8),.35,3);
 }
@@ -155,7 +155,7 @@ function cyclistCrash(c){
   shake=Math.max(shake,.6*k);vib(110);nb=Math.max(nb,.3);car.damage=Math.min(2,car.damage+1);
   sparks(car.x,car.y-car.h*.3,d);
   cyKnock(c,k);
-  for(const o of cyclists){if(o===c||o.down)continue;
+  for(const o of cyclists){if(o===c||o.down||o.bj)continue;
     if(Math.abs(o.y-c.y)<130&&Math.abs(o.x-c.x)<60){if(Math.random()<.55)cyKnock(o,k*.8);else{o.lean+=rnd(-.4,.4);o.v*=.85}}}
   medHit(c);
   say('BİSİKLETÇİYE ÇARPTIN!  SAVRULDUN',2);
@@ -190,10 +190,11 @@ function updateCyclists(dt){
   if(cyclistWaveCd<=0&&cyclists.length===0&&state==='play'&&car.v>260)spawnCyclistWave();
   // Bisikletli oyuncuyla çarpışabilir; diğer trafik araçları ise bisikletliyi takip eder.
   cyHitCd=Math.max(0,cyHitCd-dt);
-  if(state==='play'&&cyHitCd<=0&&!(rampJump&&!rampJump.landed))for(const c of cyclists){if(c.down)continue;if(Math.abs(c.x-car.x)<car.w/2+8&&Math.abs(c.y-car.y)<car.h/2+20){cyclistCrash(c);break}}
+  if(state==='play'&&cyHitCd<=0&&!(rampJump&&!rampJump.landed))for(const c of cyclists){if(c.down||c.bj)continue;if(Math.abs(c.x-car.x)<car.w/2+8&&Math.abs(c.y-car.y)<car.h/2+20){cyclistCrash(c);break}}
   const rightX=laneX(CFG.lanes-1),passX=laneX(Math.max(0,CFG.lanes-2));
   for(const c of cyclists){
     if(c.down){cyFallen(c,dt);continue}
+    if(!c.stopped)updateBridgeJump(c,26,230);
     c.phase+=dt*(c.stopped?0:10+(c.v-600)*.018);c.rot=(c.rot||0)+(c.stopped?0:c.v*dt);c.passCd-=dt;
     if(c.passState===1){
       const leader=c.passLeader;
@@ -206,7 +207,7 @@ function updateCyclists(dt){
     if(c.passState===0){
       const leader=cyclistLeaderAhead(c);
       if(leader){
-        if(c.passCd<=0&&cyclistLaneClear(c,passX,230,280)){
+        if(c.passCd<=0&&!c.bj&&!nearBridge(c.y,340)&&cyclistLaneClear(c,passX,230,280)){
           c.passState=1;c.passLeader=leader;c.targetX=passX;c.passCd=rnd(1.3,2.1);
         }else c.v+=clamp(Math.max(145,leader.v-14)-c.v,-380*dt,220*dt);
       }else c.v+=clamp(c.cruiseV-c.v,-200*dt,150*dt);
@@ -216,37 +217,58 @@ function updateCyclists(dt){
   }
   let w=0;for(const c of cyclists)if(Math.abs(c.y-car.y)<3200)cyclists[w++]=c;cyclists.length=w;
 }
-// Nehir geçişleri belli aralıklarla oluşturulur; araçlar açık köprü boşluğunu rampadan atlayarak geçer.
+// ---------- Nehir, açılır köprü ve gemi (v2.9.7) ----------
+// RV_W: nehrin yarı genişliği • RV_G: açık köprü boşluğunun yarı yüksekliği (gemi buradan geçer)
+// RV_J: rampanın boşluğa uzaklığı • RV_D: köprü güvertesinin merkezden uzunluğu
+const RV_W=250,RV_G=88,RV_J=74,RV_D=284;
+const nearBridge=(y,m)=>{for(const b of riverBridges)if(Math.abs(y-b.centerY)<RV_W+(m||0))return true;return false};
+const inGap=(y,m)=>{for(const b of riverBridges)if(Math.abs(y-b.centerY)<RV_G+(m||0))return true;return false};
+// Gemi zamana bağlı yüzer: oyuncu köprüye geldiği anda açıklığın ortasına denk gelecek şekilde başlatılır
+const shipX=b=>b.x0+b.dir*b.spd*(tm-b.t0);
 function scheduleRiverBridges(){
   while(dist>=nextBridgeDist-260){
-    const d=nextBridgeDist;
-    riverBridges.push({id:++riverBridgeSerial,distance:d,centerY:-d*10,boatPhase:rnd(0,6000),boatDir:Math.random()<.5?-1:1,playerUsed:false});
+    const d=nextBridgeDist,cy=-d*10,dir=Math.random()<.5?-1:1,spd=rnd(44,66),eta=clamp((car.y-cy)/Math.max(car.v,380),2,9);
+    riverBridges.push({id:++riverBridgeSerial,distance:d,centerY:cy,dir,spd,type:(Math.random()*Sprites.ships.length)|0,t0:tm,x0:rnd(-80,80)-dir*spd*eta,playerUsed:false});
     nextBridgeDist+=rnd(4800,6400);
   }
   let keep=0;for(const b of riverBridges)if(dist<=b.distance+300)riverBridges[keep++]=b;riverBridges.length=keep;
 }
-function updateBridgeTraffic(dt){
+// Köprü atlayışı konuma göre yürür: rampaya gelen araç (trafik, polis, kaçak araç, bisikletli) havalanır ve
+// boşluğun ötesine inene kadar havada kalır. Havada fren yapsa da suya düşmez.
+const bjLand=(b,hh)=>b.centerY-RV_G-26-hh;
+function updateBridgeJump(o,hh,minV){
+  if(o.bj){if(o.y<=o.bj.y1){o.bj=null;o.bridgeAirborne=false}else o.v=Math.max(o.v,minV);return}
+  if(o.wrecked)return;
   for(const b of riverBridges){
-    for(const n of npcs){
-      if(n.wrecked||n.bridgeJumpId===b.id)continue;
-      if(n.y<=b.centerY+132&&n.y>=b.centerY+58){
-        n.bridgeJumpId=b.id;n.bridgeJumpD=clamp(300/Math.max(n.v,350),.3,1.02);n.bridgeJumpT=n.bridgeJumpD;n.bridgeJumpH=1.05;n.bridgeAirborne=true;n.v=Math.max(n.v,350);
-      }
-    }
+    if(o.bjId===b.id)continue;
+    const y1=bjLand(b,hh);
+    if(o.y-hh<=b.centerY+RV_G+RV_J&&o.y>y1){o.bjId=b.id;o.bj={y0:o.y,y1};o.bridgeAirborne=true;o.v=Math.max(o.v,minV);break}
   }
-  for(const n of npcs){if(n.bridgeJumpT>0){n.bridgeJumpT=Math.max(0,n.bridgeJumpT-dt);if(n.bridgeJumpT===0)n.bridgeAirborne=false}}
+}
+const bjLift=o=>{const j=o&&o.bj;if(!j)return 0;const p=clamp((j.y0-o.y)/Math.max(1,j.y0-j.y1),0,1);return Math.pow(Math.max(0,Math.sin(p*Math.PI)),.8)};
+function updateBridgeTraffic(dt){
+  for(const n of npcs){
+    if(n.wrecked){if(n.bj){n.bj=null;n.bridgeAirborne=false}continue}
+    updateBridgeJump(n,n.h/2,330);
+  }
+  if(fug)updateBridgeJump(fug,fug.h/2,330);
+  if(cop)updateBridgeJump(cop,cop.h/2,330);
+  // Kaza yapmış araç açık boşluğa düştüyse suya gömülür (yolda suyun üstünde enkaz kalmaz)
+  for(let i=npcs.length-1;i>=0;i--){const n=npcs[i];if(n.wrecked&&inGap(n.y,6)){for(let k=0;k<6;k++)smoke(n.x+rnd(-10,10),n.y+rnd(-10,10),.4,7);npcs.splice(i,1)}}
 }
 // ---------- Bisikletçi çizimi (yukarıdan görünüm): ince tekerlekler, dönen pedallar, bacak/diz hareketi ----------
 const CY_JERSEY=[['#d7263d','#ffffff'],['#1f6fd0','#ffe14a'],['#1fa86a','#ffffff'],['#f28a1c','#1f2630'],['#7a4fd1','#ffffff'],['#f4f4f2','#d7263d'],['#13a9b8','#ffffff'],['#e8c71a','#1f2630']],
-CY_SKIN=['#f0c7a8','#e0b08c','#c98f68','#a5714d','#80523a'],CY_HAIR=['#2b1d17','#4a3125','#6b4a2f','#b07a3c','#1c1c1f'];
+CY_SKIN=['#f0c7a8','#e0b08c','#c98f68','#a5714d','#80523a'],CY_HAIR=['#2b1d17','#4a3125','#6b4a2f','#b07a3c','#1c1c1f'],CY_FRAME=['#1d2229','#c0392b','#1b6ec2','#e4e8ea','#2f8f5b','#e08a1e','#7a4fd1'];
 function cyLimb(x1,y1,x2,y2,w,col){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
 function drawCyclist(c){
-  if(!c.pal){c.pal=CY_JERSEY[(Math.random()*CY_JERSEY.length)|0];c.skin=CY_SKIN[(Math.random()*CY_SKIN.length)|0];c.hairC=CY_HAIR[(Math.random()*CY_HAIR.length)|0]}
+  if(!c.pal){c.pal=CY_JERSEY[(Math.random()*CY_JERSEY.length)|0];c.skin=CY_SKIN[(Math.random()*CY_SKIN.length)|0];c.hairC=CY_HAIR[(Math.random()*CY_HAIR.length)|0];c.frameC=CY_FRAME[(Math.random()*CY_FRAME.length)|0]}
+  const air=bjLift(c),lift=air*46/zz;
+  if(air>0){g.save();g.globalAlpha=.3*(1-.45*air);g.fillStyle='#000';g.beginPath();g.ellipse(c.x+3,c.y+1,8*(1+air*.4),27*(1+air*.2),c.lean||0,0,Math.PI*2);g.fill();g.restore()}
   const jc=c.pal[0],ac=c.pal[1],moving=!c.stopped,ph=c.phase,R=5,bbY=4.5,hipY=7.2,
   pz0=Math.sin(ph),pz1=-pz0,py0=bbY-R*Math.cos(ph),py1=bbY+R*Math.cos(ph);
-  g.save();g.translate(c.x,c.y);g.rotate(c.lean+(moving?Math.sin(ph*.18)*.012:0));g.lineCap='round';g.lineJoin='round';
+  g.save();g.translate(c.x,c.y-lift);g.scale(1.16,1.16);g.rotate(c.lean+(moving?Math.sin(ph*.18)*.012:0));g.lineCap='round';g.lineJoin='round';
   // yumuşak gölge
-  g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(3,1,7.5,25,0,0,Math.PI*2);g.fill();
+  if(!air){g.fillStyle='rgba(0,0,0,.14)';g.beginPath();g.ellipse(4.4,2,8.2,26.5,0,0,Math.PI*2);g.fill();g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(3,1,7.2,25,0,0,Math.PI*2);g.fill()}
   // tekerlekler: yukarıdan bakınca ince lastik şeritleri; lastik tırtılları gidiş hızıyla akar
   const tick=((c.rot||0)*.22)%6;
   for(const wy of[-17,17]){
@@ -257,7 +279,9 @@ function drawCyclist(c){
     g.stroke()}
   // çatal, arka çatal ve ana kadro
   g.strokeStyle='#2a323b';g.lineWidth=1.3;g.beginPath();g.moveTo(-2,-17);g.lineTo(-1,-9.5);g.moveTo(2,-17);g.lineTo(1,-9.5);g.moveTo(-2,17);g.lineTo(-1,5);g.moveTo(2,17);g.lineTo(1,5);g.stroke();
-  g.strokeStyle=jc;g.lineWidth=2.4;g.beginPath();g.moveTo(0,-10);g.lineTo(0,6);g.stroke();
+  g.strokeStyle=c.frameC;g.lineWidth=2.5;g.beginPath();g.moveTo(0,-10);g.lineTo(0,6);g.stroke();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=.7;g.beginPath();g.moveTo(-.6,-9);g.lineTo(-.6,5);g.stroke();
+  g.fillStyle='#dfe9ec';g.beginPath();g.roundRect(-1.1,-4.8,2.2,4.6,1);g.fill();g.fillStyle='#e0412f';g.fillRect(-1.1,-5.4,2.2,1.3);
+  g.fillStyle='#ff3b30';g.fillRect(-1,24.8,2,2.4);g.fillStyle='rgba(255,59,48,.35)';g.fillRect(-2,24.2,4,3.6);
   // gidon (damper) ve gidon başı
   g.strokeStyle='#1d2229';g.lineWidth=1.8;g.beginPath();g.moveTo(-7.4,-10);g.lineTo(-7.4,-12.4);g.lineTo(7.4,-12.4);g.lineTo(7.4,-10);g.stroke();
   g.lineWidth=1.6;g.beginPath();g.moveTo(0,-10);g.lineTo(0,-12.4);g.stroke();
@@ -280,6 +304,8 @@ function drawCyclist(c){
   g.save();g.translate(0,7);g.rotate(moving?pz0*.05:0);g.translate(0,-7);
   g.fillStyle=jc;g.beginPath();g.moveTo(-3.7,8.2);g.quadraticCurveTo(-6.3,2,-6.7,-3);g.quadraticCurveTo(0,-6.6,6.7,-3);g.quadraticCurveTo(6.3,2,3.7,8.2);g.quadraticCurveTo(0,10,-3.7,8.2);g.fill();
   g.fillStyle=ac;g.fillRect(-6.1,-2.4,12.2,1.8);
+  if(c.variant%4===1){g.fillStyle='rgba(22,28,36,.88)';g.beginPath();g.roundRect(-3.7,-.4,7.4,9,2.4);g.fill();g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=.7;g.beginPath();g.moveTo(-3.7,2);g.lineTo(3.7,2);g.stroke()}
+  g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=.8;g.beginPath();g.moveTo(-6.7,-3);g.quadraticCurveTo(0,-6.6,6.7,-3);g.stroke();
   g.fillStyle='rgba(0,0,0,.18)';g.fillRect(-3.6,3.4,2.2,2.6);g.fillRect(-1.1,3.4,2.2,2.6);g.fillRect(1.4,3.4,2.2,2.6);
   g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=.7;g.beginPath();g.moveTo(0,-2);g.lineTo(0,8.4);g.stroke();
   for(const s of[-1,1]){
@@ -470,11 +496,11 @@ else{
   if(Math.abs(car.x)>mx){const s=Math.sign(car.x);if(Math.abs(car.vx)>30&&car.v>150)sparks(car.x+s*car.w/2,car.y,s);
     car.x=s*mx;car.vx*=-.25;car.ang*=-.3;car.v*=1-Math.min(.9,dt*1.4);shake=Math.max(shake,.22)}
   car.y-=car.v*dt;dist=Math.max(dist,(-car.y/10)|0);scheduleRiverBridges();
-  if(!rampJump){for(const b of riverBridges){if(!b.playerUsed&&car.y<=b.centerY+132&&car.y>=b.centerY+58){b.playerUsed=true;car.v=Math.max(car.v,350);const bridgeX=clamp(car.x,-half+car.w/2,half-car.w/2);rampJump={t:0,duration:clamp(300/car.v,.3,1.02),truck:null,bridge:b,x:bridgeX,hold:0,landed:false,height:1.2};car.x=bridgeX;car.vx=0;steerSm=0;shake=Math.max(shake,.2);tone('triangle',180,560,.3,.09);say('AÇILIR KÖPRÜ! RAMPA — GEMİ GEÇİYOR',2.1);break}}}
+  if(!rampJump){for(const b of riverBridges){const y1=bjLand(b,car.h/2);if(!b.playerUsed&&car.y-car.h/2<=b.centerY+RV_G+RV_J&&car.y>y1){b.playerUsed=true;car.v=Math.max(car.v,360);const bridgeX=clamp(car.x,-half+car.w/2,half-car.w/2);rampJump={t:0,duration:99,truck:null,bridge:b,x:bridgeX,hold:0,landed:false,height:1.15,y0:car.y,y1,prog:0};car.x=bridgeX;car.vx=0;steerSm=0;shake=Math.max(shake,.2);tone('triangle',180,560,.3,.09);say('AÇILIR KÖPRÜ! GEMİ GEÇİYOR',2.1);break}}}
   if(!rampJump){for(const rt of npcs){if(rt.isRampTruck&&!rt.rampUsed){const gap=car.y-rt.y;if(gap>35&&gap<Math.max(120,rt.h*.72)&&Math.abs(car.x-rt.x)<L*.34&&car.v>210){rt.rampUsed=true;rampJump={t:0,duration:1.35+(rt.rampHeight||1)*.32,truck:rt,x:rt.x,hold:0,landed:false,height:rt.rampHeight||1};car.x=rt.x;car.vx=0;steerSm=0;shake=Math.max(shake,.18);tone('triangle',180,520,.28,.08);say('RAMPA! HAVALANIYORSUN!',1.5);break}}}}
-  if(rampJump){const j=rampJump;j.t+=dt;car.x=j.x;car.vx=0;car.ang=0;car.yaw=0;steerSm=0;if(j.t>=j.duration&&!j.landed){j.landed=true;rampLandT=.62;shake=Math.max(shake,.34);tone('triangle',125,65,.18,.07);const under=j.bridge?null:npcs.find(n=>n!==j.truck&&!n.wrecked&&!n.bridgeAirborne&&Math.abs(n.x-j.x)<(n.w+car.w)*.38&&Math.abs(n.y-car.y)<(n.h+car.h)*.42);if(under){j.hold=.42;j.under=under;say('ARACIN ÜZERİNE İNDİN!',1.1)}}if(j.landed&&j.hold>0)j.hold=Math.max(0,j.hold-dt);if(j.landed&&j.hold<=0){rampJump=null;rampSafeT=.7;}}
+  if(rampJump){const j=rampJump;j.t+=dt;if(j.bridge&&!j.landed){car.v=Math.max(car.v,300);j.prog=clamp((j.y0-car.y)/Math.max(1,j.y0-j.y1),0,1)}car.x=j.x;car.vx=0;car.ang=0;car.yaw=0;steerSm=0;if((j.bridge?car.y<=j.y1:j.t>=j.duration)&&!j.landed){j.landed=true;rampLandT=.62;shake=Math.max(shake,.34);tone('triangle',125,65,.18,.07);const under=j.bridge?null:npcs.find(n=>n!==j.truck&&!n.wrecked&&!n.bridgeAirborne&&Math.abs(n.x-j.x)<(n.w+car.w)*.38&&Math.abs(n.y-car.y)<(n.h+car.h)*.42);if(under){j.hold=.42;j.under=under;say('ARACIN ÜZERİNE İNDİN!',1.1)}}if(j.landed&&j.hold>0)j.hold=Math.max(0,j.hold-dt);if(j.landed&&j.hold<=0){rampJump=null;rampSafeT=.7;}}
   rampLandT=Math.max(0,rampLandT-dt);
-  skid=(dn&&car.v>380)||Math.abs(tv-car.vx)>150;skidMarks(skid);if(skid&&Math.random()<dt*40)smoke(car.x,car.y+car.h*.3,.35,5);
+  skid=!rampJump&&((dn&&car.v>380)||Math.abs(tv-car.vx)>150);skidMarks(skid);if(skid&&Math.random()<dt*40)smoke(car.x,car.y+car.h*.3,.35,5);
   if(up&&car.v<500&&Math.random()<dt*14)smoke(car.x+rnd(-8,8),car.y+car.h*.5,.22,3);
   if(nosOn)for(let i=0;i<2;i++)pt({x:car.x+rnd(-5,5),y:car.y+car.h*.5,vx:rnd(-20,20),vy:rnd(40,160),l:.2,r:7,gr:-22,a:.9,k:2});
   calcGears();
@@ -503,8 +529,8 @@ if(state=='play'){
     const dx=Math.abs(n.x-car.x)-(n.w+car.w)/2*.9,dy=Math.abs(n.y-car.y)-(n.h+car.h)/2*.92;
     if(dx<0&&dy<0){if(contact(n))break;continue}
     if(!n.nm&&dy<0&&dx<22&&car.v>260){n.nm=1;combo=comboT>0?combo+1:1;comboT=3;const p=10*combo;bonus+=p;pop={t:1.4,s:'YAKIN GEÇİŞ +'+p+(combo>1?'  x'+combo:'')};nb=Math.max(nb,.2)}}
-  if(state=='play'&&fug)contact(fug);
-  if(state=='play'&&cop)contact(cop)}
+  if(state=='play'&&fug&&!fug.bridgeAirborne)contact(fug);
+  if(state=='play'&&cop&&!cop.bridgeAirborne)contact(cop)}
 }
 
 // ---------- Arayüz senkronu ----------
@@ -513,8 +539,8 @@ function syncUI(){const k=(muted?1:0)+''+(copMode?1:0)+(state=='title'?1:0)+(sta
 // ---------- Çizim ----------
 function wt(){g.setTransform(DPR,0,0,DPR,0,0);g.translate(W/2+shx,H*.66+shy);g.scale(zz,zz);g.translate(-camX,-camY)}
 function spr(o,x,y,a){const c=o.s||o;g.save();g.translate(x,y);g.rotate(a||0);g.drawImage(c,-c.width/4,-c.height/4,c.width/2,c.height/2);g.restore()}
-function drawVehicleDamage(v,level){
-  if(level<=0)return;const c=v.s||v,w=c.width/2,h=c.height/2,amount=clamp(level,0,4);g.save();g.translate(v.x,v.y);g.rotate(v===car?(v.yaw||v.ang||0):(v.ang||v.yaw||0));
+function drawVehicleDamage(v,level,dy){
+  if(level<=0)return;const c=v.s||v,w=c.width/2,h=c.height/2,amount=clamp(level,0,4);g.save();g.translate(v.x,v.y-(dy||0));g.rotate(v===car?(v.yaw||v.ang||0):(v.ang||v.yaw||0));
   // Ön camdaki çatlak, kaportadaki çizikler ve ezik paneller hasar seviyesiyle belirginleşir.
   g.globalAlpha=Math.min(.92,.3+amount*.16);g.strokeStyle='rgba(16,20,25,.9)';g.lineWidth=1.5+amount*.35;g.beginPath();g.moveTo(-2,-h*.24);g.lineTo(-w*.11,-h*.33);g.lineTo(-w*.02,-h*.37);g.lineTo(w*.06,-h*.27);g.lineTo(w*.16,-h*.34);g.moveTo(-w*.02,-h*.37);g.lineTo(-w*.07,-h*.18);g.moveTo(w*.06,-h*.27);g.lineTo(w*.13,-h*.14);g.stroke();
   g.strokeStyle='rgba(226,229,225,.6)';g.lineWidth=.8;g.beginPath();g.moveTo(-w*.02,-h*.36);g.lineTo(-w*.10,-h*.28);g.moveTo(w*.06,-h*.27);g.lineTo(w*.18,-h*.31);g.stroke();
@@ -522,75 +548,151 @@ function drawVehicleDamage(v,level){
   if(amount>2){g.fillStyle='rgba(12,15,18,.48)';g.beginPath();g.ellipse(w*.31,h*.1,w*.13,h*.07,-.25,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,220,150,.72)';g.fillRect(-w*.45,-h*.46,5,2)}
   g.restore()}
 function gl(img,x,y,sz,a){g.globalAlpha=a;g.drawImage(img,x-sz/2,y-sz/2,sz,sz)}
-// Yol kenarı bitkileri ve kayalar
+// Yol kenarı bitkileri ve kayalar (nehir bölgesinde çizilmez)
 function decor(pass,top,bot){for(let k=Math.floor(top/110);k<=Math.floor(bot/110);k++)for(const s of[-1,1]){
 const h=n=>hs(k*13.7+s*5.3+n),r=h(1),t=r<.38?'palm':r<.52?'rock':r<.64?'agave':null;
-if(!t||(t=='palm')!=(pass==1))continue;
+if(!t||(t=='palm')!=(pass==1)||nearBridge(k*110+h(3)*110,60))continue;
 const c=Sprites[t],sc=.8+h(4)*.6;g.save();g.translate(s*(lim+70+h(2)*240),k*110+h(3)*110);g.rotate(h(5)*6.28);g.scale(sc,sc);
 g.drawImage(c,-c.width/4,-c.height/4,c.width/2,c.height/2);g.restore()}}
-// Nehir kıyısı ve su yüzeyi: yolun altından geçen yatay akarsu.
-function drawRiverWater(lx,rx,top,bot){
-  for(const b of riverBridges){const y=b.centerY;if(y+235<top||y-235>bot)continue;
-    const water=g.createLinearGradient(0,y-230,0,y+230);water.addColorStop(0,'#286b83');water.addColorStop(.48,'#247f9b');water.addColorStop(1,'#1e627b');
-    g.fillStyle=water;g.fillRect(lx,y-230,rx-lx,460);
-    g.fillStyle='rgba(202,226,209,.72)';g.fillRect(lx,y-230,rx-lx,7);g.fillRect(lx,y+223,rx-lx,7);
-    g.fillStyle='rgba(238,231,190,.36)';g.fillRect(lx,y-237,rx-lx,5);g.fillRect(lx,y+230,rx-lx,5);
-    g.save();g.beginPath();g.rect(lx,y-222,rx-lx,444);g.clip();
-    g.strokeStyle='rgba(187,226,231,.28)';g.lineWidth=2;
-    for(let i=0;i<13;i++){const yy=y-190+i*31,shift=(tm*42+i*71)%150;g.beginPath();for(let x=lx-150+shift;x<rx+100;x+=150){g.moveTo(x,yy);g.lineTo(x+52,yy-2)}g.stroke()}
-    g.restore();
+// ---------- Nehir çizimi: akarsu, kıyılar, açılır köprü ve gemi (v2.9.7) ----------
+const bankY=(x,s,b)=>s*(RV_W-14+9*Math.sin(x*.0105+s*1.9+b.id*2.3)+6*Math.sin(x*.027+b.id*.7+s)+3*Math.sin(x*.061+s*4));
+// Su yüzeyi: derinliğe göre renk, akıntı çizgileri, koyu dalga izleri ve güneş parıltısı
+function riverWater(b,lx,rx,clipFn){
+  const y=b.centerY,span=rx-lx+260;
+  g.save();clipFn();g.clip();
+  const gr=g.createLinearGradient(0,y-RV_W,0,y+RV_W);gr.addColorStop(0,'#4aa9b2');gr.addColorStop(.14,'#2c8ba6');gr.addColorStop(.5,'#195e82');gr.addColorStop(.86,'#2c8ba6');gr.addColorStop(1,'#4aa9b2');
+  g.fillStyle=gr;g.fillRect(lx-30,y-RV_W-40,rx-lx+60,RV_W*2+80);
+  g.lineCap='round';g.strokeStyle='rgba(205,238,242,.24)';g.lineWidth=2;g.beginPath();
+  for(let i=0;i<22;i++){const f=i/21,yy=y-RV_W+26+f*(RV_W*2-52),mid=1-Math.abs(f-.5)*2,sp=16+mid*34+hs(i*3.7)*10,len=40+hs(i*5.1+b.id)*100,xx=lx-130+((tm*sp+hs(i*9.3+b.id)*span)%span);g.moveTo(xx,yy);g.quadraticCurveTo(xx+len*.5,yy-2.4,xx+len,yy)}
+  g.stroke();
+  g.strokeStyle='rgba(6,44,66,.2)';g.lineWidth=2.6;g.beginPath();
+  for(let i=0;i<14;i++){const yy=y-RV_W+40+hs(i*2.3+b.id)*(RV_W*2-80),len=60+hs(i*6.1)*120,xx=lx-150+((tm*(10+hs(i*1.7)*16)+hs(i*4.9+b.id)*span)%span);g.moveTo(xx,yy);g.quadraticCurveTo(xx+len*.5,yy+3,xx+len,yy)}
+  g.stroke();
+  g.fillStyle='#fff';
+  for(let j=0;j<34;j++){const a=Math.pow(Math.max(0,Math.sin(tm*2.4+j*1.93)),8);if(a<.05)continue;g.globalAlpha=a*.55;g.fillRect(lx+hs(j*3.1+b.id)*(rx-lx),y-RV_W+24+hs(j*7.7+b.id)*(RV_W*2-48),5,1.6)}
+  g.globalAlpha=1;g.restore();
+}
+// Kıyılar: kum/çamur şeridi, köpük, sazlıklar ve kayalar (dünya koordinatına sabit, kaydırırken titremez)
+function riverBanks(b,lx,rx){
+  const y=b.centerY,x0=Math.floor(lx/24)*24-24,n=Math.ceil((rx+24-x0)/24);
+  for(const s of[-1,1]){
+    const e=i=>y+bankY(x0+i*24,s,b);
+    g.beginPath();for(let i=0;i<=n;i++){const x=x0+i*24;i?g.lineTo(x,e(i)):g.moveTo(x,e(i))}
+    for(let i=n;i>=0;i--){const x=x0+i*24;g.lineTo(x,e(i)+s*(16+5*Math.sin(x*.05+s)))}
+    g.closePath();g.fillStyle='#b4a77f';g.fill();
+    g.beginPath();for(let i=0;i<=n;i++){const x=x0+i*24;i?g.lineTo(x,e(i)):g.moveTo(x,e(i))}
+    for(let i=n;i>=0;i--){const x=x0+i*24;g.lineTo(x,e(i)+s*7)}
+    g.closePath();g.fillStyle='rgba(66,82,76,.5)';g.fill();
+    g.lineJoin='round';g.beginPath();for(let i=0;i<=n;i++){const x=x0+i*24,yy=e(i)-s*1.5;i?g.lineTo(x,yy):g.moveTo(x,yy)}
+    g.strokeStyle='rgba(236,249,250,.5)';g.lineWidth=3.4;g.stroke();
+    g.setLineDash([10,16]);g.lineDashOffset=-tm*14;g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=2;g.stroke();g.setLineDash([]);
+    // sazlık, kaya ve kıyı taşları
+    g.beginPath();g.strokeStyle='#5f8238';g.lineWidth=1.5;g.lineCap='round';
+    const rocks=[],heads=[];
+    for(let i=0;i<=n;i++){const x=x0+i*24,k=Math.round(x/24),r=hs(k*1.37+s*9.1+b.id*3.1),bx=x+(hs(k*2.9+s)-.5)*18,by=e(i)+s*(6+hs(k*5.3+s)*13);
+      if(r<.4){const sw=Math.sin(tm*1.6+k)*1.6;for(let j=0;j<5;j++){const a=(s>0?Math.PI/2:-Math.PI/2)+(j-2)*.55+(hs(k+j*3.3)-.5)*.5,len=9+hs(k*7.7+j)*8;g.moveTo(bx,by);g.lineTo(bx+Math.cos(a)*len+sw,by+Math.sin(a)*len)}if(r<.2)heads.push([bx,by+s*11])}
+      else if(r<.56)rocks.push([bx,by+s*4,3+hs(k*4.1)*4.5]);
+    }
+    g.stroke();
+    g.fillStyle='#7a5a32';for(const h of heads){g.beginPath();g.ellipse(h[0],h[1],1.7,4,0,0,7);g.fill()}
+    for(const r of rocks){g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(r[0]+1.5,r[1]+2,r[2]*1.1,r[2]*.8,0,0,7);g.fill();g.fillStyle='#8c908b';g.beginPath();g.ellipse(r[0],r[1],r[2],r[2]*.78,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(r[0]-r[2]*.25,r[1]-r[2]*.25,r[2]*.45,r[2]*.3,0,0,7);g.fill()}
   }
 }
-function drawRiverBoat(b,lx,rx){
-  const x=Math.sin((dist-b.distance)*.035)*(half+80),y=b.centerY;
-  if(x<-half-130||x>half+130)return;
-  g.save();g.translate(x,y);g.scale(b.boatDir||1,1);
-  // wake, hull and deck are drawn from above; the boat passes beneath the raised leaves.
-  g.fillStyle='rgba(4,25,35,.28)';g.beginPath();g.ellipse(-3,4,76,18,0,0,Math.PI*2);g.fill();
-  g.strokeStyle='rgba(204,238,241,.55)';g.lineWidth=2;g.beginPath();g.moveTo(-78,-10);g.lineTo(-103,-19);g.moveTo(-82,8);g.lineTo(-108,17);g.stroke();
-  g.fillStyle='#d9e2e3';g.beginPath();g.moveTo(-74,-11);g.lineTo(55,-13);g.lineTo(78,0);g.lineTo(55,13);g.lineTo(-74,11);g.lineTo(-83,0);g.closePath();g.fill();
-  g.strokeStyle='#263c45';g.lineWidth=2;g.stroke();
-  g.fillStyle='#b44832';g.fillRect(-66,-7,117,14);
-  g.fillStyle='#e4e4d8';g.fillRect(-25,-9,38,18);
-  g.fillStyle='#223d49';g.fillRect(-17,-7,22,14);
-  g.fillStyle='#f6d16c';g.fillRect(27,-7,13,14);
-  g.fillStyle='rgba(255,255,255,.75)';g.fillRect(-20,-6,3,12);g.fillRect(-12,-6,3,12);
+function drawRiverWater(lx,rx,top,bot){
+  for(const b of riverBridges){const y=b.centerY;if(y+RV_W+70<top||y-RV_W-70>bot)continue;
+    riverBanks(b,lx,rx);
+    const x0=Math.floor(lx/24)*24-24,n=Math.ceil((rx+24-x0)/24);
+    riverWater(b,lx,rx,()=>{g.beginPath();for(let i=0;i<=n;i++){const x=x0+i*24,yy=y+bankY(x,-1,b);i?g.lineTo(x,yy):g.moveTo(x,yy)}for(let i=n;i>=0;i--){const x=x0+i*24;g.lineTo(x,y+bankY(x,1,b))}g.closePath()});
+  }
+}
+// Gemi: büyük, ayrıntılı sprite + canlı baş dalgası, kıç izi, köpük, baca dumanı ve dönen radar
+function drawRiverShip(b,lx,rx){
+  const S=Sprites.ships[b.type],L=S.shipL,W=S.shipW,x=shipX(b);
+  if(x+L/2+330<lx||x-L/2-330>rx)return;
+  const y=b.centerY+Math.sin(tm*1.15+b.id)*1.3,sx=-L/2+6;
+  g.save();g.translate(x,y);g.scale(b.dir,1);g.rotate(Math.sin(tm*.7+b.id*2)*.004);
+  g.fillStyle='rgba(2,28,42,.3)';g.beginPath();g.ellipse(6,9,L*.5,W*.54,0,0,7);g.fill();
+  g.lineCap='round';
+  for(const s of[-1,1]){
+    let gr=g.createLinearGradient(sx,0,sx-310,0);gr.addColorStop(0,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.strokeStyle=gr;g.lineWidth=2.6;g.beginPath();g.moveTo(sx+6,s*W*.4);g.quadraticCurveTo(sx-120,s*W*.66,sx-310,s*(W*.98+14));g.stroke();
+    g.lineWidth=1.5;g.beginPath();g.moveTo(sx+4,s*W*.3);g.quadraticCurveTo(sx-90,s*W*.46,sx-230,s*(W*.72+6));g.stroke()}
+  for(let i=0;i<16;i++){const ph=(tm*1.25+i/16)%1,px=sx-ph*270,py=Math.sin(tm*4+i*1.7)*(5+ph*W*.34);g.fillStyle='rgba(236,249,251,'+(.4*(1-ph))+')';g.beginPath();g.arc(px,py,5+ph*11,0,7);g.fill()}
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2.4;g.setLineDash([16,14]);g.lineDashOffset=tm*30;
+  for(const s of[-1,1]){g.beginPath();g.moveTo(-L/2+L*.2,s*(W/2+2.5));g.lineTo(L/2-L*.2,s*(W/2+2.5));g.stroke()}
+  g.setLineDash([]);
+  g.drawImage(S,-S.width/4,-S.height/4,S.width/2,S.height/2);
+  const bx=L/2;
+  for(const s of[-1,1]){g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(bx-3,0);g.quadraticCurveTo(bx-32,s*W*.47,bx-104,s*(W/2+18));g.lineTo(bx-84,s*(W/2+3));g.quadraticCurveTo(bx-24,s*W*.34,bx+4,0);g.fill();
+    g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.moveTo(bx-1,s*2);g.quadraticCurveTo(bx-30,s*W*.45,bx-100,s*(W/2+14));g.stroke()}
+  g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(bx+2,0,9,5.5,0,0,7);g.fill();
+  for(let k=0;k<6;k++){const age=(tm*.5+k/6)%1,px=S.fun[0]-age*150,py=-age*36+Math.sin(tm*.9+k*2)*3,a=.36*(1-age)*Math.min(1,age/.08);g.fillStyle='rgba(74,78,82,'+a+')';g.beginPath();g.arc(px,py,6+age*22,0,7);g.fill()}
+  g.save();g.translate(S.radar[0],S.radar[1]);g.rotate(tm*2.6);g.strokeStyle='#eef3f4';g.lineWidth=1.8;g.beginPath();g.moveTo(-9,0);g.lineTo(9,0);g.stroke();g.fillStyle='#d42a2a';g.fillRect(7,-1,2.4,2);g.restore();
   g.restore();
 }
-// İki açık köprü kanadı, sudaki gemi için ortada açıklık bırakır; araçlar rampalardan atlar.
+function riverLamps(b){const o=[],W2=lim+6;for(const s of[-1,1])for(const t of[-1,1]){o.push([t*(W2-12),b.centerY+s*(RV_G+8),'R',(Math.floor(tm*2.2+s*.5+(t>0?.5:0))%2)?1:.25]);o.push([t*(W2+34),b.centerY+s*(RV_G+38),'W',1])}return o}
+// Yolun işaretleri (şerit çizgileri); köprü kanatlarında da aynı çizim kullanılır
+function drawRoadMarks(top,bot){
+  g.fillStyle='rgba(0,0,0,.07)';for(let i=0;i<CFG.lanes;i++){const cx=laneX(i);g.fillRect(cx-22,top,9,bot-top);g.fillRect(cx+13,top,9,bot-top)}
+  g.fillStyle='rgba(255,255,255,.5)';for(let y=Math.floor(top/24)*24;y<bot;y+=24){g.fillRect(-half-8,y,8,12);g.fillRect(half,y,8,12)}
+  g.fillStyle=CFG.pal.line;g.fillRect(-half+2,top,4,bot-top);g.fillRect(half-6,top,4,bot-top);
+  const y0=Math.floor(top/80)*80;
+  for(let i=1;i<CFG.lanes;i++){const x=-half+L*i;if(i==CFG.lanes/2){g.fillStyle='#e8c547';g.fillRect(x-5,top,3,bot-top);g.fillRect(x+2,top,3,bot-top);g.fillStyle=CFG.pal.line}else for(let y=y0;y<bot;y+=80)g.fillRect(x-2,y,4,40)}
+}
+// Açılır köprü: ortada gemi için açık kanal, iki yanda yükselmiş kanatlar, kuleler ve uyarı ışıkları
 function drawRiverBridgeDecks(top,bot,lx,rx){
-  for(const b of riverBridges){const y=b.centerY;if(y+250<top||y-250>bot)continue;
-    g.save();
-    // Açık orta bölüm: köprü kanatlarının arasında su ve gemi görünür.
-    const gap=g.createLinearGradient(0,y-66,0,y+66);gap.addColorStop(0,'#1e6178');gap.addColorStop(.5,'#318ca2');gap.addColorStop(1,'#1e6178');
-    g.fillStyle=gap;g.fillRect(-half-9,y-67,half*2+18,134);
-    g.strokeStyle='rgba(198,230,226,.5)';g.lineWidth=2;
-    for(let i=0;i<6;i++){const yy=y-48+i*19,shift=(tm*38+i*39)%70;g.beginPath();g.moveTo(-half+shift,yy);g.lineTo(-half+shift+34,yy-2);g.stroke()}
-    drawRiverBoat(b,lx,rx);
-    for(const side of[-1,1]){
-      const y1=y+side*68,y2=y+side*220,lo=Math.min(y1,y2),hi=Math.max(y1,y2);
-      const deck=g.createLinearGradient(0,y2,0,y1);deck.addColorStop(0,'#59666a');deck.addColorStop(.48,'#858f91');deck.addColorStop(1,'#c1c9c6');
-      g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-half-5,lo+7,half*2+10,hi-lo);
-      g.fillStyle=deck;g.fillRect(-half+1,lo,half*2-2,hi-lo);
-      g.fillStyle='rgba(235,241,232,.18)';g.fillRect(-half+7,lo+5,half*2-14,hi-lo-10);
-      // Deck panels, lane guides and raised side beams.
-      g.strokeStyle='rgba(28,38,42,.36)';g.lineWidth=2;
-      for(let yy=lo+12;yy<hi-5;yy+=22){g.beginPath();g.moveTo(-half+5,yy);g.lineTo(half-5,yy);g.stroke()}
-      g.strokeStyle='rgba(244,247,235,.8)';g.lineWidth=3;g.beginPath();g.moveTo(-half+8,lo);g.lineTo(-half+8,hi);g.moveTo(half-8,lo);g.lineTo(half-8,hi);g.stroke();
-      g.strokeStyle='rgba(246,211,102,.9)';g.lineWidth=3;g.beginPath();g.moveTo(-half+2,lo+2);g.lineTo(half-2,lo+2);g.stroke();
-      g.fillStyle='rgba(240,195,77,.9)';for(let x=-half+18;x<half-10;x+=42){g.fillRect(x,side>0?y+65:y-71,20,5)}
-    }
-    // The lifted tips have visible steel lips and hinge blocks.
-    g.fillStyle='#d6dedb';g.fillRect(-half-3,y-72,half*2+6,5);g.fillRect(-half-3,y+67,half*2+6,5);
-    g.fillStyle='#3e4b50';g.fillRect(-half-3,y-67,half*2+6,5);g.fillRect(-half-3,y+62,half*2+6,5);
-    for(const x of[-half+14,half-14]){g.fillStyle='#303b40';g.fillRect(x-4,y-76,8,18);g.fillRect(x-4,y+58,8,18);g.fillStyle='#e1b84f';g.fillRect(x-2,y-73,4,12);g.fillRect(x-2,y+61,4,12)}
+  const W2=lim+6;
+  for(const b of riverBridges){const y=b.centerY;if(y+RV_D+80<top||y-RV_D-80>bot)continue;
+    g.save();g.beginPath();g.rect(-W2-2,y-RV_G,W2*2+4,RV_G*2);g.clip();
+    riverWater(b,lx,rx,()=>{g.beginPath();g.rect(-W2-2,y-RV_G,W2*2+4,RV_G*2)});
+    for(const s of[-1,1]){const sg=g.createLinearGradient(0,y+s*RV_G,0,y+s*(RV_G-36));sg.addColorStop(0,'rgba(2,22,34,.65)');sg.addColorStop(1,'rgba(2,22,34,0)');g.fillStyle=sg;g.fillRect(-W2-2,Math.min(y+s*RV_G,y+s*(RV_G-36)),W2*2+4,36)}
     g.restore();
+    drawRiverShip(b,lx,rx);
+    for(const s of[-1,1]){
+      const y1=y+s*RV_G,y2=y+s*RV_D,lo=Math.min(y1,y2),hi=Math.max(y1,y2),h=hi-lo;
+      g.fillStyle='rgba(2,24,36,.36)';g.fillRect(-W2-14,lo+9,W2*2+28,h);
+      g.fillStyle=pat.road;g.fillRect(-W2,lo,W2*2,h);
+      const dg=g.createLinearGradient(0,y1,0,y2);dg.addColorStop(0,'rgba(190,204,208,.34)');dg.addColorStop(.4,'rgba(130,146,152,.2)');dg.addColorStop(1,'rgba(70,84,90,.16)');g.fillStyle=dg;g.fillRect(-W2,lo,W2*2,h);
+      g.save();g.beginPath();g.rect(-W2,lo,W2*2,h);g.clip();drawRoadMarks(lo,hi);
+      g.strokeStyle='rgba(20,26,30,.42)';g.lineWidth=2;for(let d=70;d<RV_D-RV_G;d+=70){const yy=y1+s*d;g.beginPath();g.moveTo(-W2,yy);g.lineTo(W2,yy);g.stroke()}
+      g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;for(let d=71.5;d<RV_D-RV_G;d+=70){const yy=y1+s*d;g.beginPath();g.moveTo(-W2,yy);g.lineTo(W2,yy);g.stroke()}
+      // kanat ucundaki sarı-siyah uyarı şeridi
+      const bandH=20,ya=y1,yb=y1+s*bandH;g.fillStyle='#22282c';g.fillRect(-W2,Math.min(ya,yb),W2*2,bandH);g.fillStyle='#f0c231';
+      for(let x=-W2-bandH;x<W2;x+=26){g.beginPath();g.moveTo(x,ya);g.lineTo(x+13,ya);g.lineTo(x+13+bandH*.55,yb);g.lineTo(x+bandH*.55,yb);g.closePath();g.fill()}
+      g.restore();
+      // çelik ucu, ana kirişler ve bağlantı derzi
+      g.fillStyle='#e0e7e8';g.fillRect(-W2,y1-s*3,W2*2,6);g.fillStyle='#2f393e';g.fillRect(-W2,y1-s*3+(s>0?3:0),W2*2,3);
+      for(const t of[-1,1]){const gx=t<0?-W2:W2-10;const gg=g.createLinearGradient(gx,0,gx+10,0);gg.addColorStop(0,'#59666c');gg.addColorStop(1,'#3a454a');g.fillStyle=gg;g.fillRect(gx,lo,10,h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(gx+(t<0?1:8),lo,1.2,h)}
+      g.fillStyle='#262e32';g.fillRect(-W2,y2-s*3,W2*2,6);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-W2,y2+(s>0?-3:2),W2*2,1.2);
+      // mafsal kuleleri (beton ayak + çelik kule)
+      for(const t of[-1,1]){const tx=t*(W2+34),ty=y+s*(RV_G+38);
+        g.fillStyle='rgba(2,24,36,.4)';g.fillRect(tx-22+7,ty-22+9,44,44);
+        g.fillStyle='#9ba4a2';g.fillRect(tx-22,ty-22,44,44);g.strokeStyle='#59625f';g.lineWidth=1.5;g.strokeRect(tx-22,ty-22,44,44);
+        const tg=g.createLinearGradient(tx-15,ty-15,tx+15,ty+15);tg.addColorStop(0,'#7a888e');tg.addColorStop(1,'#46545b');g.fillStyle=tg;g.fillRect(tx-15,ty-15,30,30);
+        g.fillStyle='#1b2b35';g.fillRect(tx-10,ty-4,20,5);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(tx-15,ty-15,30,3);
+        g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;g.strokeRect(tx-15,ty-15,30,30)}
+    }
+    for(const l of riverLamps(b)){g.fillStyle=l[2]==='R'?'rgba(255,50,40,'+(.35+.65*l[3])+')':'#fff2c4';g.beginPath();g.arc(l[0],l[1],l[2]==='R'?3.4:3,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;g.stroke()}
   }
 }
+// Gece: gemi seyir ışıkları, ileri projektör, köprü uyarı lambaları (toplamsal ışık geçişinde)
+function drawRiverLights(){
+  for(const b of riverBridges){if(Math.abs(b.centerY-camY)>1500)continue;
+    const S=Sprites.ships[b.type],sx=shipX(b),y=b.centerY,d=b.dir;
+    for(const l of S.lights){const img=l[2]==='R'?Sprites.glowR:l[2]==='G'?Sprites.glowG:l[2]==='O'?Sprites.glowO:Sprites.glowW;gl(img,sx+l[0]*d,y+l[1],l[2]==='W'?46:30,.22+.7*night)}
+    if(night>.08&&QL<2){g.save();g.translate(sx+d*S.shipL/2,y);g.rotate(d>0?Math.PI/2:-Math.PI/2);g.globalAlpha=night*.6;g.drawImage(Sprites.cone,-45,-320,90,320);g.restore();g.globalAlpha=1}
+    for(const l of riverLamps(b))gl(l[2]==='R'?Sprites.glowR:Sprites.glowW,l[0],l[1],l[2]==='R'?44:60,l[2]==='R'?.85*l[3]:.18+.6*night);
+  }
+}
+// Korkuluk parçaları: açık köprü boşluğunda korkuluk kesilir
+function railSegs(top,bot){let segs=[[top,bot]];for(const b of riverBridges){const a=b.centerY-RV_G-6,z=b.centerY+RV_G+6,out=[];for(const s of segs){if(z<=s[0]||a>=s[1]){out.push(s);continue}if(a>s[0])out.push([s[0],a]);if(z<s[1])out.push([z,s[1]])}segs=out}return segs}
+// Havadaki araç/bisikletli için gölge
+function airShadow(o,k,sc){g.save();g.globalAlpha=.34-.18*k;g.fillStyle='#000';g.beginPath();g.ellipse(o.x,o.y+(o.h||40)*.34,(o.w||40)*.55*(1+k*.5)*(sc||1),(o.h||40)*.21*(1+k*.5)*(sc||1),0,0,7);g.fill();g.restore()}
+function sprAir(o){const k=bjLift(o);if(k>0)airShadow(o,k);spr(o,o.x,o.y-k*86/zz,o.ang)}
 
 // Aydınlatma direkleri: iki yanda dönüşümlü, geceleri yolu aydınlatır
 const LAMP=388; // şerit 68 px = 3,5 m  =>  20 m ≈ 388 px
-function eachLamp(top,bot,fn){for(let k=Math.floor(top/LAMP)-1;k<=Math.floor(bot/LAMP)+1;k++)for(const s of[-1,1]){const y=k*LAMP;if(y<top-60||y>bot+60)continue;fn(s,y,s*(lim+34),s*(lim+34)-s*44)}}
+function eachLamp(top,bot,fn){for(let k=Math.floor(top/LAMP)-1;k<=Math.floor(bot/LAMP)+1;k++)for(const s of[-1,1]){const y=k*LAMP;if(y<top-60||y>bot+60||nearBridge(y,24))continue;fn(s,y,s*(lim+34),s*(lim+34)-s*44)}}
 function drawLamps(top,bot){g.lineCap='round';eachLamp(top,bot,(s,y,px,hx)=>{
 g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=4;g.beginPath();g.moveTo(px+3,y+4);g.lineTo(hx+3,y+4);g.stroke();
 g.strokeStyle='#50565c';g.lineWidth=4;g.beginPath();g.moveTo(px,y);g.lineTo(hx,y);g.stroke();
@@ -598,7 +700,7 @@ g.fillStyle='#2e3237';g.beginPath();g.arc(px,y,6,0,7);g.fill();
 g.fillStyle=night>.25?'#ffc24d':'#cfcdc0';g.beginPath();g.ellipse(hx,y,8,4.5,0,0,7);g.fill()})}
 // Kilometre tabelaları: her 1000 m'de bir
 function drawKmSigns(top,bot){const k0=Math.max(1,Math.ceil(-bot/10000)),k1=Math.floor(-top/10000);
-for(let k=k0;k<=k1;k++){const y=-k*10000,x=lim+58;
+for(let k=k0;k<=k1;k++){const y=-k*10000,x=lim+58;if(nearBridge(y,40))continue;
 g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.roundRect(x-26,y-11,58,28,5);g.fill();
 g.fillStyle='#1f6b4a';g.beginPath();g.roundRect(x-29,y-14,58,28,5);g.fill();
 g.strokeStyle='#e9f3ec';g.lineWidth=1.5;g.beginPath();g.roundRect(x-26,y-11,52,22,3);g.stroke();
@@ -698,25 +800,21 @@ const vh=H*.7/zz+140,top=camY-vh,bot=camY+vh,lx=camX-W/zz/2-140,rx=camX+W/zz/2+1
 g.fillStyle=pat.grass;g.fillRect(lx,top,rx-lx,bot-top);
 decor(0,top,bot);drawKmSigns(top,bot);drawRiverWater(lx,rx,top,bot);
 g.fillStyle=pat.road;g.fillRect(-lim-6,top,(lim+6)*2,bot-top);
-g.fillStyle='rgba(0,0,0,.07)';for(let i=0;i<CFG.lanes;i++){const cx=laneX(i);g.fillRect(cx-22,top,9,bot-top);g.fillRect(cx+13,top,9,bot-top)}
-g.fillStyle='rgba(255,255,255,.5)';for(let y=Math.floor(top/24)*24;y<bot;y+=24){g.fillRect(-half-8,y,8,12);g.fillRect(half,y,8,12)}
-g.fillStyle=CFG.pal.line;g.fillRect(-half+2,top,4,bot-top);g.fillRect(half-6,top,4,bot-top);
-const y0=Math.floor(top/80)*80;
-for(let i=1;i<CFG.lanes;i++){const x=-half+L*i;if(i==CFG.lanes/2){g.fillStyle='#e8c547';g.fillRect(x-5,top,3,bot-top);g.fillRect(x+2,top,3,bot-top);g.fillStyle=CFG.pal.line}else for(let y=y0;y<bot;y+=80)g.fillRect(x-2,y,4,40)}
+drawRoadMarks(top,bot);
 drawRiverBridgeDecks(top,bot,lx,rx);
 g.strokeStyle='rgba(12,12,12,.42)';g.lineWidth=4;g.lineCap='round';g.beginPath();for(const k of K)if(k&&k[1]>top&&k[1]<bot){g.moveTo(k[0],k[1]);g.lineTo(k[2],k[3])}g.stroke();
-for(const s of[-1,1]){const x=s*(lim+10);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-4+s*5,top,10,bot-top);
-g.fillStyle=CFG.pal.rail;g.fillRect(x-4,top,8,bot-top);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x-1,top,2,bot-top);
-g.fillStyle=CFG.pal.railPost;for(let y=Math.floor(top/60)*60;y<bot;y+=60)g.fillRect(x-6,y,12,5)}
+for(const sg of railSegs(top,bot)){const ta=sg[0],bo=sg[1];for(const s of[-1,1]){const x=s*(lim+10);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-4+s*5,ta,10,bo-ta);
+g.fillStyle=CFG.pal.rail;g.fillRect(x-4,ta,8,bo-ta);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x-1,ta,2,bo-ta);
+g.fillStyle=CFG.pal.railPost;for(let y=Math.ceil(ta/60)*60;y<bo;y+=60)g.fillRect(x-6,y,12,5)}}
 for(const c of coins){const k=Math.abs(Math.cos(tm*4+c.t));g.save();g.translate(c.x,c.y);g.scale(.25+.75*k,1);g.drawImage(Sprites.coin,-12,-12,24,24);g.restore()}
-for(const n of npcs){if(n.bridgeJumpT>0&&n.bridgeJumpD>0){const p=1-n.bridgeJumpT/n.bridgeJumpD,arc=Math.sin(clamp(p,0,1)*Math.PI),lift=arc*86/zz;g.save();g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(n.x,n.y+n.h*.35,n.w*.62,n.h*.22,0,0,Math.PI*2);g.fill();g.restore();spr(n,n.x,n.y-lift,n.ang)}else spr(n,n.x,n.y,n.ang);
+for(const n of npcs){const nk=bjLift(n);sprAir(n);
  if(n.isBombHauler){const blink=(Math.sin(performance.now()/105)>0)?1:.18,yy=n.y+n.h*.43,xx=n.w*.28;g.save();g.globalCompositeOperation='lighter';for(const side of[-1,1]){g.fillStyle='rgba(255,24,20,'+blink+')';g.beginPath();g.arc(n.x+side*xx,yy,5.5,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,70,55,'+(blink*.48)+')';g.beginPath();g.arc(n.x+side*xx,yy,11,0,Math.PI*2);g.fill()}g.restore()}
- if(n.damage>0)drawVehicleDamage(n,n.damage)}
+ if(n.damage>0)drawVehicleDamage(n,n.damage,nk*86/zz)}
 for(const rider of cyclists){drawCyclist(rider);if(rider.down&&rider.injured)drawInjured(rider)}
-if(fug)spr(fug,fug.x,fug.y,fug.ang);if(cop)spr(cop,cop.x,cop.y,cop.ang);
+if(fug)sprAir(fug);if(cop)sprAir(cop);
 for(const r of rockets){g.fillStyle='#e9ebed';g.fillRect(r.x-2.5,r.y-10,5,22);g.fillStyle='#d6402d';g.beginPath();g.moveTo(r.x-2.5,r.y-10);g.lineTo(r.x,r.y-17);g.lineTo(r.x+2.5,r.y-10);g.fill()}
 if(exploded&&crashT>.25){g.save();g.translate(car.x,car.y);g.rotate(car.yaw||0);g.fillStyle='rgba(12,12,12,.9)';g.beginPath();g.roundRect(-car.w/2,-car.h/2,car.w,car.h,9);g.fill();g.restore()}
-else{if(rampJump){const j=rampJump,prog=clamp(j.t/j.duration,0,1),arc=Math.pow(Math.max(0,Math.sin(prog*Math.PI)),.82),lift=(j.landed?0:arc*(138+((j.height||1)*38)))/zz,roll=j.landed?0:Math.sin(prog*Math.PI*3)*.16+prog*Math.PI*2.6;const shadowScale=1+arc*.72;g.save();g.globalAlpha=.34-arc*.2;g.fillStyle='#000';g.beginPath();g.ellipse(car.x,car.y+car.h*.38,car.w*.48*shadowScale,car.h*.2*shadowScale,0,0,Math.PI*2);g.fill();g.restore();spr(car,car.x,car.y-lift,car.yaw+roll)}else{const bounce=rampLandT>0?Math.sin((1-rampLandT/.62)*Math.PI*3)*Math.min(5,rampLandT*12)/zz:0;spr(car,car.x,car.y+bounce,car.yaw)}drawVehicleDamage(car,(state=='crash'||state=='over')?3:Math.max(car.damage,Math.min(3,Math.floor((1-hp/PC.hp)*4))))}
+else{if(rampJump){const j=rampJump,prog=j.bridge?(j.landed?1:j.prog):clamp(j.t/j.duration,0,1),arc=Math.pow(Math.max(0,Math.sin(prog*Math.PI)),.82),lift=(j.landed?0:arc*(138+((j.height||1)*38)))/zz,roll=j.landed?0:Math.sin(prog*Math.PI*3)*.16+prog*Math.PI*2;const shadowScale=1+arc*.72;g.save();g.globalAlpha=.34-arc*.2;g.fillStyle='#000';g.beginPath();g.ellipse(car.x,car.y+car.h*.38,car.w*.48*shadowScale,car.h*.2*shadowScale,0,0,Math.PI*2);g.fill();g.restore();spr(car,car.x,car.y-lift,car.yaw+roll)}else{const bounce=rampLandT>0?Math.sin((1-rampLandT/.62)*Math.PI*3)*Math.min(5,rampLandT*12)/zz:0;spr(car,car.x,car.y+bounce,car.yaw)}drawVehicleDamage(car,(state=='crash'||state=='over')?3:Math.max(car.damage,Math.min(3,Math.floor((1-hp/PC.hp)*4))))}
 decor(1,top,bot);drawLamps(top,bot);
 if(ambulanceMode&&medUnload>0){g.save();g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='rgba(5,12,20,.48)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font='900 18px system-ui';g.fillText('HASTANE • ACİL SERVİS',W/2,H*.36);g.font='700 13px system-ui';g.fillText('Hasta sedyeyle ambulansa alınıyor...',W/2,H*.36+28);g.fillStyle='#e8f4ff';g.fillRect(W/2-46,H*.36+48,92,24);g.fillStyle='#d92732';g.fillRect(W/2-5,H*.36+51,10,18);g.fillRect(W/2-14,H*.36+55,28,10);g.restore()}
 for(const p of P){const q=p.l/p.m;
@@ -734,6 +832,7 @@ g.globalCompositeOperation='lighter';
 if(night>.05)eachLamp(top,bot,(s,y,px,hx)=>{gl(Sprites.glowY,hx,y,310,.62*night);gl(Sprites.glowY,hx-s*70,y,180,.30*night)});
 const dnk=keys.ArrowDown||keys.KeyS||keys.Space||TC.brake;
 for(const n of npcs)lights(n,n.ang,night,n.br>0,false);
+drawRiverLights();
 if(night>.12)for(const c of cyclists){if(c.down)continue;gl(Sprites.glowW,c.x,c.y-30,30,.8*night);gl(Sprites.glowR,c.x,c.y+27,22,(.45+.4*(Math.floor(tm*3)%2))*night)}
 if(fug)lights(fug,fug.ang,night,fug.br>0,false);if(cop){lights(cop,cop.ang,night,cop.br>0,false);siren(cop)}if(copMode&&state!='title')siren(car);
 lights(car,car.yaw,night,state=='play'&&(dnk||assistBr)&&car.v>0,true);

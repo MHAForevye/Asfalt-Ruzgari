@@ -1,4 +1,14 @@
-# Asfalt Rüzgârı v2.9.6
+# Asfalt Rüzgârı v2.9.7
+g
+## v2.9.7 yaması (yeni nehir, büyük gemiler, bisikletli ve köprü hataları)
+
+- **Yeni nehir:** kıvrımlı kıyılar, köpük, sazlık, kayalar; akan, dalgalı su.
+- **Büyük gemiler:** konteyner gemisi, tanker, yolcu feribotu; baş dalgası, kıç izi, duman, radar, gece ışıkları.
+- **Köprü:** uyarı şeritleri, lambalar, kuleler; boşlukta korkuluk yok.
+- **Bisikletliler:** daha ayrıntılı; açık köprüde zıplıyor; trafik şeridine girmiyor.
+- **Hatalar:** polis/kaçak araç suya dalıyordu; havada fren suya düşürüyordu; trafik ve bitkiler nehirde doğuyordu; atlayış sonu dönüş sıçraması.
+
+## v2.9.6 yaması
 
 ## v2.9.6 yaması (bisikletliler trafik akışına katılıyor)
 

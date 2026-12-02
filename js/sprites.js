@@ -298,3 +298,98 @@ Sprites.garageCars.forEach((model,i)=>{model.stats=driveTunes[i]||driveTunes[0];
 Sprites.coin=mk(24,24,x=>{const gr=x.createRadialGradient(9,9,2,12,12,12);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.6,'#f5c518');gr.addColorStop(1,'#b8860b');
 x.fillStyle=gr;x.beginPath();x.arc(12,12,10.5,0,7);x.fill();x.strokeStyle='#8a6208';x.lineWidth=1.5;x.stroke();
 x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.2;x.beginPath();x.arc(12,12,6.5,0,7);x.stroke()});
+
+// ---- v2.9.7: nehir gemileri (yukarıdan görünüm, büyük ve ayrıntılı) ----
+// Yeşil ışık (sancak) ve gemi çizimleri. Her gemi tek seferde önbelleğe çizilir; dalga, köpük ve duman oyunda canlı çizilir.
+Sprites.glowG=glow('rgba(70,255,130,1)');
+{
+const SPAD=20,hsh=n=>{n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n)};
+// Gövde çizgisi: kıç düz (transom), orta gövde paralel, baş sivri
+function hullPath(x,L,W,o){const hl=L/2,hw=W/2,sw=hw*(o.stern||.72),bl=L*(o.bow||.2);
+  x.beginPath();x.moveTo(-hl,-sw*.9);
+  x.bezierCurveTo(-hl+L*.03,-sw,-hl+L*.09,-hw,-hl+L*.2,-hw);x.lineTo(hl-bl,-hw);
+  x.bezierCurveTo(hl-bl*.38,-hw,hl-bl*.06,-hw*.52,hl,0);x.bezierCurveTo(hl-bl*.06,hw*.52,hl-bl*.38,hw,hl-bl,hw);
+  x.lineTo(-hl+L*.2,hw);x.bezierCurveTo(-hl+L*.09,hw,-hl+L*.03,sw,-hl,sw*.9);x.closePath()}
+function shipCanvas(L,W,fn){const c=mk(L+SPAD*2,W+SPAD*2,x=>{x.translate(SPAD+L/2,SPAD+W/2);fn(x,L,W)});c.shipL=L;c.shipW=W;c.shipPad=SPAD;return c}
+function hull(x,L,W,o){const hw=W/2;
+  // su çizgisinin altından görünen gövde boyası + üst güverte
+  hullPath(x,L,W,o);const hg=x.createLinearGradient(0,-hw,0,hw);hg.addColorStop(0,shade(o.hull,26));hg.addColorStop(.5,o.hull);hg.addColorStop(1,shade(o.hull,-34));x.fillStyle=hg;x.fill();
+  x.strokeStyle='rgba(8,12,16,.85)';x.lineWidth=2.2;x.stroke();
+  x.save();x.scale((L-10)/L,(W-11)/W);hullPath(x,L,W,o);const dg=x.createLinearGradient(0,-hw,0,hw);dg.addColorStop(0,shade(o.deck,22));dg.addColorStop(.5,o.deck);dg.addColorStop(1,shade(o.deck,-26));x.fillStyle=dg;x.fill();
+  x.strokeStyle='rgba(232,238,240,.55)';x.lineWidth=1;x.stroke();x.restore();
+  // güverte kaynak/perçin çizgileri
+  x.save();x.scale((L-12)/L,(W-13)/W);hullPath(x,L,W,o);x.clip();x.strokeStyle='rgba(0,0,0,.13)';x.lineWidth=.8;for(let i=-L/2;i<L/2;i+=22){x.beginPath();x.moveTo(i,-hw);x.lineTo(i,hw);x.stroke()}x.restore()}
+function cyl(x,cx,cy,r,col){const g2=x.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);g2.addColorStop(0,shade(col,50));g2.addColorStop(1,shade(col,-35));x.fillStyle=g2;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=.8;x.stroke()}
+function box(x,a,b,w,h,col,r){x.fillStyle='rgba(0,0,0,.3)';rr(x,a+2,b+3,w,h,r||2);x.fill();x.fillStyle=col;rr(x,a,b,w,h,r||2);x.fill();x.fillStyle='rgba(255,255,255,.22)';rr(x,a+1,b+1,w-2,Math.max(1.5,h*.22),r||2);x.fill();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=.7;rr(x,a,b,w,h,r||2);x.stroke()}
+function bridgeBlock(x,ax,hw,col,fun){
+  // kıç üst yapı: katlı güverteler, köprü üstü kanatları, camlar, baca ve radar
+  box(x,ax,-hw*.6,92,hw*1.2,'#e9eef0',5);box(x,ax+6,-hw*.5,66,hw,'#f7f9f9',4);
+  box(x,ax+70,-hw*.88,20,hw*1.76,'#dfe6e8',3);                       // köprü üstü kanatları
+  x.fillStyle='#16242e';rr(x,ax+86,-hw*.84,4,hw*1.68,1.5);x.fill();      // ön cam şeridi
+  x.fillStyle='rgba(170,215,235,.55)';x.fillRect(ax+86.6,-hw*.8,1.4,hw*1.6);
+  x.fillStyle='#1b2c37';for(let i=-3;i<=3;i++)x.fillRect(ax+10+Math.abs(i)*0,i*hw*.13-1.4,48,2.2);
+  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(ax+8,-hw*.5,1.5,hw);x.fillRect(ax+36,-hw*.5,1.5,hw);
+  cyl(x,ax+30,0,fun.r,'#2b2f33');cyl(x,ax+30,0,fun.r*.72,fun.col);x.fillStyle='#14171a';x.beginPath();x.arc(ax+30,0,fun.r*.38,0,7);x.fill();
+  // can botları (turuncu)
+  for(const s of[-1,1]){box(x,ax+14,s*hw*.78-4,24,8,'#e8742a',3);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(ax+17,s*hw*.78-1,18,1.6)}
+  // direk ve radar
+  x.strokeStyle='#cfd6d9';x.lineWidth=1.4;x.beginPath();x.moveTo(ax+80,0);x.lineTo(ax+80,-1);x.stroke();
+  cyl(x,ax+78,0,3.2,'#a9b3b8');x.strokeStyle='#e6ecee';x.lineWidth=1.1;x.beginPath();x.moveTo(ax+64,-hw*.36);x.lineTo(ax+92,-hw*.36);x.moveTo(ax+64,hw*.36);x.lineTo(ax+92,hw*.36);x.stroke()}
+function bowGear(x,bx,hw){for(const yy of[-hw*.22,hw*.22])cyl(x,bx,yy,5.2,'#3a4147');
+  x.fillStyle='#2d3338';rr(x,bx-8,-3,16,6,2);x.fill();x.strokeStyle='#8a9399';x.lineWidth=1.2;x.beginPath();x.moveTo(bx+6,0);x.lineTo(bx+40,0);x.stroke();
+  for(const s of[-1,1])for(let i=0;i<3;i++)cyl(x,bx+26+i*16,s*hw*.7,2.1,'#e3b23c')}
+
+// 1) Konteyner gemisi
+function cargoShip(){return shipCanvas(540,114,(x,L,W)=>{const hl=L/2,hw=W/2,o={hull:'#8e2a22',deck:'#6e7a80',stern:.7,bow:.2};hull(x,L,W,o);
+  const pal=['#c93a2f','#2a6fb8','#e08a1e','#2f9b57','#ece9df','#e1c431','#7d2230','#1f8f95','#8a949a','#d86a9a','#4b4f9e'],cw=29.5,ch=15.4;
+  for(let c=0;c<8;c++){const bx=-hl+L*.3+c*(cw+1.6)+(c>=5?7:c>=3?3.5:0);
+    for(let r=0;r<5;r++){const by=-hw*.74+r*(ch+1.2),h1=hsh(c*7.1+r*3.7+2),col=pal[(h1*pal.length)|0],hgt=hsh(c*3.3+r*9.1+1);
+      x.fillStyle='rgba(0,0,0,'+(.22+hgt*.18)+')';rr(x,bx+2.4,by+3.2,cw,ch,1.4);x.fill();
+      const cg=x.createLinearGradient(bx,by,bx,by+ch);cg.addColorStop(0,shade(col,26+hgt*14));cg.addColorStop(1,shade(col,-30));x.fillStyle=cg;rr(x,bx,by,cw,ch,1.4);x.fill();
+      x.strokeStyle='rgba(0,0,0,.34)';x.lineWidth=.7;rr(x,bx,by,cw,ch,1.4);x.stroke();
+      x.strokeStyle='rgba(0,0,0,.17)';x.lineWidth=.6;x.beginPath();for(let k=3;k<cw-1;k+=3.1){x.moveTo(bx+k,by+1.4);x.lineTo(bx+k,by+ch-1.4)}x.stroke();
+      x.fillStyle='rgba(255,255,255,.3)';x.fillRect(bx+1.5,by+1.2,cw-3,1.2);
+      if(h1>.82){x.fillStyle='rgba(255,255,255,.8)';x.fillRect(bx+4,by+ch*.42,cw*.42,2.4)}}}
+  // yürüme yolu çizgileri ve güverte vinçleri
+  x.strokeStyle='rgba(240,200,60,.7)';x.lineWidth=1.3;x.beginPath();x.moveTo(-hl+L*.3-3,-hw*.8);x.lineTo(hl-L*.2-4,-hw*.8);x.moveTo(-hl+L*.3-3,hw*.8);x.lineTo(hl-L*.2-4,hw*.8);x.stroke();
+  for(const gx of[-hl+L*.4,-hl+L*.62]){x.fillStyle='#e0a823';rr(x,gx,-hw*.9,6,hw*1.8,2);x.fill();x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=.7;x.stroke()}
+  bridgeBlock(x,-hl+16,hw,'#fff',{r:11,col:'#c0392b'});bowGear(x,hl-L*.2+14,hw);
+  const mx=hl-L*.2-6;x.strokeStyle='#d9dfe1';x.lineWidth=1.3;x.beginPath();x.moveTo(mx,-hw*.35);x.lineTo(mx,hw*.35);x.stroke();
+  x.fillStyle='#fff';x.font='800 9px system-ui,sans-serif';x.textAlign='center';x.fillText('ANADOLU LINE',-hl+L*.52,hw*.97);
+  })}
+// 2) Tanker
+function tanker(){return shipCanvas(510,108,(x,L,W)=>{const hl=L/2,hw=W/2,o={hull:'#1f3c5c',deck:'#9a3b30',stern:.74,bow:.19};hull(x,L,W,o);
+  const x0=-hl+L*.3,x1=hl-L*.19;
+  // tank kubbeleri
+  for(let i=0;i<8;i++){const cx=x0+14+i*((x1-x0-28)/7);for(const s of[-1,1]){cyl(x,cx,s*hw*.42,9.2,'#b4483a');x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=.8;x.beginPath();x.arc(cx,s*hw*.42,5.5,0,7);x.stroke();x.fillStyle='rgba(255,255,255,.55)';x.fillRect(cx-1,s*hw*.42-1,2,2)}}
+  // merkez boru hattı ve vanalar
+  x.fillStyle='#4b5559';rr(x,x0-4,-3.4,x1-x0+8,6.8,3);x.fill();x.fillStyle='rgba(255,255,255,.28)';rr(x,x0-3,-2.6,x1-x0+6,2,1);x.fill();
+  for(let i=0;i<8;i++){const cx=x0+14+i*((x1-x0-28)/7);x.fillStyle='#d9a82e';rr(x,cx-3,-hw*.42+8,6,hw*.84-16,2);x.fill();x.fillStyle='#c0392b';x.beginPath();x.arc(cx,0,3.2,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=.7;x.stroke()}
+  // yangın sistemi köprüsü
+  x.strokeStyle='rgba(235,240,242,.8)';x.lineWidth=1.2;x.beginPath();x.moveTo(x0-2,-hw*.84);x.lineTo(x1,-hw*.84);x.moveTo(x0-2,hw*.84);x.lineTo(x1,hw*.84);x.stroke();
+  bridgeBlock(x,-hl+16,hw,'#fff',{r:10,col:'#e0a823'});bowGear(x,hl-L*.19+14,hw);
+  x.fillStyle='#fff';x.font='800 9px system-ui,sans-serif';x.textAlign='center';x.fillText('KARADENİZ',-hl+L*.2+18,hw*.97)})}
+// 3) Yolcu feribotu
+function ferry(){return shipCanvas(480,104,(x,L,W)=>{const hl=L/2,hw=W/2,o={hull:'#f1f4f6',deck:'#d9e2e7',stern:.8,bow:.24};hull(x,L,W,o);
+  // mavi şerit ve güverte katları
+  x.save();x.scale((L-10)/L,(W-11)/W);hullPath(x,L,W,o);x.clip();x.fillStyle='#1e5da8';x.fillRect(-hl,-hw,L,5);x.fillRect(-hl,hw-5,L,5);x.restore();
+  box(x,-hl+22,-hw*.7,L*.62,hw*1.4,'#f6f8f9',9);box(x,-hl+44,-hw*.55,L*.5,hw*1.1,'#e5ecef',7);box(x,-hl+78,-hw*.38,L*.34,hw*.76,'#f6f8f9',6);
+  // pencere şeritleri
+  x.fillStyle='#22404f';for(const yy of[-hw*.64,hw*.58]){x.fillRect(-hl+30,yy,L*.6,3.4)}
+  x.fillStyle='#22404f';for(const yy of[-hw*.5,hw*.45]){x.fillRect(-hl+52,yy,L*.46,3)}
+  // havuz, şezlong ve güneşlenme alanı
+  x.fillStyle='#38a9d6';rr(x,-hl+120,-hw*.28,52,hw*.56,5);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();x.fillStyle='rgba(255,255,255,.4)';x.fillRect(-hl+124,-hw*.2,44,2);
+  x.fillStyle='#e6a935';for(let i=0;i<7;i++){x.fillRect(-hl+184+i*10,-hw*.3,6,3);x.fillRect(-hl+184+i*10,hw*.3-3,6,3)}
+  // can botları
+  for(let i=0;i<7;i++)for(const s of[-1,1]){box(x,-hl+44+i*34,s*hw*.86-3.5,22,7,'#ee7b26',3)}
+  // iki baca
+  for(const fx of[-hl+226,-hl+262]){cyl(x,fx,0,10.5,'#26303a');cyl(x,fx,0,7.4,'#ecb21f');x.fillStyle='#14171a';x.beginPath();x.arc(fx,0,3.2,0,7);x.fill()}
+  // köprü üstü ve baş güverte
+  box(x,hl-L*.24-34,-hw*.46,34,hw*.92,'#f6f8f9',6);x.fillStyle='#16242e';rr(x,hl-L*.24-5,-hw*.42,3.6,hw*.84,1.5);x.fill();
+  cyl(x,hl-L*.24-18,0,3.6,'#aab4b9');bowGear(x,hl-L*.24+16,hw);
+  x.fillStyle='#1e5da8';x.font='800 9px system-ui,sans-serif';x.textAlign='center';x.fillText('BOĞAZ HATTI',-hl+L*.44,hw*.97)})}
+Sprites.ships=[cargoShip(),tanker(),ferry()];
+// Çalışma zamanında gece ışıkları için ışık noktaları (gemi yerel koordinatları, baş = +x)
+Sprites.ships.forEach(s=>{const L=s.shipL,W=s.shipW;s.lights=[[L/2-L*.12,-W*.46,'R'],[L/2-L*.12,W*.46,'G'],[-L/2+L*.2,0,'W'],[L/2-L*.2-6,0,'W'],[-L/2+L*.13,-W*.5,'O'],[-L/2+L*.13,W*.5,'O']];s.fun=[-L/2+46,0];s.radar=[-L/2+16+78,0]});
+Sprites.ships[2].fun=[-480/2+226,0];Sprites.ships[2].radar=[480/2-480*.24-18,0];
+}
