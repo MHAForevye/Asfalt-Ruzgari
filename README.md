@@ -1,4 +1,19 @@
-# Asfalt Rüzgârı v2.9.2
+# Asfalt Rüzgârı v2.9.4
+
+## v2.9.4 yaması (bisikletli çarpışması, sarı sokak lambaları, kış havası)
+
+- **Bisikletçiye çarpma:** artık çarpabilirsin. Çarpınca araç yana savrulur (arkadan çarpılma gibi, kaza değil), hız düşer, hasar alırsın ve polis peşine düşer (görev modunda -8 sn). Çok yavaş sürtmelerde sadece hafif temas olur.
+- **Düşme ve yaralanma:** çarptığın bisikletçi takla atarak banketlere savrulur. Yanındaki birkaçı da (yaklaşık yarısı) domino gibi düşer. Düşenlerin çoğu yaralı kalır ve üzerlerinde kırmızı haç işareti yanıp söner; yaralanmayanlar bir süre sonra kalkar.
+- **Sokak lambaları:** yolun iki yanında her 20 m'de bir (şerit 3,5 m = 68 px varsayımıyla ≈ 388 px) lamba var. Geceleri sarı ışık yayar ve yola sarı bir ışık havuzu düşer.
+- **Kış havası:** yağmur/kar yok. Soğuk mavi renk tonu, uzakta hafif sis, kırağılı çim ve yolu soğuk gri tonlar. Araçların egzozundan beyaz buhar çıkar.
+
+## v2.9.3 yaması (trafik araçları, bisikletliler)
+
+- **Trafik araçları yenilendi:** kırmızı, siyah, gri, beyaz ve taksi artık oyuncu modelleriyle aynı detaylı gövde kitiyle çizilir (cam, kaput, ayna, far, stop, jant). Yeni renkler: mavi, gümüş, yeşil, kum, bordo. Çarpışma kutuları eskisiyle aynı.
+- **Tırlar yeniden çizildi:** gradyanlı kabin, ön cam yansıması, aynalar, farlar, panjur, dorse nervürleri, arka stop ve reflektörler.
+- **Bisikletliler artık kaçmıyor:** araç yaklaşınca bankete kaçma davranışı kaldırıldı.
+- **Bisikletliler çok daha sık:** ilk grup 8-14 sn sonra, sonraki gruplar 16-30 sn arayla gelir (eskiden 78-125 sn).
+- **Ekranda görünürler:** grup artık ekranın üst kenarında doğar ve hızı oyuncu hızına göre ayarlanır; "SAĞ ŞERİT" uyarısı çıktığında grup gerçekten görünür.
 
 ## v2.9.2 yaması (bisikletliler, bazuka yavaş çekimi, bomba geri sayımı)
 

@@ -27,10 +27,30 @@ x.fillStyle='#9c1d1d';x.fillRect(w*.08,h-5,w*.22,4);x.fillRect(w*.7,h-5,w*.22,4)
 x.fillStyle='#0a0c0f';for(const yy of[.16,.72])for(const xx of[-2,w-2]){rr(x,xx,h*yy,4,h*.13,2);x.fill();x.fillStyle='#7d858b';x.fillRect(xx+1,h*yy+h*.045,2,h*.035);x.fillStyle='#0a0c0f'}
 if(o.taxi){x.fillStyle='#14161a';for(let i=0;i<6;i++)x.fillRect(w*.1+i*w*.14,h*.5,w*.07,3);x.fillStyle='#fff6d2';rr(x,w*.3,h*.43,w*.4,6,2);x.fill();x.fillStyle='#1b1d21';x.fillRect(w*.36,h*.455,w*.28,1.6)}})}
 function truck(cab,tr,w,h){return mk(w+8,h+8,x=>{x.translate(4,4);
-x.fillStyle='rgba(0,0,0,.28)';rr(x,3,4,w,h,5);x.fill();
-x.fillStyle='#0c0d0f';for(const yy of[10,h-46,h-26])for(const xx of[-2,w-2]){rr(x,xx,yy,4,18,2);x.fill()}x.fillStyle=cab;rr(x,2,0,w-4,34,7);x.fill();x.fillStyle='#16222d';rr(x,w*.14,8,w*.72,10,3);x.fill();
-x.fillStyle=tr;rr(x,0,36,w,h-36,4);x.fill();x.fillStyle='rgba(0,0,0,.12)';
-for(let i=46;i<h-6;i+=14)x.fillRect(2,i,w-4,3);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,36,w*.3,h-36)})}
+x.fillStyle='rgba(0,0,0,.3)';rr(x,3,5,w,h,6);x.fill();
+// tekerlekler ve jant başları
+for(const yy of[10,h-46,h-26])for(const xx of[-2,w-2]){x.fillStyle='#0b0c0e';rr(x,xx,yy,5,18,2);x.fill();x.fillStyle='#737b81';x.fillRect(xx+1.5,yy+6,2,6)}
+// dorse / kasa
+let gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,shade(tr,24));gr.addColorStop(.5,tr);gr.addColorStop(1,shade(tr,-42));
+x.fillStyle=gr;rr(x,0,36,w,h-36,4);x.fill();x.strokeStyle=shade(tr,-75);x.lineWidth=.9;x.stroke();
+x.fillStyle='rgba(0,0,0,.14)';for(let i=46;i<h-8;i+=14)x.fillRect(2,i,w-4,2);
+x.fillStyle='rgba(255,255,255,.2)';for(let i=47;i<h-8;i+=14)x.fillRect(2,i,w-4,1);
+x.fillStyle='rgba(255,255,255,.2)';x.fillRect(2,39,w*.26,h-44);
+x.fillStyle='rgba(0,0,0,.35)';x.fillRect(w/2-.5,h-20,1,17);
+x.fillStyle='#d42a2a';rr(x,3,h-5,10,3.5,1);x.fill();rr(x,w-13,h-5,10,3.5,1);x.fill();
+x.fillStyle='#ffb347';x.fillRect(w/2-4,h-4,8,2);
+x.fillStyle='#e9d36a';x.fillRect(1,h-30,2,10);x.fillRect(w-3,h-30,2,10);
+// kabin
+gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,shade(cab,32));gr.addColorStop(.5,cab);gr.addColorStop(1,shade(cab,-48));
+x.fillStyle=gr;rr(x,2,0,w-4,35,8);x.fill();x.strokeStyle=shade(cab,-75);x.lineWidth=.9;x.stroke();
+const wg=x.createLinearGradient(0,7,0,19);wg.addColorStop(0,'rgba(165,214,234,.75)');wg.addColorStop(1,'rgba(12,26,38,.96)');
+x.fillStyle=wg;rr(x,w*.14,7,w*.72,12,3);x.fill();
+x.fillStyle='rgba(255,255,255,.26)';x.beginPath();x.moveTo(w*.2,8);x.lineTo(w*.4,8);x.lineTo(w*.3,18);x.lineTo(w*.18,18);x.fill();
+x.fillStyle=shade(cab,16);rr(x,w*.18,21,w*.64,10,3);x.fill();x.fillStyle='rgba(0,0,0,.22)';x.fillRect(w*.18,30,w*.64,1.5);
+x.fillStyle='#14181c';rr(x,-1.5,10,3.5,6,1.5);x.fill();rr(x,w-2,10,3.5,6,1.5);x.fill();
+x.fillStyle='#fff3c4';rr(x,w*.1,.5,w*.2,3.5,1.5);x.fill();rr(x,w*.7,.5,w*.2,3.5,1.5);x.fill();
+x.fillStyle='#1d2024';rr(x,w*.34,1,w*.32,3,1);x.fill();
+x.fillStyle='rgba(0,0,0,.45)';x.fillRect(4,35,w-8,2)})}
 function bombHauler(){return mk(66,204,x=>{x.translate(5,5);const w=56,h=194;
 // Heavy open-bed tractor and exposed hazardous cargo
 x.fillStyle='rgba(0,0,0,.32)';rr(x,4,5,w,h,7);x.fill();
@@ -79,7 +99,7 @@ Sprites.taxi=car(C.taxi,40,78,{taxi:1});
 Sprites.palm=palm();Sprites.rock=rock();Sprites.agave=agave();
 Sprites.grassTile=tex(P.grass[0],x=>{x.globalAlpha=.35;for(let i=0;i<500;i++){x.fillStyle=P.grass[i%3];const px=Math.random()*256,py=Math.random()*256,r=4+Math.random()*14;
 for(const dx of[-256,0,256])for(const dy of[-256,0,256]){x.beginPath();x.arc(px+dx,py+dy,r,0,7);x.fill()}}
-x.globalAlpha=.5;for(let i=0;i<900;i++){x.fillStyle=i%2?'#5f6a1d':'#a3ad4a';x.fillRect(Math.random()*255,Math.random()*255,2,3)}});
+x.globalAlpha=.5;for(let i=0;i<900;i++){x.fillStyle=i%3?'#5c6a58':'#e3ecea';x.fillRect(Math.random()*255,Math.random()*255,2,3)}});
 Sprites.roadTile=tex(P.road,x=>{for(let i=0;i<2500;i++){x.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.12)';x.fillRect(Math.random()*255,Math.random()*255,2,2)}});
 }
 init();
@@ -219,7 +239,7 @@ Sprites.garageCars=[
   ...Sprites.newCars
 ];
 // Polis aracı (oyuncu aracı olarak seçilebilir ve çarpmada peşine düşen takipçi), kaçak araç ve mavi çakar ışığı
-Sprites.glowB=glow('rgba(70,120,255,1)');
+Sprites.glowB=glow('rgba(70,120,255,1)');Sprites.glowY=glow('rgba(255,184,60,1)');
 Sprites.police=(()=>{const base=detailedCar('#f1f3f5','egea');
   return mk(52,92,x=>{x.drawImage(base,0,0,52,92);x.save();x.translate(4,4);const w=44,h=84;
     x.fillStyle='#1f4fc9';rr(x,w*.14,h*.115,w*.72,h*.075,2);x.fill();rr(x,w*.14,h*.835,w*.72,h*.07,2);x.fill();
@@ -237,6 +257,21 @@ Sprites.ambulance=(()=>{const base=detailedCar('#f5f7f8','toros');return mk(56,1
 Sprites.garageCars.push({name:'Polis Aracı',short:'POLİS',desc:'Görev modu • kaçak aracı bazukayla yakala',color:'#2a62ff',sprite:Sprites.police,cop:true});
 
 
+// ---- Trafik araçları: oyuncu modelleriyle aynı kalitede, farklı gövde ve renklerle ----
+{const pc=CFG.pal.cars,fit=(b,w,h)=>mk(w+8,h+8,x=>x.drawImage(b,0,0,w+8,h+8));
+Sprites.red=fit(detailedCar(pc.red,'egea'),38,72);
+Sprites.dark=fit(detailedCar(pc.dark,'bmw'),38,74);
+Sprites.grey=fit(detailedCar(pc.grey,'murat'),40,78);
+Sprites.white=fit(detailedCar(pc.white,'toros'),46,96);
+Sprites.npcBlue=fit(detailedCar('#2f5f9e','sahin'),40,76);
+Sprites.npcSilver=fit(detailedCar('#b9bec3','egea'),40,78);
+Sprites.npcGreen=fit(detailedCar('#3f7d58','murat'),38,74);
+Sprites.npcSand=fit(detailedCar('#cdbf9c','toros'),44,90);
+Sprites.npcWine=fit(detailedCar('#7a2433','bmw'),40,76);
+{const w=40,h=78,b=detailedCar(pc.taxi,'egea');
+Sprites.taxi=mk(w+8,h+8,x=>{x.drawImage(b,0,0,w+8,h+8);x.save();x.translate(4,4);
+x.fillStyle='#14161a';x.fillRect(w*.1,h*.52,w*.8,2);
+x.fillStyle='#fff6d2';rr(x,w*.3,h*.43,w*.4,6,2);x.fill();x.fillStyle='#1b1d21';x.fillRect(w*.36,h*.455,w*.28,1.6);x.restore()})}}
 // Her araç için ayrı performans karakteri (hız, ivme, direksiyon ve yol tutuşu).
 // Top speed oyun içi birim/saniye; ekrandaki km/sa değeri bunun 0.2 katıdır.
 const driveTunes=[
