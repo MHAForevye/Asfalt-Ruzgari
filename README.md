@@ -1,4 +1,13 @@
-# Asfalt Rüzgârı v2.9.1
+# Asfalt Rüzgârı v2.9.2
+
+## v2.9.2 yaması (bisikletliler, bazuka yavaş çekimi, bomba geri sayımı)
+
+- **Bisikletliler baştan çizildi:** yukarıdan görünüme uygun ince lastikler (üzerinde yola göre akan tırtıllar), çatal, kadro, gidon, kask, forma ve gölge. Her bisikletlinin forma/kask/ten/saç rengi farklıdır; kadınlarda at kuyruğu ya da topuz vardır.
+- **Pedal animasyonu:** pedal kolları dönüyor, bacaklar ve dizler sırayla ileri-geri hareket ediyor, ayakkabılar pedalla birlikte kalkıp iniyor, gövde pedal ritmiyle hafifçe sallanıyor. Kenarda durunca pedal da duruyor. Gece bisikletlilerin ön beyaz, arka kırmızı ışığı yanar.
+- **Polis aracında bazuka yavaş çekimi:** ateş edince oyun yavaşlar (rokete kadar, en fazla ~1,3 sn), isabet olunca kısa ve daha güçlü bir yavaş çekim oynar; ekran hafif grileşir. Bazuka bekleme süresi yavaş çekimden etkilenmez.
+- **Bomba geri sayımı:** bombalı tır belirince sol üstteki panelde `BOMBA PATLAMAYA 1.8 sn` yazar (kırmızı yanıp söner). Tır ekranın üstünde kaldığında `▲ BOMBALI TIR 199 m` etiketi görünür.
+- **Hata düzeltmesi:** önceki sürümde kaçak tır, nakliye tırının hızına yavaşlayıp ona hiç çarpmıyordu; patlama oluşmuyordu. Artık kaçak tır çarpar ve patlama gerçekten gerçekleşir. Olay sırasında bu iki araç rastgele kazaya karışmaz; aralarındaki şeritte araç varsa kaldırılır.
+- Nakliye tırı artık daha uzakta doğar ve kaçak tır daha yavaş yaklaşır; böylece geri sayım izlenebilir.
 
 ## v2.9.0 yaması (iki kontrol modu ve dokunmatik hareketler)
 
