@@ -1,4 +1,12 @@
-# Asfalt Rüzgârı v3.0.0
+# Asfalt Rüzgârı v3.1.0
+
+## v3.1.0 yaması (arkadaş desteği)
+
+- **Arkadaş desteği:** 200 altına alınır. Sol alttaki altın renkli tuşa dokun (klavyede `H`). Altın yetince tuş yanıp söner; HUD'da `DESTEK x / 200 ALTIN` yazar.
+- **Kırmızı ve beyaz Testarossa** arkadan yetişip iki yanında gider (trafiğe çarpmadan şerit değiştirerek).
+- **Sırayla birer füze:** önce kırmızı, sonra beyaz atar. Füzeler önce polis aracına, sonra polis helikopterine gider; ikisi de vurulunca **aranma söner**. Polis yoksa yoldaki rastgele araçlara vurur.
+- İşleri bitince ikisi **birlikte çok hızlanıp** gider. Ardından yeniden alınabilir (altın yeterse).
+- Ayarlar `js/config.js` içindeki `friends` bölümünde (`cost`, füze hızı, bekleme süreleri).
 
 ## v3.0.0 yaması (virajlı yol, polis helikopteri, tuş/girdi düzeltmeleri)
 

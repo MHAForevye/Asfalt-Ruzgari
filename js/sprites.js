@@ -393,3 +393,43 @@ Sprites.ships=[cargoShip(),tanker(),ferry()];
 Sprites.ships.forEach(s=>{const L=s.shipL,W=s.shipW;s.lights=[[L/2-L*.12,-W*.46,'R'],[L/2-L*.12,W*.46,'G'],[-L/2+L*.2,0,'W'],[L/2-L*.2-6,0,'W'],[-L/2+L*.13,-W*.5,'O'],[-L/2+L*.13,W*.5,'O']];s.fun=[-L/2+46,0];s.radar=[-L/2+16+78,0]});
 Sprites.ships[2].fun=[-480/2+226,0];Sprites.ships[2].radar=[480/2-480*.24-18,0];
 }
+
+// ---- v3.1: Arkadaş desteği araçları: Ferrari Testarossa (kırmızı ve beyaz), yukarıdan görünüm ----
+// Alçak burun, yatay panjurlu motor kapağı, yanlarda meşhur dilimli hava girişleri, arkada siyah panjurlu panel
+function testarossa(col){const w=44,h=98,dk=shade(col,-90);return mk(w+8,h+8,x=>{x.translate(4,4);
+x.fillStyle='rgba(0,0,0,.3)';rr(x,3,5,w,h,12);x.fill();
+// lastikler: arka daha geniş
+x.fillStyle='#0b0c0e';for(const xx of[-3,w-2]){rr(x,xx,h*.13,5,h*.17,2.2);x.fill();rr(x,xx-.9,h*.66,6.4,h*.2,2.4);x.fill()}
+x.fillStyle='#aeb5ba';for(const xx of[-1.5,w-1.5])for(const yy of[.205,.755]){x.fillRect(xx,h*yy,2.2,3)}
+const body=()=>{x.beginPath();x.moveTo(w*.2,1);x.quadraticCurveTo(w*.5,-2,w*.8,1);x.bezierCurveTo(w*.93,h*.03,w*.97,h*.12,w*.97,h*.22);x.lineTo(w*.97,h*.38);
+x.bezierCurveTo(w*1.0,h*.46,w*1.02,h*.55,w*1.02,h*.64);x.lineTo(w*1.02,h*.9);x.quadraticCurveTo(w*1.02,h,w*.9,h);x.lineTo(w*.1,h);x.quadraticCurveTo(-w*.02,h,-w*.02,h*.9);
+x.lineTo(-w*.02,h*.64);x.bezierCurveTo(-w*.02,h*.55,0,h*.46,w*.03,h*.38);x.lineTo(w*.03,h*.22);x.bezierCurveTo(w*.03,h*.12,w*.07,h*.03,w*.2,1);x.closePath()};
+const gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,shade(col,34));gr.addColorStop(.5,col);gr.addColorStop(1,shade(col,-52));
+body();x.fillStyle=gr;x.fill();x.strokeStyle=shade(col,-95);x.lineWidth=.9;x.stroke();
+const sh=x.createLinearGradient(0,0,0,h);sh.addColorStop(0,'rgba(255,255,255,.22)');sh.addColorStop(.5,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.2)');body();x.fillStyle=sh;x.fill();
+// kaput: açılır farlar (kapalı), vantiller, sarı at rozeti
+x.fillStyle='rgba(255,255,255,.12)';rr(x,w*.25,h*.055,w*.5,h*.21,6);x.fill();
+x.fillStyle=dk;for(const yy of[.105,.145])for(const xx of[.31,.54]){rr(x,w*xx,h*yy,w*.15,2,1);x.fill()}
+x.fillStyle='rgba(20,20,24,.85)';rr(x,w*.08,h*.04,w*.2,3.4,1.6);x.fill();rr(x,w*.72,h*.04,w*.2,3.4,1.6);x.fill();rr(x,w*.3,1.2,w*.4,2.6,1.2);x.fill();
+x.fillStyle='#ffd34a';x.fillRect(w*.04,h*.075,3,2.6);x.fillRect(w*.96-3,h*.075,3,2.6);
+x.fillStyle='#f2c400';x.beginPath();x.arc(w*.5,h*.215,2,0,7);x.fill();x.fillStyle='#1b1b1b';x.fillRect(w*.5-.5,h*.215-1.2,1,2.4);
+// ön cam, tavan, yan camlar, arka cam
+x.fillStyle='#16222d';x.beginPath();x.moveTo(w*.16,h*.3);x.lineTo(w*.84,h*.3);x.lineTo(w*.76,h*.415);x.lineTo(w*.24,h*.415);x.closePath();x.fill();
+x.fillStyle='rgba(255,255,255,.24)';x.beginPath();x.moveTo(w*.2,h*.31);x.lineTo(w*.42,h*.31);x.lineTo(w*.32,h*.4);x.lineTo(w*.22,h*.4);x.closePath();x.fill();
+x.fillStyle=shade(col,14);rr(x,w*.2,h*.415,w*.6,h*.14,3);x.fill();
+x.fillStyle='#16222d';rr(x,w*.12,h*.42,w*.07,h*.15,2);x.fill();rr(x,w*.81,h*.42,w*.07,h*.15,2);x.fill();
+x.beginPath();x.moveTo(w*.22,h*.555);x.lineTo(w*.78,h*.555);x.lineTo(w*.7,h*.64);x.lineTo(w*.3,h*.64);x.closePath();x.fillStyle='#16222d';x.fill();
+// motor kapağı panjurları
+x.fillStyle='rgba(0,0,0,.34)';rr(x,w*.2,h*.65,w*.6,h*.235,3);x.fill();
+x.fillStyle='rgba(8,8,10,.82)';for(let i=0;i<8;i++)x.fillRect(w*.24,h*.66+i*h*.028,w*.52,1.7);
+// yan hava girişleri (Testarossa dilimleri)
+x.strokeStyle='rgba(8,8,10,.9)';x.lineWidth=1.6;x.lineCap='round';
+for(let k=0;k<5;k++){const y0=h*.455+k*h*.04;x.beginPath();x.moveTo(w*.0,y0+4);x.lineTo(w*.15,y0-1);x.stroke();x.beginPath();x.moveTo(w,y0+4);x.lineTo(w*.85,y0-1);x.stroke()}
+// aynalar
+x.fillStyle=shade(col,-30);rr(x,-4,h*.385,5,5,2);x.fill();rr(x,w-1,h*.385,5,5,2);x.fill();
+// arka: siyah panjurlu panel, stop lambaları, egzoz
+x.fillStyle='#101113';rr(x,w*.19,h*.915,w*.62,h*.07,2);x.fill();x.fillStyle='rgba(120,128,134,.55)';for(let i=0;i<6;i++)x.fillRect(w*.22,h*.922+i*h*.01,w*.56,.8);
+x.fillStyle='#b3171c';rr(x,w*.05,h*.925,w*.13,h*.05,1.6);x.fill();rr(x,w*.82,h*.925,w*.13,h*.05,1.6);x.fill();
+x.fillStyle='#ff6d5a';x.fillRect(w*.07,h*.932,w*.09,1.3);x.fillRect(w*.84,h*.932,w*.09,1.3);
+x.fillStyle='#8f969b';x.beginPath();x.arc(w*.38,h*.995,1.6,0,7);x.arc(w*.62,h*.995,1.6,0,7);x.fill()})}
+Sprites.testaRed=testarossa('#d41f1b');Sprites.testaWhite=testarossa('#f1f1ec');
