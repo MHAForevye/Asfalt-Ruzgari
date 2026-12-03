@@ -569,23 +569,47 @@ function frImpact(m){const tg=m.tg,o=tg.o;boom(m.x,m.y,1.6);
   else if(tg.t==='civ'){if(o&&!o.wrecked&&npcs.includes(o)){wreckVehicle(o,Math.random()<.5?-1:1);o.vx+=rnd(-200,200);o.v+=rnd(60,160)}say('ARKADAŞLAR YOLDAKİ ARACI VURDU!',1.6)}}
 function clearWanted(){const had=!!cop||helis.length>0||heat>0;if(cop){wreckCop(cop);cop=null}bullets.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=Math.max(heliCd,HC.cool);heliAlert=0;copSt='chase';
   for(const h of helis)h.st='leave';if(had)say('ARANMA SÖNDÜ!',2.6)}
-function updateFriends(dt){if(!frActive)return;frT+=dt;const leaving=frPhase==='leave';
-  if(!leaving){const ln=frLanes();friends.forEach((f,i)=>f.pref=ln[i])}
-  for(const f of friends){f.hc=Math.max(0,f.hc-dt);f.lt-=dt;
-    if(f.lt<=0){f.lt=.25;f.tx=frPick(f,leaving?frLaneOf(f.x):f.pref)}
-    let want;if(leaving)want=FC.leaveV;else{const sy=car.y+FC.stay+f.off;want=car.v+clamp((f.y-sy)*2.2,-320,FC.arriveV)}
-    for(const n of npcs)if(!n.wrecked&&Math.abs(n.x-f.x)<(n.w+f.w)/2+6&&n.y<f.y&&f.y-n.y<(n.h+f.h)/2+30){want=Math.min(want,n.v+20)}
-    const ac=leaving?FC.leaveAcc:(want>f.v?900:1300);f.br=want<f.v-80?.15:0;f.v+=clamp(want-f.v,-ac*dt,ac*dt);f.v=Math.max(0,f.v);f.y-=f.v*dt;
-    f.x+=(f.tx-f.x)*Math.min(1,dt*3);f.ang=clamp((f.tx-f.x)*.011,-.22,.22);
+// Yaşayan hedef: önce polis aracı, sonra helikopterler (zaten füzesi yoldakiler hariç)
+function frHuntTarget(){const hit=o=>fmis.some(m=>m.tg.o===o);if(cop&&!hit(cop))return{t:'cop',o:cop};for(const h of helis)if(!hit(h))return{t:'heli',o:h};return null}
+// Gösteri sırasında lastik izi: iki arka tekerlekten dünyaya çizgi bırakır
+function frSkid(f,on){if(!on){f.lk=null;return}const c=Math.cos(f.ang),s=Math.sin(f.ang),oy=f.h*.3,n=[];
+  for(let i=0;i<2;i++){const ox=(i?1:-1)*f.w*.34,x=f.x+ox*c-oy*s,y=f.y+ox*s+oy*c;n.push([x,y]);
+    if(f.lk&&f.lk[i]){const seg=[f.lk[i][0],f.lk[i][1],x,y];if(K.length<600)K.push(seg);else{K[Kcursor]=seg;Kcursor=(Kcursor+1)%600}}
+    if(Math.random()<.9)smoke(x+rnd(-3,3),y+rnd(-3,3),.5,rnd(6,11))}
+  f.lk=n}
+function updateFriends(dt){if(!frActive)return;frT+=dt;const leaving=frPhase==='leave',show=frPhase==='show',ts=frT;
+  if(!leaving&&!show){const ln=frLanes();friends.forEach((f,i)=>f.pref=ln[i])}
+  friends.forEach((f,fi)=>{f.hc=Math.max(0,f.hc-dt);f.lt-=dt;let want,tAng=0,spin=false;
+    if(show){
+      // Gösteri: oyuncunun iki yanında dönerek gider: sağa sola drift, ters (arkası dönük) sürüş ve yerinde dönme (donut)
+      const sd=fi?1:-1,ph=fi*2.1,sy=car.y+FC.stay+f.off+Math.sin(ts*1.3+ph)*110,mode=Math.floor(ts/1.7+fi*.5)%3;
+      f.tx=clamp(car.x+sd*(78+46*Math.sin(ts*1.9+ph)),-(lim-f.w/2),lim-f.w/2);
+      want=car.v+clamp((f.y-sy)*2.4,-380,600);
+      if(mode===0)tAng=Math.sin(ts*3.2+ph)*.95;else if(mode===1)tAng=Math.PI+Math.sin(ts*4+ph)*.3;else spin=true;
+      f.br=0;
+      if(spin)f.ang+=dt*8*sd;else f.ang+=frAng(f.ang,tAng)*Math.min(1,dt*7);
+      frSkid(f,true);if(Math.random()<dt*6)sparks(f.x,f.y+f.h*.3,sd);nb=Math.max(nb,.08);if(Math.random()<dt*2.5)tone('sawtooth',1100,520,.16,.018);
+    }else{
+      if(f.lt<=0){f.lt=.25;f.tx=frPick(f,leaving?frLaneOf(f.x):f.pref)}
+      if(leaving)want=FC.leaveV;else{const sy=car.y+FC.stay+f.off;want=car.v+clamp((f.y-sy)*2.2,-320,FC.arriveV)}
+      for(const n of npcs)if(!n.wrecked&&Math.abs(n.x-f.x)<(n.w+f.w)/2+6&&n.y<f.y&&f.y-n.y<(n.h+f.h)/2+30){want=Math.min(want,n.v+20)}
+      tAng=clamp((f.tx-f.x)*.011,-.22,.22);f.ang+=frAng(f.ang,tAng)*Math.min(1,dt*8);frSkid(f,false);
+    }
+    const ac=leaving?FC.leaveAcc:(want>f.v?900:1300);if(!show)f.br=want<f.v-80?.15:0;f.v+=clamp(want-f.v,-ac*dt,ac*dt);f.v=Math.max(0,f.v);f.y-=f.v*dt;
+    f.x+=(f.tx-f.x)*Math.min(1,dt*(show?2.6:3));
     const ox=(f.w+car.w)/2-Math.abs(f.x-car.x),oy=(f.h+car.h)/2-Math.abs(f.y-car.y);if(ox>0&&oy>0&&!rampJump)f.x+=(f.x>=car.x?1:-1)*Math.min(ox,6);
     updateBridgeJump(f,f.h/2,330);
     if(leaving&&f.v>600&&Math.random()<dt*70)pt({x:f.x+rnd(-5,5),y:f.y+f.h*.5,vx:rnd(-20,20),vy:rnd(40,160),l:.2,r:7,gr:-22,a:.9,k:2});
-    else if(f.br>0&&Math.random()<dt*10)smoke(f.x+rnd(-8,8),f.y+f.h*.5,.2,3)}
+    else if(f.br>0&&Math.random()<dt*10)smoke(f.x+rnd(-8,8),f.y+f.h*.5,.2,3)});
   if(frPhase==='arrive'){if(friends.every(f=>Math.abs(f.y-(car.y+FC.stay+f.off))<70&&Math.abs(f.x-f.tx)<12)||frT>FC.arriveMax){frPhase='ready';frT=0}}
   else if(frPhase==='ready'){if(frT>=FC.ready){frTargets=frPickTargets();frStep=0;frWait=0;frPhase='fire';frT=0;say('ARKADAŞLAR ATEŞ EDİYOR!',1.6);warnSnd()}}
   else if(frPhase==='fire'){frWait-=dt;
     if(frWait<=0){if(frStep<2){frLaunch(friends[frStep],frTargets[frStep]);frStep++;frWait=FC.gap}
-      else if(!fmis.length||frT>9){for(const m of fmis.splice(0))frImpact(m);clearWanted();frPhase='leave';frT=0;say('BİRLİKTE GİDİYORLAR!',1.6)}}}
+      else if(!fmis.length||frT>9){for(const m of fmis.splice(0))frImpact(m);frPhase='show';frT=0;frWait=0;say('ARKADAŞLAR GÖSTERİ YAPIYOR!',2)}}}
+  else if(frPhase==='show'){frWait-=dt;
+    // Sınırsız av: ne kadar polis aracı ve helikopter varsa (sonradan gelenler dahil) sırayla füzeyle vurulur
+    if(frWait<=0){const tg=frHuntTarget();if(tg){frLaunch(friends[frStep++%2],tg);frWait=FC.hunt}}
+    if((frT>=FC.show&&!fmis.length&&!frHuntTarget())||frT>FC.show+6){for(const m of fmis.splice(0))frImpact(m);clearWanted();frPhase='leave';frT=0;friends.forEach(f=>{f.ang=Math.atan2(Math.sin(f.ang),Math.cos(f.ang));f.lk=null});say('BİRLİKTE GİDİYORLAR!',1.6)}}
   else if(frPhase==='leave'){if(frT>FC.leaveMax||friends.every(f=>f.y<car.y-2100)){friends.length=0;frActive=false;frPhase=''}}}
 function updateFriendMissiles(dt){for(let i=fmis.length-1;i>=0;i--){const m=fmis[i],tg=m.tg,o=tg.o;m.t+=dt;
     if(o){m.lx=o.x;m.ly=o.y}else{m.lx=tg.x;m.ly=tg.y}

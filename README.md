@@ -1,4 +1,10 @@
-# Asfalt Rüzgârı v3.1.1
+# Asfalt Rüzgârı v3.2.0
+
+## v3.2.0 yaması (arkadaş gösterisi, sınırsız av)
+
+- **Daha uzun kalıyorlar:** iki füzeden sonra ~6 sn oyuncunun yanında **gösteri** yaparlar: sağa sola **drift**, **ters** (arkası dönük) sürüş ve yerinde **donut**. Lastik dumanı, kıvılcım, yola **lastik izi** ve fren sesi vardır.
+- **Acımasız av:** gösteri sırasında ne kadar polis aracı ve helikopter varsa (sonradan gelenler dahil) sırayla füzeyle vurulur; sınır yok. Her şey bitince aranma söner, ikisi birlikte hızlanıp gider.
+- Ayarlar `js/config.js` `friends` içinde: `show` (gösteri süresi), `hunt` (füze aralığı).
 
 ## v3.1.1 düzeltmesi
 

@@ -1,5 +1,5 @@
 // Asfalt Rüzgârı: tüm ayarlar ve renk şablonu burada
-const CFG={ver:'3.1.1',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
+const CFG={ver:'3.2.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
 // Çarpma eşikleri (km/h cinsinden çarpma hızı = çarpışma yönündeki göreli hız)
 // soft altı: hiçbir şey olmaz • soft-hard arası: polis tetiklenir • hard üstü: kaza (oyun biter)
 hit:{soft:30,hard:50},
@@ -22,7 +22,8 @@ mission:{time:60,rocketV:1500,rocketCd:2.2,v0:560,dv:18,vMax:820,reward:500,pena
 // Arkadaş desteği (v3.1): altınla alınır; kırmızı ve beyaz Testarossa gelir, sırayla birer füze atar, sonra birlikte hızlanıp gider
 // cost: gereken altın • stay: oyuncunun ne kadar gerisinde yan yana gider (px) • arriveV: yetişirken fazladan hız • arriveMax: en çok bekleme (sn)
 // ready: hazırlanma (sn) • gap: iki füze arası (sn) • missileV: füze hızı • turn: füze dönüş hızı (rad/sn) • life: füze ömrü (sn)
+// show: füzelerden sonra gösteri (drift, ters sürüş, donut) süresi (sn) • hunt: gösteri sırasında kalan polis/helikopterlere füze aralığı (sn)
 // leaveV/leaveAcc: gidiş hızı/ivmesi • leaveMax: en çok gidiş süresi (sn)
-friends:{cost:200,stay:40,arriveV:760,arriveMax:7,ready:.7,gap:.75,missileV:2400,turn:11,life:2.6,leaveV:2600,leaveAcc:1700,leaveMax:6},
+friends:{cost:200,stay:40,arriveV:760,arriveMax:7,ready:.7,gap:.75,missileV:2400,turn:11,life:2.6,show:5.8,hunt:.45,leaveV:2600,leaveAcc:1700,leaveMax:6},
 pal:{grass:['#8a9884','#97a490','#7b8976'],road:'#42474d',line:'#e9e9e4',rail:'#9aa0a6',railPost:'#6b7075',
 cars:{player:'#2b9bc4',red:'#c93a3a',white:'#ececec',dark:'#25272b',grey:'#8d9196',redTruck:'#a8302c',taxi:'#f0b81f'}}};
