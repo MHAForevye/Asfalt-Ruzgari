@@ -1,5 +1,5 @@
 // Asfalt Rüzgârı: tüm ayarlar ve renk şablonu burada
-const CFG={ver:'2.9.7',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
+const CFG={ver:'3.0.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
 // Çarpma eşikleri (km/h cinsinden çarpma hızı = çarpışma yönündeki göreli hız)
 // soft altı: hiçbir şey olmaz • soft-hard arası: polis tetiklenir • hard üstü: kaza (oyun biter)
 hit:{soft:30,hard:50},
@@ -11,6 +11,12 @@ assist:{start:60,follow:140},
 // every: iki atış serisi arası saniye • burst: bir seride kaç mermi • hp: aracı patlatan isabetli mermi sayısı
 // slow: ateş sırasındaki yavaşlatma çarpanı • align: hizalanma toleransı (px) • giveUp: bu mesafeden uzakta polis bırakır
 police:{hp:25,every:10,burst:5,interval:.14,aim:.9,bulletV:1250,gap:230,vMax:930,vChase:1060,align:24,range:760,giveUp:1900,slow:.28},
+// Virajlı yol (v3.0): a1/a2 genlik, w1/w2 dalga sıklığı (1/birim), follow: oyuncuyu virajın dışına sürükleme gücü (0 = kapalı), warn: viraj uyarısı eşiği
+curve:{on:true,start:700,ramp:1600,a1:100,a2:46,w1:1/620,w2:1/415,follow:.3,warn:105},
+// Polis helikopteri (v3.0): polis peşindeyken gelir, yukarıdan nişan alıp şarjör boşaltır
+// delay: takip başladıktan kaç sn sonra gelsin • max: aynı anda en çok helikopter • mag: şarjör (mermi) • every: iki şarjör arası sn [min,max]
+// interval: mermi aralığı (sn) • lock: nişan alma uyarısı (sn) • bulletV: mermi hızı • spread: saçılma (px) • life: kalış süresi [min,max] sn • cool: ayrıldıktan sonra yeniden gelme bekleme (sn)
+heli:{delay:7,max:2,mag:14,every:[7.5,11],first:[2.4,3.8],interval:.06,lock:.9,bulletV:1750,spread:56,life:[26,38],cool:13,rotorR:78},
 // Görev modu (garajda polis aracı seçilirse): kaçak araç + düz giden bazuka
 mission:{time:60,rocketV:1500,rocketCd:2.2,v0:560,dv:18,vMax:820,reward:500,penalty:100},
 pal:{grass:['#8a9884','#97a490','#7b8976'],road:'#42474d',line:'#e9e9e4',rail:'#9aa0a6',railPost:'#6b7075',

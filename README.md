@@ -1,4 +1,20 @@
-# Asfalt Rüzgârı v2.9.7
+# Asfalt Rüzgârı v3.0.0
+
+## v3.0.0 yaması (virajlı yol, polis helikopteri, tuş/girdi düzeltmeleri)
+
+- **Virajlı yol:** otoban artık dümdüz değil; ilk ~70 m'den sonra bazı bölümlerde sağa/sola kıvrılır, bazı bölümlerde yine düz gider. Her oyunda viraj dizilimi farklıdır. Viraj yaklaşırken ekranda `◀ SOLA VİRAJ` / `SAĞA VİRAJ ▶` uyarısı çıkar; araç virajda hafifçe dışarı sürüklenir, direksiyonla düzeltirsin. Trafik, polis ve bisikletliler yola göre hareket ettiği için çarpışma/şerit mantığı değişmedi.
+- **Polis helikopteri:** polis peşine düştükten ~7 sn sonra (ikinci kez çarparsan daha çabuk) helikopter gelir. Kırmızı nişan hattı ve halka belirir (≈0,9 sn uyarı), ardından şarjörünü (14 mermi) senin öngörülen konumuna boşaltır; mermiler yere varınca isabet kontrol edilir. Yana kırıp hız değiştirerek kaçabilirsin. Üst üste çarparsan iki helikopter gelir. Helikopterler 26-38 sn kalır, polis bırakınca çekilir. Gece arama ışığı, çakar, namlu alevi, kovanlar ve rotor sesi vardır. HUD'da `HELİKOPTER xN` satırı görünür.
+- **Can yenilenmesi:** polis ve helikopter yokken araç 10 sn'de 1 can onarılır.
+- **Tuş/girdi hataları giderildi:**
+  - Hareket (Kaydırma) modunda oyun sırasında duraklat/ayarlar/ses tuşu yoktu; artık sağ üstte görünür.
+  - Fareyle ekrandaki tuşlara tıklamak dokunmatik cihazlarda (iPad, dokunmatik dizüstü) çalışmıyordu; düzeltildi. Duraklat/ayarlar/ses tuşları masaüstünde de görünür.
+  - ATEŞ tuşu çift dokunuş istiyordu; artık tek dokunuşla ateşler (ekrana çift dokunuş Hareket modunda sürer).
+  - ATEŞ ve tam ekran tuşları, desteklenmedikleri yerlerde de Klasik modda görünüyordu.
+  - Duraklatma/oyun sonu ekranında dokunuşlar yanlışlıkla direksiyon hareketi olarak okunuyordu (`paused`/`over` sınıfları hiç ayarlanmıyordu).
+  - Ayarlar paneli açıkken arkadaki ekrana dokunmak direksiyon hareketi başlatabiliyordu.
+  - Bir karedeki beklenmedik hata artık oyunu kalıcı donduruyordu; döngü hatadan kurtarıyor, art arda hata olursa garaja döner.
+- **Oyun kolu menüleri:** Başlat/A başlatır-duraklatır, B garaj, D-pad/omuz tuşları araç seçer.
+- Ayarlar `js/config.js` içindeki `curve` (viraj) ve `heli` (helikopter) bölümlerinde; `curve.on:false` virajı, `curve.follow:0` yana sürüklenmeyi kapatır.
 
 ## v2.9.7 yaması (yeni nehir, büyük gemiler, bisikletli ve köprü hataları)
 

@@ -14,9 +14,11 @@ function syncMode(){
  TC.autoDrive=!isClassic||prefs.gas===false;
 }
 function fullscreen(){const d=document,el=root;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{})}}
-function tap(k){
+function tap(k,fromBtn){
  if(k==='fs'){fullscreen();return}
  if(k==='fire'){
+   // ATEŞ tuşu tek dokunuşla ateşler; ekrana (Hareket modu) çift dokunuş gerekir
+   if(fromBtn){if(root.classList.contains('cop')&&TC.onTap)TC.onTap('fire');return}
    const now=performance.now();
    if(lastTapTarget==='fire'&&now-lastTapAt<420){lastTapAt=0;lastTapTarget='';if(root.classList.contains('cop')&&TC.onTap)TC.onTap('fire')}
    else{lastTapAt=now;lastTapTarget='fire'}
@@ -28,13 +30,16 @@ function apply(){const vals=[...ptr.values()];TC.steer=(vals.includes('right')?1
  document.querySelectorAll('[data-hold]').forEach(el=>el.classList.toggle('on',vals.includes(el.dataset.hold)))}
 function holdAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('[data-hold]'):null}
 addEventListener('pointerdown',e=>{
- if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
+ const touchLike=e.pointerType==='touch'||e.pointerType==='pen',tg=e.target&&e.target.closest?e.target:null;
+ if(tg&&tg.closest('#setp'))return;
+ // Fare: yalnızca ekrandaki tuşlar çalışır (v3.0: fareyle tıklama artık dokunmatik cihazlarda da çalışıyor)
+ if(!touchLike&&(e.button>0||!tg||!tg.closest('[data-tap],[data-hold]')))return;
  syncMode();
- const target=e.target.closest&&e.target.closest('[data-tap]');
- if(target){e.preventDefault();tap(target.dataset.tap);return}
- if(classic()){
-   const h=e.target.closest&&e.target.closest('[data-hold]');
-   if(h){ptr.set(e.pointerId,h.dataset.hold);apply();e.preventDefault()}
+ const target=tg&&tg.closest('[data-tap]');
+ if(target){e.preventDefault();tap(target.dataset.tap,true);return}
+ if(classic()||!touchLike){
+   const h=tg&&tg.closest('[data-hold]');
+   if(h&&classic()){ptr.set(e.pointerId,h.dataset.hold);apply();e.preventDefault()}
    return;
  }
  if(root.classList.contains('title')||root.classList.contains('over')||root.classList.contains('paused'))return;
