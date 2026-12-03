@@ -33,7 +33,7 @@ function render(){
 }
 function open(){isOpen=true;render();el.classList.add('open')}
 function close(){isOpen=false;el.classList.remove('open')}
-el.addEventListener('pointerdown',e=>{
+el.addEventListener('click',e=>{
  e.preventDefault();const t=e.target;if(!t.closest)return;
  const bt=t.closest('[data-button]');if(bt){const k=bt.dataset.button;S.buttons[k]=!S.buttons[k];save();render();return}
  const v=t.closest('[data-v]');if(v){S[v.parentNode.dataset.g]=+v.dataset.v;save();render();return}

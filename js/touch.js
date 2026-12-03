@@ -65,6 +65,6 @@ addEventListener('pointerup',end);addEventListener('pointercancel',e=>{if(active
 function frame(){syncMode();if(!classic()&&active){TC.brake=(performance.now()-active.start>360&&active.moved<18);TC.nos=performance.now()<nosUntil;TC.nosUntil=nosUntil}}
 setInterval(frame,40);
 addEventListener('blur',()=>TC.reset());document.addEventListener('visibilitychange',()=>{if(document.hidden)TC.reset()});
-['touchstart','touchmove','touchend'].forEach(ev=>document.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
+['touchstart','touchmove','touchend'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#setp'))return;if(e.cancelable)e.preventDefault()},{passive:false}));
 ['gesturestart','gesturechange','contextmenu','dblclick','selectstart'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 })();

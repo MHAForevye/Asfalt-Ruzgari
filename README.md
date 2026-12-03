@@ -1,4 +1,9 @@
-# Asfalt Rüzgârı v3.3.0
+# Asfalt Rüzgârı v3.3.1
+
+## v3.3.1 yaması (ayarlar paneli uyumluluğu)
+
+- **Ayarlar her telefona sığar:** panel ekrandan uzunsa içinde parmakla yukarı aşağı kaydırılır (önceden dokunmatik kaydırma engelleniyordu). **TAMAM** tuşu panelin altında hep görünür kalır; kısa (yatay) ekranlarda öğeler küçülür.
+- Ayarlar artık dokunma anında değil, dokunup bırakınca değişir; kaydırırken yanlışlıkla seçenek değişmez.
 
 ## v3.3.0 yaması (mide bulandırmayan yol, isteğe bağlı U dönüşü)
 
