@@ -65,7 +65,8 @@ const HC=CFG.heli,helis=[],hbul=[];let heat=0,chaseT=0,heliCd=0,hpRegen=0,heliAl
 let hp=PC.hp,cop=null,copSt='chase',copFireT=0,copPh=0,copShots=0,copShotT=0,copLockX=0,copFar=0,copTail=0,muzzle=0,bullets=[],rings=[],hurt=0,flare=0,copMode=false,
 ambulanceMode=false,medMission=0,medGoal=0,medUnload=0,medLane=0,medHospital=0,medTrips=0,ambulanceModeUnused=false,fug=null,fugT=0,fugLvl=0,fugSpawnT=0,caught=0,rockets=[],rockCd=0,tsNow=1,grayNow=0,focus=0,rtm=0,exploded=false,overMsg='KAZA!',overNote='',padFire=false,bombTruck=null,bombChaser=null,bombEventCd=0,bombGray=0,bombShock=0,bombRipple=0,cyclists=[],cyclistWaveCd=42,rampJump=null,rampEventCd=0,rampSafeT=0,rampLandT=0,rockSlow=0,rockHold=0,rockHit=0,bombEta=-1,riverBridges=[],nextBridgeDist=1200,riverBridgeSerial=0;
 // Kayıtlar (tarayıcı belleği)
-try{best=+localStorage.getItem('ar_best')||0;const sv=localStorage.getItem('ar_car');skin=sv!==null?clamp(+sv||0,0,Sprites.garageCars.length-1):0;muted=localStorage.getItem('ar_mute')=='1'}catch(e){}
+try{best=+localStorage.getItem('ar_best')||0;cn=Math.max(0,Math.floor(+localStorage.getItem('ar_gold')||0));const sv=localStorage.getItem('ar_car');skin=sv!==null?clamp(+sv||0,0,Sprites.garageCars.length-1):0;muted=localStorage.getItem('ar_mute')=='1'}catch(e){}
+const saveGold=()=>{try{localStorage.setItem('ar_gold',cn)}catch(e){}};
 const saveMute=()=>{try{localStorage.setItem('ar_mute',muted?1:0)}catch(e){}};
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 function applyCarSkin(o){const m=Sprites.garageCars[skin]||Sprites.garageCars[0];o.s=m.sprite;o.stats=m.stats||Sprites.garageCars[0].stats;o.sound=o.stats.sound;copMode=!!m.cop;ambulanceMode=!!m.ambulance;o.w=m.sprite.width/2-8;o.h=m.sprite.height/2-8;calcGears()}
@@ -125,7 +126,7 @@ const mkV=(s,x,y,v)=>({k:s,s:Sprites[s],x,y,v,ang:0,yaw:0,vx:0,spin:0,w:Sprites[
 const TYPES=['red','white','dark','grey','white','truck','truckRed','npcBlue','npcSilver','npcGreen','npcSand','npcWine','npcSilver','npcBlue'];
 let car,npcs,spawnT;
 const pat={grass:g.createPattern(Sprites.grassTile,'repeat'),road:g.createPattern(Sprites.roadTile,'repeat')};
-function reset(){lastGear=-1;shiftDrop=0;cyclists=[];curveSeed();helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;hpRegen=0;heliAlert=0;lastShooter='cop';cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];cn=topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
+function reset(){lastGear=-1;shiftDrop=0;cyclists=[];curveSeed();helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;hpRegen=0;heliAlert=0;lastShooter='cop';cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
 state='play';lockGas=false;gasPrev=false;gasOn=false;assistBr=false;dist=bonus=score=0;shake=0;camX=camY=camLA=0;camZ=1;combo=comboT=0;pop=null;nos=1;steerSm=0;crashT=0;paused=false;newBest=false;Kcursor=0;clearInput();
 hp=PC.hp;cop=null;bombTruck=bombChaser=null;bombEventCd=0;bombGray=bombShock=bombRipple=0;rampJump=null;rampEventCd=0;rampSafeT=0;rampLandT=0;riverBridges.length=0;nextBridgeDist=rnd(1050,1450);riverBridgeSerial=0;copSt='chase';bullets.length=0;rings.length=0;hurt=flare=muzzle=0;exploded=false;overMsg='KAZA!';overNote='';tsNow=1;grayNow=0;focus=0;rockSlow=rockHold=rockHit=0;bombEta=-1;missionInit();friendsReset();
 for(let i=0;i<6;i++)spawn(-300-i*260,false)}
@@ -550,7 +551,7 @@ function frPick(f,pref){const order=[];for(let d=0;d<CFG.lanes;d++)for(const s o
 function frLanes(){const p=frLaneOf(car.x),o=[];for(let d=1;d<CFG.lanes;d++)for(const s of[-1,1]){const li=p+s*d;if(li>=0&&li<CFG.lanes)o.push(li)}return[o[0],o[1]!==undefined?o[1]:o[0]]}
 function buyFriends(){if(state!=='play'||paused||resumeT>0||frActive)return;
   if(cn<FC.cost){say('ARKADAŞ DESTEĞİ: '+cn+' / '+FC.cost+' ALTIN',1.8);return}
-  cn-=FC.cost;frActive=true;frPhase='arrive';frT=0;frStep=0;frWait=0;friends.length=0;fmis.length=0;const ln=frLanes();
+  cn-=FC.cost;saveGold();frActive=true;frPhase='arrive';frT=0;frStep=0;frWait=0;friends.length=0;fmis.length=0;const ln=frLanes();
   ['testaRed','testaWhite'].forEach((k,i)=>{const f=mkV(k,laneX(ln[i]),car.y+1000+i*90,car.v+FC.arriveV);f.tx=f.x;f.pref=ln[i];f.off=i?26:-22;f.lt=0;f.friend=true;f.nitro=0;friends.push(f)});
   say('ARKADAŞ DESTEĞİ GELİYOR!  -'+FC.cost+' ALTIN',2.4);warnSnd();vib(40)}
 function frCivs(n){const c=npcs.filter(o=>!o.wrecked&&!o.bridgeAirborne&&!o.isBombHauler&&!o.isBombChaser&&!o.isMissionTarget&&o.y>car.y-1000&&o.y<car.y+260&&!inGap(o.y,70)),out=[];
@@ -692,11 +693,11 @@ if(state=='play'){
   updateBullets(dt);updateRockets(dt);updateFriends(dt);updateFriendMissiles(dt);
   if(hp<=PC.hp*.4&&Math.random()<dt*(hp<=PC.hp*.2?40:18))smoke(car.x+rnd(-6,6),car.y+car.h*.1,.5,5);
   if(hp<=PC.hp*.2&&Math.random()<dt*30)pt({x:car.x+rnd(-5,5),y:car.y,vx:rnd(-15,15),vy:rnd(20,80),l:.3,r:6,gr:-14,a:.8,k:4});
-  for(let i=coins.length-1;i>=0;i--){const c=coins[i];if(Math.abs(c.x-car.x)<car.w/2+14&&Math.abs(c.y-car.y)<car.h/2+14){coins.splice(i,1);cn++;bonus+=5;blip()}}
+  for(let i=coins.length-1;i>=0;i--){const c=coins[i];if(Math.abs(c.x-car.x)<car.w/2+14&&Math.abs(c.y-car.y)<car.h/2+14){coins.splice(i,1);cn++;bonus+=5;saveGold();blip()}}
   for(const n of npcs){if(n.wrecked||n.bridgeAirborne)continue;if(rampJump||rampSafeT>0)continue;
     const dx=Math.abs(n.x-car.x)-(n.w+car.w)/2*.9,dy=Math.abs(n.y-car.y)-(n.h+car.h)/2*.92;
     if(dx<0&&dy<0){if(contact(n))break;continue}
-    if(!n.nm&&dy<0&&dx<22&&car.v>260){n.nm=1;combo=comboT>0?combo+1:1;comboT=3;const p=10*combo;bonus+=p;pop={t:1.4,s:'YAKIN GEÇİŞ +'+p+(combo>1?'  x'+combo:'')};nb=Math.max(nb,.2)}}
+    if(!n.nm&&dy<0&&dx<22&&car.v>260){n.nm=1;combo=comboT>0?combo+1:1;comboT=3;const p=10*combo;bonus+=p;cn+=p;saveGold();pop={t:1.4,s:'YAKIN GEÇİŞ +'+p+' ALTIN'+(combo>1?'  x'+combo:'')};nb=Math.max(nb,.2)}}
   if(state=='play'&&fug&&!fug.bridgeAirborne)contact(fug);
   if(state=='play'&&cop&&!cop.bridgeAirborne)contact(cop)}
 }

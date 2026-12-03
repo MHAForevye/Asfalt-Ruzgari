@@ -1,4 +1,9 @@
-# Asfalt Rüzgârı v3.1.0
+# Asfalt Rüzgârı v3.1.1
+
+## v3.1.1 düzeltmesi
+
+- **Altın kalıcı:** ölünce ya da yeniden başlayınca sıfırlanmaz, tarayıcıda saklanır.
+- **Yakın geçiş** artık puanla birlikte aynı miktarda altın verir (`YAKIN GEÇİŞ +10 ALTIN`).
 
 ## v3.1.0 yaması (arkadaş desteği)
 
