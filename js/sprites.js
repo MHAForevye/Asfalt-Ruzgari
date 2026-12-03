@@ -254,7 +254,407 @@ Sprites.fugitive=(()=>{const base=detailedCar('#9bdc2a','bmw');
     x.fillRect(w*.12,h-10,w*.76,4);x.restore()})})();
 // Oyuncunun kullanabildiği ambulans: beyaz gövde, kırmızı şerit ve mavi tepe lambası.
 Sprites.ambulance=(()=>{const base=detailedCar('#f5f7f8','toros');return mk(56,100,x=>{x.drawImage(base,0,0,56,100);x.save();x.fillStyle='#d92732';x.fillRect(5,35,46,8);x.fillRect(5,72,46,7);x.fillStyle='#fff';x.fillRect(23,31,10,17);x.fillRect(19,35,18,9);x.fillStyle='#d92732';x.fillRect(26,32,4,15);x.fillRect(21,37,14,4);x.fillStyle='#14243a';rr(x,20,5,16,8,2);x.fill();x.fillStyle='#28a9ff';x.fillRect(21,6,6,5);x.fillStyle='#ff3a48';x.fillRect(29,6,6,5);x.fillStyle='#fff';x.font='900 5px system-ui';x.textAlign='center';x.fillText('112',28,61);x.restore()})})();
+
+
+// ---- v3.4: Referans görsellerinden esinlenen beş özel klasik otomobil ----
+// Hepsi oyunun yukarıdan görünümüne göre yeniden çizilir; harici görsel/servis gerekmez.
+function heritageCar(kind){
+  const spec={
+    delorean:{w:48,h:94,color:'#b9c0c5'},
+    bentley:{w:50,h:98,color:'#b7b2a4'},
+    miura:{w:48,h:90,color:'#e8b91d'},
+    american:{w:54,h:100,color:'#a91f25'},
+    e36:{w:48,h:90,color:'#aeb8c1'}
+  }[kind];
+  const {w,h,color}=spec;
+  return mk(w+14,h+14,x=>{
+    x.translate(7,7);
+    // Yumuşak zemin gölgesi ve dört ayrı lastik/jant grubu.
+    x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(w*.52,h*.53,w*.53,h*.49,0,0,Math.PI*2);x.fill();
+    x.fillStyle='#090c10';
+    const wheelYs=kind==='american'?[.20,.72]:kind==='bentley'?[.19,.73]:[.20,.70];
+    for(const yy of wheelYs)for(const xx of[-3,w-2]){
+      const wh=kind==='american'?h*.16:h*.145;
+      rr(x,xx,h*yy,6,wh,2.4);x.fill();
+      x.fillStyle='#596168';rr(x,xx+1.2,h*yy+wh*.20,3.5,wh*.58,1.5);x.fill();
+      x.fillStyle='#b8c0c5';x.beginPath();x.arc(xx+3,h*yy+wh*.49,1.35,0,Math.PI*2);x.fill();
+      x.fillStyle='#090c10';
+    }
+    // Her modelin kendine özgü gövde oranı ve omuz hattı.
+    const body=x.createLinearGradient(0,0,w,0);
+    body.addColorStop(0,shade(color,34));body.addColorStop(.23,shade(color,18));body.addColorStop(.52,color);body.addColorStop(.82,shade(color,-12));body.addColorStop(1,shade(color,-46));
+    x.beginPath();
+    if(kind==='delorean'){
+      x.moveTo(w*.30,0);x.lineTo(w*.70,0);x.lineTo(w*.91,h*.12);x.lineTo(w*.98,h*.76);x.lineTo(w*.85,h*.96);x.lineTo(w*.15,h*.96);x.lineTo(w*.02,h*.76);x.lineTo(w*.09,h*.12);x.closePath();
+    }else if(kind==='bentley'){
+      x.moveTo(w*.30,0);x.quadraticCurveTo(w*.50,-1,w*.70,0);x.quadraticCurveTo(w*.91,h*.015,w*.93,h*.15);x.lineTo(w*.95,h*.82);x.quadraticCurveTo(w*.93,h*.98,w*.73,h);x.lineTo(w*.27,h);x.quadraticCurveTo(w*.07,h*.98,w*.05,h*.82);x.lineTo(w*.07,h*.15);x.quadraticCurveTo(w*.09,h*.015,w*.30,0);x.closePath();
+    }else if(kind==='miura'){
+      x.moveTo(w*.31,0);x.quadraticCurveTo(w*.50,-2,w*.69,0);x.bezierCurveTo(w*.94,h*.035,w*.96,h*.18,w*.92,h*.31);x.lineTo(w*.99,h*.72);x.quadraticCurveTo(w*.98,h*.95,w*.76,h);x.lineTo(w*.24,h);x.quadraticCurveTo(w*.02,h*.95,w*.01,h*.72);x.lineTo(w*.08,h*.31);x.bezierCurveTo(w*.04,h*.18,w*.06,h*.035,w*.31,0);x.closePath();
+    }else if(kind==='american'){
+      x.moveTo(w*.27,0);x.lineTo(w*.73,0);x.quadraticCurveTo(w*.94,h*.02,w*.94,h*.19);x.lineTo(w*.91,h*.72);x.lineTo(w,h*.87);x.lineTo(w*.86,h*.98);x.lineTo(w*.14,h*.98);x.lineTo(0,h*.87);x.lineTo(w*.09,h*.72);x.lineTo(w*.06,h*.19);x.quadraticCurveTo(w*.06,h*.02,w*.27,0);x.closePath();
+    }else{
+      x.moveTo(w*.29,0);x.quadraticCurveTo(w*.50,-1,w*.71,0);x.quadraticCurveTo(w*.91,h*.025,w*.92,h*.17);x.lineTo(w*.97,h*.79);x.quadraticCurveTo(w*.97,h*.97,w*.76,h);x.lineTo(w*.24,h);x.quadraticCurveTo(w*.03,h*.97,w*.03,h*.79);x.lineTo(w*.08,h*.17);x.quadraticCurveTo(w*.09,h*.025,w*.29,0);x.closePath();
+    }
+    x.fillStyle=body;x.fill();x.strokeStyle=shade(color,-76);x.lineWidth=1.2;x.stroke();
+    // Kaporta boyunca metalik ışık ve gölge şeritleri.
+    x.strokeStyle='rgba(255,255,255,.36)';x.lineWidth=1;x.beginPath();
+    x.moveTo(w*.13,h*.17);x.lineTo(w*.10,h*.72);x.moveTo(w*.87,h*.17);x.lineTo(w*.90,h*.72);x.stroke();
+    x.strokeStyle='rgba(12,18,22,.28)';x.lineWidth=.85;x.beginPath();x.moveTo(w*.16,h*.28);x.lineTo(w*.84,h*.28);x.moveTo(w*.14,h*.79);x.lineTo(w*.86,h*.79);x.stroke();
+    // Model bazında ön yüz, aydınlatma ve karakteristik detaylar.
+    if(kind==='delorean'){
+      // Paslanmaz çelik paneller, açılır tavan/kapı çizgileri ve zaman makinesi donanımı.
+      x.fillStyle='rgba(255,255,255,.23)';x.fillRect(w*.14,h*.045,w*.72,h*.14);
+      x.fillStyle='#171d22';rr(x,w*.23,h*.12,w*.54,h*.12,3);x.fill();
+      x.fillStyle='rgba(157,202,220,.50)';x.beginPath();x.moveTo(w*.25,h*.135);x.lineTo(w*.75,h*.135);x.lineTo(w*.70,h*.235);x.lineTo(w*.30,h*.235);x.closePath();x.fill();
+      x.fillStyle='#25313a';rr(x,w*.22,h*.30,w*.56,h*.38,3);x.fill();
+      const dg=x.createLinearGradient(0,h*.30,0,h*.68);dg.addColorStop(0,'rgba(130,177,193,.58)');dg.addColorStop(.5,'rgba(23,38,48,.84)');dg.addColorStop(1,'rgba(7,13,18,.95)');x.fillStyle=dg;rr(x,w*.25,h*.31,w*.50,h*.35,2);x.fill();
+      x.strokeStyle='rgba(235,242,244,.75)';x.lineWidth=1.1;x.beginPath();x.moveTo(w*.08,h*.32);x.lineTo(w*.24,h*.39);x.lineTo(w*.76,h*.39);x.lineTo(w*.92,h*.32);x.moveTo(w*.08,h*.60);x.lineTo(w*.24,h*.56);x.lineTo(w*.76,h*.56);x.lineTo(w*.92,h*.60);x.stroke();
+      // Kapı kanadı menteşe izleri ve yan hava kanalları.
+      x.strokeStyle='rgba(35,43,49,.72)';x.lineWidth=1;x.beginPath();x.moveTo(w*.10,h*.39);x.lineTo(w*.25,h*.69);x.moveTo(w*.90,h*.39);x.lineTo(w*.75,h*.69);x.stroke();
+      x.fillStyle='#343d43';for(let i=0;i<5;i++){x.fillRect(w*.07+i*2.2,h*.48,1.3,h*.12);x.fillRect(w*.83+i*1.7,h*.48,1.3,h*.12)}
+      // Arka soğutma ızgarası ve küçük kırmızı/mavi zaman makinesi modülleri.
+      x.fillStyle='#20272c';rr(x,w*.16,h*.76,w*.68,h*.13,2);x.fill();
+      x.strokeStyle='#8a969d';x.lineWidth=.8;for(let yy=h*.775;yy<h*.88;yy+=3){x.beginPath();x.moveTo(w*.19,yy);x.lineTo(w*.81,yy);x.stroke()}
+      for(let i=0;i<3;i++){x.fillStyle=i===1?'#b52d30':'#477e9d';rr(x,w*.25+i*w*.19,h*.80,5,5,1.5);x.fill();x.fillStyle='rgba(255,255,255,.65)';x.fillRect(w*.27+i*w*.19,h*.81,2,1)}
+      x.fillStyle='#dce1e2';x.fillRect(w*.12,h*.025,w*.76,2);x.fillRect(w*.12,h*.94,w*.76,2);
+      x.fillStyle='#f4f4e7';x.fillRect(w*.16,2,w*.12,2.2);x.fillRect(w*.72,2,w*.12,2.2);
+    }else if(kind==='bentley'){
+      // Klasik uzun kaput, dikey krom panjur ve çift yuvarlak farlar.
+      x.fillStyle='rgba(255,255,255,.25)';rr(x,w*.17,h*.04,w*.66,h*.23,7);x.fill();
+      x.fillStyle='#20272c';rr(x,w*.43,h*.025,w*.14,h*.13,2);x.fill();
+      x.strokeStyle='#cbd0cf';x.lineWidth=1.2;for(let i=0;i<5;i++){x.beginPath();x.moveTo(w*(.445+i*.027),h*.04);x.lineTo(w*(.445+i*.027),h*.135);x.stroke()}
+      for(const xx of[.18,.30,.70,.82]){x.fillStyle='#14191d';x.beginPath();x.arc(w*xx,h*.105,3.1,0,Math.PI*2);x.fill();x.fillStyle='#f0e6c8';x.beginPath();x.arc(w*xx,h*.105,2.1,0,Math.PI*2);x.fill();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(w*xx-.5,h*.095,.7,0,Math.PI*2);x.fill()}
+      x.fillStyle='#cdd1cd';rr(x,w*.12,h*.18,w*.76,3,1);x.fill();
+      x.fillStyle='#172631';rr(x,w*.21,h*.32,w*.58,h*.32,4);x.fill();
+      const glass=x.createLinearGradient(0,h*.32,0,h*.64);glass.addColorStop(0,'rgba(162,198,210,.75)');glass.addColorStop(.45,'rgba(42,67,78,.85)');glass.addColorStop(1,'rgba(12,25,33,.96)');x.fillStyle=glass;rr(x,w*.24,h*.34,w*.52,h*.28,3);x.fill();
+      x.strokeStyle='rgba(226,232,231,.8)';x.lineWidth=1.1;x.beginPath();x.moveTo(w*.50,h*.34);x.lineTo(w*.50,h*.62);x.moveTo(w*.20,h*.51);x.lineTo(w*.80,h*.51);x.stroke();
+      x.fillStyle='rgba(255,255,255,.16)';rr(x,w*.18,h*.69,w*.64,h*.15,4);x.fill();
+      x.fillStyle='#c5c9c6';rr(x,w*.12,h*.94,w*.76,2.5,1);x.fill();
+      x.fillStyle='#a21f20';rr(x,w*.13,h*.89,w*.16,4,1);x.fill();rr(x,w*.71,h*.89,w*.16,4,1);x.fill();
+    }else if(kind==='miura'){
+      // Alçak kama burun, oval far yuvaları ve arkadaki motor kapağı panjurları.
+      x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.moveTo(w*.28,h*.035);x.quadraticCurveTo(w*.5,h*.005,w*.72,h*.035);x.lineTo(w*.83,h*.23);x.lineTo(w*.17,h*.23);x.closePath();x.fill();
+      for(const xx of[.20,.80]){x.fillStyle='#202329';x.beginPath();x.ellipse(w*xx,h*.13,4.5,2.6,0,0,Math.PI*2);x.fill();x.fillStyle='#f7efd2';x.beginPath();x.ellipse(w*xx,h*.13,3.2,1.7,0,0,Math.PI*2);x.fill()}
+      x.fillStyle='#151d24';x.beginPath();x.moveTo(w*.26,h*.29);x.lineTo(w*.74,h*.29);x.lineTo(w*.69,h*.64);x.lineTo(w*.31,h*.64);x.closePath();x.fill();
+      const glass=x.createLinearGradient(0,h*.29,0,h*.64);glass.addColorStop(0,'rgba(178,218,230,.72)');glass.addColorStop(.5,'rgba(38,68,80,.88)');glass.addColorStop(1,'rgba(8,20,29,.97)');x.fillStyle=glass;x.beginPath();x.moveTo(w*.29,h*.30);x.lineTo(w*.71,h*.30);x.lineTo(w*.66,h*.62);x.lineTo(w*.34,h*.62);x.closePath();x.fill();
+      x.strokeStyle='rgba(255,255,255,.48)';x.lineWidth=1;x.beginPath();x.moveTo(w*.5,h*.31);x.lineTo(w*.5,h*.62);x.moveTo(w*.13,h*.36);x.lineTo(w*.26,h*.39);x.moveTo(w*.87,h*.36);x.lineTo(w*.74,h*.39);x.stroke();
+      x.fillStyle='rgba(22,28,31,.85)';rr(x,w*.22,h*.70,w*.56,h*.16,3);x.fill();
+      x.strokeStyle='rgba(210,218,217,.68)';x.lineWidth=.85;for(let i=0;i<6;i++){const xx=w*(.28+i*.088);x.beginPath();x.moveTo(xx,h*.72);x.lineTo(xx,h*.84);x.stroke()}
+      x.fillStyle='#1b2227';rr(x,w*.18,h*.91,w*.64,3,1);x.fill();
+      x.fillStyle='#f7edc7';rr(x,w*.12,h*.035,w*.15,2.2,1);x.fill();rr(x,w*.73,h*.035,w*.15,2.2,1);x.fill();
+    }else if(kind==='american'){
+      // Geniş krom burun, dört yuvarlak far, kuyruk yüzgeçleri ve büyük stoplar.
+      x.fillStyle='rgba(255,255,255,.20)';rr(x,w*.12,h*.045,w*.76,h*.20,5);x.fill();
+      x.fillStyle='#c9cdd0';rr(x,w*.09,h*.025,w*.82,4,1.5);x.fill();
+      x.fillStyle='#20252a';rr(x,w*.31,h*.035,w*.38,3,1);x.fill();
+      x.strokeStyle='#d8dcda';x.lineWidth=1.1;for(let i=0;i<7;i++){x.beginPath();x.moveTo(w*(.33+i*.056),h*.04);x.lineTo(w*(.33+i*.056),h*.105);x.stroke()}
+      for(const xx of[.17,.29,.71,.83]){x.fillStyle='#13171b';x.beginPath();x.arc(w*xx,h*.13,3.2,0,Math.PI*2);x.fill();x.fillStyle='#f8ebca';x.beginPath();x.arc(w*xx,h*.13,2.1,0,Math.PI*2);x.fill()}
+      x.fillStyle='#17232c';rr(x,w*.20,h*.31,w*.60,h*.35,4);x.fill();
+      const glass=x.createLinearGradient(0,h*.31,0,h*.66);glass.addColorStop(0,'rgba(170,207,218,.64)');glass.addColorStop(.5,'rgba(38,64,76,.86)');glass.addColorStop(1,'rgba(9,19,27,.96)');x.fillStyle=glass;rr(x,w*.23,h*.33,w*.54,h*.31,3);x.fill();
+      x.strokeStyle='rgba(236,229,215,.75)';x.lineWidth=1;x.beginPath();x.moveTo(w*.5,h*.33);x.lineTo(w*.5,h*.64);x.moveTo(w*.16,h*.49);x.lineTo(w*.84,h*.49);x.stroke();
+      x.fillStyle='rgba(255,255,255,.18)';rr(x,w*.14,h*.69,w*.72,h*.12,3);x.fill();
+      // Arka kanatlar dışarı taşan, simetrik ve metalik gövde parçalarıdır.
+      x.fillStyle='#9d1b22';x.beginPath();x.moveTo(w*.12,h*.76);x.lineTo(0,h*.88);x.lineTo(w*.10,h*.96);x.lineTo(w*.25,h*.86);x.closePath();x.fill();
+      x.beginPath();x.moveTo(w*.88,h*.76);x.lineTo(w,h*.88);x.lineTo(w*.90,h*.96);x.lineTo(w*.75,h*.86);x.closePath();x.fill();
+      x.fillStyle='#dfd9c9';rr(x,w*.08,h*.94,w*.84,3,1);x.fill();
+      x.fillStyle='#ff5a45';rr(x,w*.12,h*.87,w*.16,5,1.5);x.fill();rr(x,w*.72,h*.87,w*.16,5,1.5);x.fill();
+    }else{
+      // E36 M3: dört kapılı sedan, ikiz böbrek ızgara ve çift yuvarlak far.
+      x.fillStyle='rgba(255,255,255,.23)';rr(x,w*.15,h*.045,w*.70,h*.18,5);x.fill();
+      x.fillStyle='#dce2e5';rr(x,w*.40,h*.025,w*.20,3,1);x.fill();
+      x.fillStyle='#252b30';rr(x,w*.405,h*.04,w*.075,h*.09,2);x.fill();rr(x,w*.52,h*.04,w*.075,h*.09,2);x.fill();
+      for(const xx of[.19,.31,.69,.81]){x.fillStyle='#14191e';x.beginPath();x.arc(w*xx,h*.13,3.2,0,Math.PI*2);x.fill();x.fillStyle='#f2f2df';x.beginPath();x.arc(w*xx,h*.13,2.0,0,Math.PI*2);x.fill()}
+      x.fillStyle='#172630';rr(x,w*.21,h*.31,w*.58,h*.34,4);x.fill();
+      const glass=x.createLinearGradient(0,h*.31,0,h*.65);glass.addColorStop(0,'rgba(173,211,224,.73)');glass.addColorStop(.45,'rgba(45,73,87,.86)');glass.addColorStop(1,'rgba(8,20,29,.96)');x.fillStyle=glass;rr(x,w*.24,h*.33,w*.52,h*.30,3);x.fill();
+      x.strokeStyle='rgba(237,243,245,.78)';x.lineWidth=1;x.beginPath();x.moveTo(w*.5,h*.33);x.lineTo(w*.5,h*.63);x.moveTo(w*.21,h*.49);x.lineTo(w*.79,h*.49);x.stroke();
+      // Kapı ayrımları, M tamponu, yan marşpiyel ve bagaj çizgisi.
+      x.strokeStyle='rgba(30,39,44,.48)';x.lineWidth=.8;x.beginPath();x.moveTo(w*.10,h*.39);x.lineTo(w*.90,h*.39);x.moveTo(w*.10,h*.62);x.lineTo(w*.90,h*.62);x.stroke();
+      x.fillStyle='#252d33';rr(x,w*.15,h*.79,w*.70,4,1.5);x.fill();
+      x.fillStyle='#d5dce0';rr(x,w*.14,h*.94,w*.72,2.5,1);x.fill();
+      x.fillStyle='#c72b32';rr(x,w*.12,h*.87,w*.18,4,1);x.fill();rr(x,w*.70,h*.87,w*.18,4,1);x.fill();
+    }
+    // Tüm modellerde krom tampon vurgusu ve kaporta yansıması.
+    x.fillStyle='rgba(236,241,242,.78)';rr(x,w*.12,h*.015,w*.76,1.4,.7);x.fill();
+    x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.moveTo(w*.30,h*.18);x.lineTo(w*.43,h*.23);x.lineTo(w*.37,h*.28);x.lineTo(w*.24,h*.23);x.closePath();x.fill();
+  });
+}
+
+const heritageCars=[
+  {name:'DeLorean DMC-12',short:'DELOREAN',desc:'Paslanmaz çelik • martı kanat kapılar',kind:'delorean',color:'#b9c0c5',sprite:heritageCar('delorean')},
+  {name:'Bentley S3',short:'BENTLEY S3',desc:'Klasik lüks sedan • çift yuvarlak far',kind:'bentley',color:'#b7b2a4',sprite:heritageCar('bentley')},
+  {name:'Lamborghini Miura',short:'MIURA P400',desc:'İtalyan V12 • alçak orta motorlu coupe',kind:'miura',color:'#e8b91d',sprite:heritageCar('miura')},
+  {name:'Klasik Amerikan V8',short:'AMERİKAN V8',desc:'60’lar klasiği • krom ve kuyruk kanatları',kind:'american',color:'#a91f25',sprite:heritageCar('american')},
+  {name:'BMW M3 E36',short:'BMW M3 E36',desc:'90’lar performans sedanı • sıralı altı',kind:'e36',color:'#aeb8c1',sprite:heritageCar('e36')}
+];
 Sprites.garageCars.push({name:'Polis Aracı',short:'POLİS',desc:'Görev modu • kaçak aracı bazukayla yakala',color:'#2a62ff',sprite:Sprites.police,cop:true});
+heritageCars.forEach((v,i)=>Sprites.garageCars.push({...v}));
+
+// ---- v3.5: dört yeni ikon otomobil; oyunun üstten görünümüne özel çizimler ----
+// Görseller harici dosya olarak yüklenmez. Her model ayrı kaporta, cam, tampon,
+// jant, far ve gövde çizgileriyle iki kat çözünürlüklü Canvas sprite olarak üretilir.
+function featuredCar(kind){
+  const spec={
+    mustang:{w:54,h:104,color:'#e6c84a'},
+    camaro:{w:54,h:100,color:'#e66d32'},
+    togg:{w:56,h:106,color:'#c5263c'},
+    panamera:{w:52,h:104,color:'#b87535'}
+  }[kind];
+  const {w,h,color}=spec;
+  return mk(w+16,h+16,x=>{
+    x.translate(8,8);
+    // Taban gölgesi ve jantları belirgin dört lastik.
+    x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(w*.5,h*.53,w*.55,h*.49,0,0,Math.PI*2);x.fill();
+    for(const yy of[.20,.70])for(const xx of[-3,w-3]){
+      x.fillStyle='#080b0e';rr(x,xx,h*yy,7,h*.145,2.5);x.fill();
+      x.fillStyle='#414a50';rr(x,xx+1,h*yy+2,5,h*.115,2);x.fill();
+      x.fillStyle='#aeb8bf';x.beginPath();x.ellipse(xx+3.5,h*(yy+.073),1.9,4.2,0,0,Math.PI*2);x.fill();
+      x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=.65;x.beginPath();x.moveTo(xx+3.5,h*(yy+.025));x.lineTo(xx+3.5,h*(yy+.12));x.stroke();
+      x.fillStyle='#080b0e';
+    }
+    // Geniş ve model bazlı kaslı gövde silueti.
+    const body=x.createLinearGradient(0,0,w,0);
+    body.addColorStop(0,shade(color,34));body.addColorStop(.18,shade(color,18));body.addColorStop(.48,color);body.addColorStop(.78,shade(color,-10));body.addColorStop(1,shade(color,-43));
+    x.beginPath();
+    if(kind==='mustang'){
+      x.moveTo(w*.29,0);x.lineTo(w*.71,0);x.quadraticCurveTo(w*.91,h*.02,w*.94,h*.15);
+      x.lineTo(w*.98,h*.72);x.quadraticCurveTo(w*.99,h*.89,w*.83,h*.98);
+      x.lineTo(w*.17,h*.98);x.quadraticCurveTo(w*.01,h*.89,w*.02,h*.72);
+      x.lineTo(w*.06,h*.15);x.quadraticCurveTo(w*.09,h*.02,w*.29,0);x.closePath();
+    }else if(kind==='camaro'){
+      x.moveTo(w*.28,0);x.quadraticCurveTo(w*.5,-2,w*.72,0);x.quadraticCurveTo(w*.94,h*.025,w*.94,h*.17);
+      x.lineTo(w*.91,h*.82);x.quadraticCurveTo(w*.89,h*.98,w*.72,h);
+      x.lineTo(w*.28,h);x.quadraticCurveTo(w*.11,h*.98,w*.09,h*.82);
+      x.lineTo(w*.06,h*.17);x.quadraticCurveTo(w*.06,h*.025,w*.28,0);x.closePath();
+    }else if(kind==='togg'){
+      x.moveTo(w*.31,0);x.quadraticCurveTo(w*.5,-1,w*.69,0);x.quadraticCurveTo(w*.91,h*.02,w*.94,h*.16);
+      x.lineTo(w*.97,h*.83);x.quadraticCurveTo(w*.96,h*.98,w*.77,h);
+      x.lineTo(w*.23,h);x.quadraticCurveTo(w*.04,h*.98,w*.03,h*.83);
+      x.lineTo(w*.06,h*.16);x.quadraticCurveTo(w*.09,h*.02,w*.31,0);x.closePath();
+    }else{
+      x.moveTo(w*.31,0);x.quadraticCurveTo(w*.5,-1,w*.69,0);x.bezierCurveTo(w*.91,h*.02,w*.96,h*.12,w*.94,h*.27);
+      x.lineTo(w*.91,h*.82);x.quadraticCurveTo(w*.89,h*.98,w*.72,h);
+      x.lineTo(w*.28,h);x.quadraticCurveTo(w*.11,h*.98,w*.09,h*.82);
+      x.lineTo(w*.06,h*.27);x.bezierCurveTo(w*.04,h*.12,w*.09,h*.02,w*.31,0);x.closePath();
+    }
+    x.fillStyle=body;x.fill();x.strokeStyle=shade(color,-76);x.lineWidth=1.2;x.stroke();
+    // Çamurluk üstleri, omuz çizgisi ve kapı ayrımları.
+    x.strokeStyle='rgba(255,255,255,.36)';x.lineWidth=1.1;x.beginPath();
+    x.moveTo(w*.13,h*.16);x.lineTo(w*.10,h*.71);x.moveTo(w*.87,h*.16);x.lineTo(w*.90,h*.71);x.stroke();
+    x.strokeStyle='rgba(18,24,28,.30)';x.lineWidth=.8;x.beginPath();
+    x.moveTo(w*.13,h*.43);x.lineTo(w*.87,h*.43);x.moveTo(w*.13,h*.67);x.lineTo(w*.87,h*.67);x.stroke();
+    // Cam ve tavan mimarisi.
+    const glass=x.createLinearGradient(0,h*.25,0,h*.78);
+    glass.addColorStop(0,'rgba(180,218,232,.84)');glass.addColorStop(.35,'rgba(65,103,121,.90)');glass.addColorStop(1,'rgba(8,20,29,.98)');
+    if(kind==='mustang'){
+      x.fillStyle='#151d24';x.beginPath();x.moveTo(w*.22,h*.27);x.lineTo(w*.78,h*.27);x.lineTo(w*.72,h*.67);x.lineTo(w*.28,h*.67);x.closePath();x.fill();
+      x.fillStyle=glass;x.beginPath();x.moveTo(w*.255,h*.30);x.lineTo(w*.745,h*.30);x.lineTo(w*.69,h*.65);x.lineTo(w*.31,h*.65);x.closePath();x.fill();
+      x.strokeStyle='rgba(255,255,255,.48)';x.lineWidth=.9;x.beginPath();x.moveTo(w*.5,h*.30);x.lineTo(w*.5,h*.65);x.stroke();
+      // Uzun kaput ve çift siyah yarış şeridi.
+      x.fillStyle='rgba(18,21,24,.92)';x.fillRect(w*.405,h*.035,w*.075,h*.205);x.fillRect(w*.52,h*.035,w*.075,h*.205);
+      x.fillStyle='rgba(255,255,255,.12)';x.fillRect(w*.49,h*.045,w*.018,h*.19);
+      x.fillStyle='#161a1e';rr(x,w*.25,h*.075,w*.50,h*.035,2);x.fill();
+      for(const xx of[.17,.29,.71,.83]){x.fillStyle='#15191d';x.beginPath();x.arc(w*xx,h*.09,2.8,0,Math.PI*2);x.fill();x.fillStyle='#fff1c9';x.beginPath();x.arc(w*xx,h*.09,1.9,0,Math.PI*2);x.fill()}
+      x.fillStyle='#c9c9c2';rr(x,w*.12,h*.13,w*.76,2.3,1);x.fill();
+      x.fillStyle='rgba(0,0,0,.82)';rr(x,w*.32,h*.17,w*.36,3,1);x.fill();
+      x.fillStyle='#20262b';rr(x,w*.27,h*.75,w*.46,h*.11,2);x.fill();
+      x.strokeStyle='rgba(210,215,216,.7)';x.lineWidth=.8;for(let i=0;i<5;i++){x.beginPath();x.moveTo(w*(.32+i*.075),h*.76);x.lineTo(w*(.32+i*.075),h*.85);x.stroke()}
+      x.fillStyle='#bd2429';rr(x,w*.12,h*.88,w*.20,h*.045,1);x.fill();rr(x,w*.68,h*.88,w*.20,h*.045,1);x.fill();
+    }else if(kind==='camaro'){
+      // Camaro Z/28: kare burun, dört far ve iki geniş açık renk şerit.
+      x.fillStyle='#20252a';rr(x,w*.20,h*.055,w*.60,h*.12,2);x.fill();
+      x.fillStyle='#ced1ce';rr(x,w*.10,h*.035,w*.80,2.5,1);x.fill();
+      for(const xx of[.20,.34,.66,.80]){x.fillStyle='#11171c';x.beginPath();x.arc(w*xx,h*.12,2.6,0,Math.PI*2);x.fill();x.fillStyle='#f4e9c9';x.beginPath();x.arc(w*xx,h*.12,1.8,0,Math.PI*2);x.fill()}
+      x.fillStyle='rgba(255,255,255,.82)';x.fillRect(w*.405,h*.025,w*.075,h*.20);x.fillRect(w*.52,h*.025,w*.075,h*.20);
+      x.fillStyle='#171d24';x.beginPath();x.moveTo(w*.25,h*.29);x.lineTo(w*.75,h*.29);x.lineTo(w*.70,h*.68);x.lineTo(w*.30,h*.68);x.closePath();x.fill();
+      x.fillStyle=glass;x.beginPath();x.moveTo(w*.285,h*.31);x.lineTo(w*.715,h*.31);x.lineTo(w*.67,h*.65);x.lineTo(w*.33,h*.65);x.closePath();x.fill();
+      x.strokeStyle='rgba(255,255,255,.46)';x.lineWidth=.8;x.beginPath();x.moveTo(w*.5,h*.31);x.lineTo(w*.5,h*.65);x.stroke();
+      x.fillStyle='#20272b';rr(x,w*.18,h*.76,w*.64,h*.10,2);x.fill();
+      x.fillStyle='#bfc5c8';rr(x,w*.12,h*.90,w*.76,2.4,1);x.fill();
+      x.fillStyle='#e8e4da';rr(x,w*.13,h*.86,w*.17,4,1);x.fill();rr(x,w*.70,h*.86,w*.17,4,1);x.fill();
+    }else if(kind==='togg'){
+      // T10X: SUV tavanı, geniş panoramik cam, dikey ön ızgara ve keskin LED ışıklar.
+      x.fillStyle='rgba(255,255,255,.20)';rr(x,w*.17,h*.22,w*.66,h*.55,8);x.fill();
+      x.fillStyle='#111a21';rr(x,w*.17,h*.27,w*.66,h*.43,6);x.fill();
+      x.fillStyle=glass;rr(x,w*.205,h*.30,w*.59,h*.37,5);x.fill();
+      x.strokeStyle='rgba(245,250,252,.55)';x.lineWidth=1;x.beginPath();x.moveTo(w*.5,h*.30);x.lineTo(w*.5,h*.67);x.stroke();
+      x.fillStyle='rgba(255,255,255,.20)';rr(x,w*.25,h*.34,w*.20,h*.09,3);x.fill();
+      // İnce ön ışıklar ve krom dikey ızgara.
+      x.fillStyle='#151c22';rr(x,w*.25,h*.035,w*.50,h*.12,3);x.fill();
+      x.fillStyle='#dce5e8';rr(x,w*.14,h*.075,w*.19,2.5,1);x.fill();rr(x,w*.67,h*.075,w*.19,2.5,1);x.fill();
+      x.fillStyle='#242c32';rr(x,w*.365,h*.045,w*.27,h*.105,3);x.fill();
+      x.strokeStyle='#b9c2c5';x.lineWidth=.75;for(let i=0;i<7;i++){const xx=w*(.39+i*.036);x.beginPath();x.moveTo(xx,h*.055);x.lineTo(xx,h*.14);x.stroke()}
+      x.fillStyle='#d8e2e6';x.beginPath();x.moveTo(w*.5,h*.08);x.lineTo(w*.54,h*.115);x.lineTo(w*.5,h*.15);x.lineTo(w*.46,h*.115);x.closePath();x.fill();
+      x.fillStyle='#20282e';rr(x,w*.16,h*.15,w*.68,3,1.5);x.fill();
+      x.fillStyle='#171d22';rr(x,w*.20,h*.81,w*.60,h*.075,3);x.fill();
+      x.fillStyle='#d9e0e2';rr(x,w*.12,h*.91,w*.76,2.2,1);x.fill();
+      x.fillStyle='#ff384d';rr(x,w*.13,h*.84,w*.17,3.5,1);x.fill();rr(x,w*.70,h*.84,w*.17,3.5,1);x.fill();
+      x.fillStyle='#151a1f';rr(x,w*.35,h*.92,w*.30,3,1.5);x.fill();
+    }else{
+      // Panamera: alçalan fastback tavan, uzun kaput ve dört noktalı LED imzası.
+      x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.moveTo(w*.22,h*.20);x.quadraticCurveTo(w*.5,h*.13,w*.78,h*.20);x.lineTo(w*.73,h*.73);x.quadraticCurveTo(w*.5,h*.79,w*.27,h*.73);x.closePath();x.fill();
+      x.fillStyle='#111a21';x.beginPath();x.moveTo(w*.20,h*.25);x.quadraticCurveTo(w*.5,h*.18,w*.80,h*.25);x.lineTo(w*.72,h*.69);x.quadraticCurveTo(w*.5,h*.75,w*.28,h*.69);x.closePath();x.fill();
+      x.fillStyle=glass;x.beginPath();x.moveTo(w*.24,h*.27);x.quadraticCurveTo(w*.5,h*.21,w*.76,h*.27);x.lineTo(w*.69,h*.66);x.quadraticCurveTo(w*.5,h*.71,w*.31,h*.66);x.closePath();x.fill();
+      x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=.9;x.beginPath();x.moveTo(w*.5,h*.24);x.lineTo(w*.5,h*.70);x.stroke();
+      x.fillStyle='rgba(255,255,255,.22)';rr(x,w*.22,h*.045,w*.56,h*.17,7);x.fill();
+      x.fillStyle='#161d23';rr(x,w*.23,h*.05,w*.54,h*.115,6);x.fill();
+      for(const xx of[.18,.30,.70,.82]){x.fillStyle='#edf0e9';rr(x,w*(xx-.035),h*.105,w*.07,2.4,1.2);x.fillStyle='#9bb9c7';x.fillRect(w*(xx-.02),h*.11,w*.04,1)}
+      x.fillStyle='#252b30';rr(x,w*.18,h*.175,w*.64,3,1.5);x.fill();
+      x.fillStyle='#171e24';rr(x,w*.17,h*.81,w*.66,h*.075,3);x.fill();
+      x.fillStyle='#c5ccd0';rr(x,w*.12,h*.91,w*.76,2,1);x.fill();
+      x.fillStyle='#e4313d';rr(x,w*.12,h*.86,w*.76,3.5,1.5);x.fill();
+      x.fillStyle='#11161b';rr(x,w*.25,h*.93,w*.50,3,1.5);x.fill();
+    }
+    // Yan aynalar, kapı kolları, ince krom çizgiler ve tampon uçları.
+    x.fillStyle=shade(color,-28);rr(x,w*.015,h*.31,3.5,7,1.5);x.fill();rr(x,w-3.5,h*.31,3.5,7,1.5);x.fill();
+    x.fillStyle='rgba(255,255,255,.72)';rr(x,w*.08,h*.16,w*.84,1.2,.6);x.fill();
+    x.fillStyle='rgba(235,240,242,.78)';rr(x,w*.13,h*.965,w*.74,1.4,.7);x.fill();
+    // Jant göbekleri en üstte küçük metalik parıltı alır.
+    x.fillStyle='rgba(230,238,242,.7)';for(const yy of[.20,.70])for(const xx of[.5]){x.beginPath();x.arc(w*xx,h*yy,1.2,0,Math.PI*2);x.fill()}
+  });
+}
+const featuredCars=[
+  {name:'Ford Mustang 1969',short:'MUSTANG 69',desc:'Klasik muscle car • çift siyah kaput şeridi',color:'#e6c84a',sprite:featuredCar('mustang')},
+  {name:'Chevrolet Camaro Z/28',short:'CAMARO Z/28',desc:'Amerikan V8 • turuncu gövde ve çift şerit',color:'#e66d32',sprite:featuredCar('camaro')},
+  {name:'TOGG T10X',short:'TOGG T10X',desc:'Elektrikli SUV • geniş panoramik tavan',color:'#c5263c',sprite:featuredCar('togg')},
+  {name:'Porsche Panamera',short:'PANAMERA',desc:'Performans sedanı • fastback gövde',color:'#b87535',sprite:featuredCar('panamera')}
+];
+Sprites.garageCars.push(...featuredCars);
+
+
+// ---- v3.6: Audi R8 ve İtalyan otomobil koleksiyonu ----
+// Her model üstten görünüm için ayrı siluet, kabin oranı, jant, far ve gövde detaylarıyla çizilir.
+function v36Car(kind){
+  const spec={
+    audi:{w:52,h:102,color:'#168fd0'},
+    ferrari:{w:52,h:100,color:'#c82825'},
+    fiat:{w:42,h:80,color:'#f0c84a'},
+    alfa:{w:50,h:100,color:'#245f9b'},
+    maserati:{w:52,h:104,color:'#47657e'},
+    pagani:{w:54,h:102,color:'#a98a59'}
+  }[kind];
+  const {w,h,color}=spec;
+  return mk(w+18,h+18,x=>{
+    x.translate(9,9);
+    // Zemine düşen gölge ve dört ayrı lastik/jant grubu.
+    x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(w*.5,h*.53,w*.54,h*.49,0,0,Math.PI*2);x.fill();
+    for(const yy of[.19,.70])for(const xx of[-3,w-3]){
+      x.fillStyle='#080b0e';rr(x,xx,h*yy,7,h*.145,2.5);x.fill();
+      x.fillStyle='#343d44';rr(x,xx+1,h*yy+2,5,h*.115,2);x.fill();
+      x.fillStyle='#aab5bc';x.beginPath();x.ellipse(xx+3.5,h*(yy+.072),1.9,4.2,0,0,Math.PI*2);x.fill();
+      x.strokeStyle='rgba(255,255,255,.62)';x.lineWidth=.65;x.beginPath();x.moveTo(xx+3.5,h*(yy+.025));x.lineTo(xx+3.5,h*(yy+.12));x.stroke();
+    }
+    // Her otomobilin kendine özgü gövde oranı.
+    x.beginPath();
+    if(kind==='audi'){
+      x.moveTo(w*.30,0);x.quadraticCurveTo(w*.5,-2,w*.70,0);x.quadraticCurveTo(w*.96,h*.035,w*.97,h*.20);
+      x.lineTo(w*.94,h*.79);x.quadraticCurveTo(w*.91,h*.98,w*.72,h);
+      x.lineTo(w*.28,h);x.quadraticCurveTo(w*.09,h*.98,w*.06,h*.79);
+      x.lineTo(w*.03,h*.20);x.quadraticCurveTo(w*.04,h*.035,w*.30,0);x.closePath();
+    }else if(kind==='ferrari'){
+      x.moveTo(w*.39,0);x.quadraticCurveTo(w*.5,-1,w*.61,0);x.lineTo(w*.82,h*.10);
+      x.quadraticCurveTo(w*.96,h*.16,w*.94,h*.35);x.lineTo(w*.99,h*.76);
+      x.quadraticCurveTo(w*.98,h*.96,w*.75,h);x.lineTo(w*.25,h);
+      x.quadraticCurveTo(w*.02,h*.96,w*.01,h*.76);x.lineTo(w*.06,h*.35);
+      x.quadraticCurveTo(w*.04,h*.16,w*.18,h*.10);x.closePath();
+    }else if(kind==='fiat'){
+      x.moveTo(w*.31,0);x.quadraticCurveTo(w*.5,-2,w*.69,0);x.quadraticCurveTo(w*.96,h*.025,w*.98,h*.22);
+      x.lineTo(w*.98,h*.77);x.quadraticCurveTo(w*.95,h*.98,w*.70,h);
+      x.lineTo(w*.30,h);x.quadraticCurveTo(w*.05,h*.98,w*.02,h*.77);
+      x.lineTo(w*.02,h*.22);x.quadraticCurveTo(w*.04,h*.025,w*.31,0);x.closePath();
+    }else if(kind==='alfa'){
+      x.moveTo(w*.28,0);x.quadraticCurveTo(w*.5,-2,w*.72,0);x.quadraticCurveTo(w*.94,h*.025,w*.94,h*.17);
+      x.lineTo(w*.97,h*.82);x.quadraticCurveTo(w*.95,h*.98,w*.74,h);
+      x.lineTo(w*.26,h);x.quadraticCurveTo(w*.05,h*.98,w*.03,h*.82);
+      x.lineTo(w*.06,h*.17);x.quadraticCurveTo(w*.06,h*.025,w*.28,0);x.closePath();
+    }else if(kind==='maserati'){
+      x.moveTo(w*.31,0);x.quadraticCurveTo(w*.5,-2,w*.69,0);x.quadraticCurveTo(w*.94,h*.025,w*.96,h*.17);
+      x.lineTo(w*.92,h*.83);x.quadraticCurveTo(w*.88,h*.98,w*.69,h);
+      x.lineTo(w*.31,h);x.quadraticCurveTo(w*.12,h*.98,w*.08,h*.83);
+      x.lineTo(w*.04,h*.17);x.quadraticCurveTo(w*.06,h*.025,w*.31,0);x.closePath();
+    }else{
+      x.moveTo(w*.35,0);x.quadraticCurveTo(w*.5,-2,w*.65,0);x.quadraticCurveTo(w*.93,h*.04,w*.96,h*.23);
+      x.lineTo(w*.99,h*.76);x.quadraticCurveTo(w*.96,h*.97,w*.76,h);
+      x.lineTo(w*.24,h);x.quadraticCurveTo(w*.04,h*.97,w*.01,h*.76);
+      x.lineTo(w*.04,h*.23);x.quadraticCurveTo(w*.07,h*.04,w*.35,0);x.closePath();
+    }
+    const body=x.createLinearGradient(0,0,w,0);
+    body.addColorStop(0,shade(color,34));body.addColorStop(.20,shade(color,17));body.addColorStop(.49,color);body.addColorStop(.78,shade(color,-12));body.addColorStop(1,shade(color,-42));
+    x.fillStyle=body;x.fill();x.strokeStyle=shade(color,-68);x.lineWidth=1.35;x.stroke();
+    // Kaporta boyunca yumuşak ışık yansımaları.
+    x.fillStyle='rgba(255,255,255,.19)';x.beginPath();x.moveTo(w*.19,h*.10);x.quadraticCurveTo(w*.28,h*.035,w*.38,h*.10);x.lineTo(w*.30,h*.82);x.quadraticCurveTo(w*.22,h*.89,w*.17,h*.78);x.closePath();x.fill();
+    x.strokeStyle='rgba(255,255,255,.30)';x.lineWidth=.9;x.beginPath();x.moveTo(w*.13,h*.28);x.lineTo(w*.10,h*.72);x.moveTo(w*.87,h*.28);x.lineTo(w*.90,h*.72);x.stroke();
+    // Cam alanı: modelin tavan/cam uzunluğu ve arka eğimi farklıdır.
+    const glass=x.createLinearGradient(0,h*.24,0,h*.72);glass.addColorStop(0,'rgba(183,222,237,.78)');glass.addColorStop(.44,'rgba(44,76,94,.92)');glass.addColorStop(1,'rgba(8,19,29,.97)');
+    if(kind==='fiat'){
+      x.fillStyle='#202a31';rr(x,w*.17,h*.25,w*.66,h*.50,8);x.fill();
+      x.fillStyle=glass;rr(x,w*.21,h*.29,w*.58,h*.42,6);x.fill();
+    }else if(kind==='ferrari'||kind==='pagani'){
+      x.fillStyle='#17232b';x.beginPath();x.moveTo(w*.24,h*.29);x.quadraticCurveTo(w*.5,h*.22,w*.76,h*.29);x.lineTo(w*.70,h*.70);x.quadraticCurveTo(w*.5,h*.77,w*.30,h*.70);x.closePath();x.fill();
+      x.fillStyle=glass;x.beginPath();x.moveTo(w*.28,h*.31);x.quadraticCurveTo(w*.5,h*.255,w*.72,h*.31);x.lineTo(w*.67,h*.68);x.quadraticCurveTo(w*.5,h*.73,w*.33,h*.68);x.closePath();x.fill();
+    }else{
+      x.fillStyle='#17232b';rr(x,w*.19,h*.29,w*.62,h*.42,kind==='fiat'?6:5);x.fill();
+      x.fillStyle=glass;rr(x,w*.23,h*.32,w*.54,h*.36,kind==='fiat'?4:3);x.fill();
+    }
+    x.strokeStyle='rgba(240,247,249,.55)';x.lineWidth=.8;x.beginPath();x.moveTo(w*.5,h*.30);x.lineTo(w*.5,h*.69);x.stroke();
+    // Kaput çizgileri, ayna, kapı ayrımları ve ön/arka ışıklar.
+    x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=.8;x.beginPath();x.moveTo(w*.18,h*.17);x.lineTo(w*.31,h*.26);x.moveTo(w*.82,h*.17);x.lineTo(w*.69,h*.26);x.moveTo(w*.15,h*.75);x.lineTo(w*.85,h*.75);x.stroke();
+    x.fillStyle=shade(color,-28);rr(x,w*.015,h*.32,3.4,7,1.5);x.fill();rr(x,w*.92,h*.32,3.4,7,1.5);x.fill();
+    x.fillStyle='rgba(255,255,255,.72)';rr(x,w*.08,h*.15,w*.12,2,1);x.fill();rr(x,w*.80,h*.15,w*.12,2,1);x.fill();
+    x.fillStyle='#f4f1df';rr(x,w*.13,h*.035,w*.22,3.2,1.3);x.fill();rr(x,w*.65,h*.035,w*.22,3.2,1.3);x.fill();
+    x.fillStyle='#d72e35';rr(x,w*.11,h*.925,w*.25,4,1.2);x.fill();rr(x,w*.64,h*.925,w*.25,4,1.2);x.fill();
+    x.fillStyle='#d8dee1';rr(x,w*.12,h*.975,w*.76,2,1);x.fill();
+    // Markaya/model ailesine özgü ayırt edici gövde ayrıntıları.
+    if(kind==='audi'){
+      // R8'in yan blade panelleri ve geniş arka kanadı.
+      x.fillStyle='#17242d';rr(x,w*.075,h*.47,w*.15,h*.17,3);x.fill();rr(x,w*.775,h*.47,w*.15,h*.17,3);x.fill();
+      x.fillStyle='rgba(13,23,31,.8)';rr(x,w*.08,h*.87,w*.84,4,1.5);x.fill();
+      x.fillStyle='#d6e0e4';rr(x,w*.10,h*.835,w*.80,2,1);x.fill();
+      x.strokeStyle='rgba(238,242,244,.8)';x.lineWidth=1.1;x.beginPath();x.moveTo(w*.14,h*.89);x.lineTo(w*.86,h*.89);x.stroke();
+      x.fillStyle='#ed853e';x.fillRect(w*.09,h*.63,w*.82,2);
+    }else if(kind==='ferrari'){
+      // 288 GTO'nun uzun kaputu, havalandırma panjurları ve arka motor kapağı.
+      x.fillStyle='rgba(23,29,34,.75)';for(let i=0;i<5;i++)x.fillRect(w*(.30+i*.085),h*.20,w*.045,1.7);
+      x.fillStyle='rgba(20,27,32,.82)';rr(x,w*.28,h*.79,w*.44,h*.07,2);x.fill();
+      x.strokeStyle='rgba(225,232,234,.48)';x.lineWidth=.8;for(let i=0;i<4;i++){x.beginPath();x.moveTo(w*(.32+i*.10),h*.80);x.lineTo(w*(.32+i*.10),h*.855);x.stroke()}
+      x.fillStyle='#e0b33d';x.beginPath();x.moveTo(w*.5,h*.08);x.lineTo(w*.535,h*.11);x.lineTo(w*.5,h*.14);x.lineTo(w*.465,h*.11);x.closePath();x.fill();
+    }else if(kind==='fiat'){
+      // Kısa şehir otomobili: yuvarlak farlar, krom tampon ve kontrast tavan.
+      x.fillStyle='#fff0bd';for(const xx of[.23,.77]){x.beginPath();x.arc(w*xx,h*.085,3.5,0,Math.PI*2);x.fill();x.strokeStyle='#c4bda7';x.lineWidth=.8;x.stroke()}
+      x.fillStyle='rgba(255,255,255,.48)';rr(x,w*.24,h*.39,w*.52,h*.20,4);x.fill();
+      x.fillStyle='#303b40';rr(x,w*.24,h*.72,w*.52,h*.04,2);x.fill();
+      x.fillStyle='#d9dfe0';rr(x,w*.12,h*.025,w*.76,2,1);x.fill();
+    }else if(kind==='alfa'){
+      // Üçgen ön ızgara ve sportif dört kapılı sedan çizgileri.
+      x.fillStyle='#171f25';x.beginPath();x.moveTo(w*.39,h*.05);x.lineTo(w*.61,h*.05);x.lineTo(w*.5,h*.19);x.closePath();x.fill();
+      x.strokeStyle='#c9d3d8';x.lineWidth=.8;x.beginPath();x.moveTo(w*.5,h*.065);x.lineTo(w*.5,h*.17);x.stroke();
+      x.strokeStyle='rgba(16,25,31,.42)';x.lineWidth=.8;x.beginPath();x.moveTo(w*.13,h*.42);x.lineTo(w*.87,h*.42);x.moveTo(w*.13,h*.61);x.lineTo(w*.87,h*.61);x.stroke();
+      x.fillStyle='#d2dae0';rr(x,w*.43,h*.12,w*.14,2,1);x.fill();
+    }else if(kind==='maserati'){
+      // Uzun GT kaputu, dikey ön ızgara ve üçlü yan hava çıkışı.
+      x.fillStyle='#18232c';x.beginPath();x.moveTo(w*.40,h*.045);x.lineTo(w*.60,h*.045);x.lineTo(w*.56,h*.16);x.lineTo(w*.44,h*.16);x.closePath();x.fill();
+      x.strokeStyle='#aab9c3';x.lineWidth=.8;for(let i=0;i<4;i++){x.beginPath();x.moveTo(w*(.46+i*.027),h*.06);x.lineTo(w*(.46+i*.027),h*.145);x.stroke()}
+      x.fillStyle='#1b2a34';for(const xx of[.12,.79])for(let i=0;i<3;i++)x.fillRect(w*xx,h*(.49+i*.045),w*.09,1.5);
+      x.fillStyle='#d2e0e6';x.beginPath();x.arc(w*.5,h*.105,1.7,0,Math.PI*2);x.fill();
+    }else{
+      // Pagani'nin orta karbon omurgası, çoklu arka egzoz ve geniş arka güverte.
+      x.fillStyle='rgba(19,24,29,.55)';x.fillRect(w*.465,h*.11,w*.07,h*.76);
+      x.strokeStyle='rgba(229,207,158,.5)';x.lineWidth=.8;x.beginPath();x.moveTo(w*.5,h*.14);x.lineTo(w*.5,h*.84);x.stroke();
+      x.fillStyle='#171c21';for(const xx of[.28,.40,.60,.72]){x.beginPath();x.arc(w*xx,h*.90,2.3,0,Math.PI*2);x.fill();x.strokeStyle='#b8c1c5';x.lineWidth=.65;x.stroke()}
+      x.fillStyle='#e8ddc4';rr(x,w*.18,h*.84,w*.64,2,1);x.fill();
+    }
+    // Alt gövde boyunca ince metalik kontur.
+    x.strokeStyle='rgba(233,239,241,.62)';x.lineWidth=.9;x.beginPath();x.moveTo(w*.14,h*.985);x.lineTo(w*.86,h*.985);x.stroke();
+  });
+}
+const v36Cars=[
+  {name:'Audi R8 V8',short:'AUDI R8 V8',desc:'Orta motorlu Alman spor otomobili • V8',kind:'audi',color:'#168fd0'},
+  {name:'Ferrari 288 GTO',short:'FERRARI 288',desc:'İtalyan çift turbo V8 • klasik süper otomobil',kind:'ferrari',color:'#c82825'},
+  {name:'Fiat 500 Abarth',short:'FIAT 500',desc:'İtalyan şehir klasiği • kompakt sportif gövde',kind:'fiat',color:'#f0c84a'},
+  {name:'Alfa Romeo Giulia QV',short:'ALFA GIULIA',desc:'İtalyan performans sedanı • sportif dört kapı',kind:'alfa',color:'#245f9b'},
+  {name:'Maserati GranTurismo',short:'MASERATI GT',desc:'İtalyan lüks GT • uzun kaput ve V6 karakteri',kind:'maserati',color:'#47657e'},
+  {name:'Pagani Zonda',short:'PAGANI ZONDA',desc:'İtalyan el yapımı hiper otomobil • karbon detaylar',kind:'pagani',color:'#a98a59'}
+].map(v=>({...v,sprite:v36Car(v.kind)}));
+Sprites.garageCars.push(...v36Cars);
 
 
 // ---- Trafik araçları: oyuncu modelleriyle aynı kalitede, farklı gövde ve renklerle ----
@@ -293,7 +693,93 @@ driveTunes[6].sound={wave:'square',harmonic:'sawtooth',pitch:1.02,idle:43,range:
 driveTunes[7].sound={wave:'sawtooth',harmonic:'triangle',pitch:.88,idle:33,range:86,shift:8,volume:1.02,filter:.84,octave:1.44,sub:.38,throttle:.66,rough:.07,shiftDrop:.22};
 driveTunes[8].sound={wave:'triangle',harmonic:'sawtooth',pitch:1.06,idle:46,range:124,shift:12,volume:.90,filter:1.16,octave:1.76,sub:.22,throttle:.90,rough:.05,shiftDrop:.12};
 driveTunes[9].sound={wave:'sawtooth',harmonic:'square',pitch:1.28,idle:56,range:158,shift:15,volume:.88,filter:1.42,octave:2.12,sub:.12,throttle:1.00,rough:.04,shiftDrop:.09};
-Sprites.garageCars.forEach((model,i)=>{model.stats=driveTunes[i]||driveTunes[0];model.stats.sound=model.stats.sound||driveTunes[0].sound});
+
+const heritageTunes=[
+  {topSpeed:900,accel:.98,steer:1.02,grip:1.08,drift:.98,sound:{wave:'triangle',harmonic:'sawtooth',pitch:.88,idle:33,range:86,shift:8,volume:.98,filter:.88,octave:1.48,sub:.32,throttle:.72,rough:.08,shiftDrop:.19}},
+  {topSpeed:755,accel:.80,steer:.88,grip:.94,drift:1.12,sound:{wave:'triangle',harmonic:'sine',pitch:.70,idle:25,range:66,shift:6,volume:1.08,filter:.70,octave:1.22,sub:.50,throttle:.52,rough:.07,shiftDrop:.25}},
+  {topSpeed:1045,accel:1.20,steer:1.12,grip:1.15,drift:.91,sound:{wave:'sawtooth',harmonic:'square',pitch:1.30,idle:58,range:164,shift:16,volume:.96,filter:1.42,octave:2.18,sub:.12,throttle:1.00,rough:.05,shiftDrop:.08}},
+  {topSpeed:875,accel:1.10,steer:.92,grip:.91,drift:1.15,sound:{wave:'square',harmonic:'sawtooth',pitch:.82,idle:29,range:88,shift:8,volume:1.14,filter:.82,octave:1.50,sub:.52,throttle:.72,rough:.18,shiftDrop:.22}},
+  {topSpeed:1020,accel:1.18,steer:1.16,grip:1.17,drift:.91,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.18,idle:50,range:148,shift:14,volume:.94,filter:1.30,octave:2.00,sub:.16,throttle:.98,rough:.06,shiftDrop:.10}}
+];
+const featuredTunes=[
+  // Mustang: torklu kalkış ve kontrollü kaslı gövde salınımı.
+  {topSpeed:1000,accel:1.16,steer:1.00,grip:1.02,drift:1.12,sound:{wave:'sawtooth',harmonic:'square',pitch:1.08,idle:48,range:142,shift:14,volume:1.02,filter:1.18,octave:1.82,sub:.24,throttle:.96,rough:.16,shiftDrop:.12}},
+  // Camaro: daha yüksek son hız, biraz daha arkadan kaymaya yatkın.
+  {topSpeed:1035,accel:1.13,steer:.98,grip:.98,drift:1.16,sound:{wave:'square',harmonic:'sawtooth',pitch:1.14,idle:52,range:150,shift:15,volume:1.00,filter:1.24,octave:1.90,sub:.22,throttle:.98,rough:.14,shiftDrop:.11}},
+  // TOGG: elektrikli tork hissi, hızlı tepki ve SUV tutuşu.
+  {topSpeed:930,accel:1.24,steer:1.02,grip:1.20,drift:.82,sound:{wave:'sine',harmonic:'triangle',pitch:.64,idle:18,range:104,shift:2,volume:.78,filter:.92,octave:1.18,sub:.18,throttle:.88,rough:.015,shiftDrop:.02}},
+  // Panamera: dengeli lüks performans sedanı ve uzun oranlı motor sesi.
+  {topSpeed:1080,accel:1.20,steer:1.14,grip:1.18,drift:.88,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.18,idle:47,range:146,shift:13,volume:.96,filter:1.28,octave:1.98,sub:.16,throttle:.96,rough:.055,shiftDrop:.10}}
+];
+const v36Tunes=[
+  // Audi R8 V8: yüksek devirli, dengeli dört teker tutuşlu orta motor.
+  {topSpeed:1090,accel:1.24,steer:1.16,grip:1.18,drift:.91,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.27,idle:54,range:156,shift:15,volume:.96,filter:1.38,octave:2.10,sub:.18,throttle:1.0,rough:.06,shiftDrop:.09}},
+  // Ferrari 288 GTO: çok güçlü turbo ivmesi, arkadan itişli canlı karakter.
+  {topSpeed:1120,accel:1.29,steer:1.12,grip:1.13,drift:1.02,sound:{wave:'sawtooth',harmonic:'square',pitch:1.24,idle:51,range:154,shift:16,volume:1.0,filter:1.34,octave:2.02,sub:.20,throttle:1.0,rough:.10,shiftDrop:.10}},
+  // Fiat 500 Abarth: kısa dingil mesafesi, hafif gövde ve çevik dönüş.
+  {topSpeed:790,accel:.91,steer:1.26,grip:1.13,drift:1.02,sound:{wave:'square',harmonic:'triangle',pitch:.90,idle:38,range:98,shift:9,volume:1.02,filter:.94,octave:1.58,sub:.28,throttle:.76,rough:.12,shiftDrop:.16}},
+  // Alfa Romeo Giulia QV: hızlı sedan, dengeli yol tutuş ve yön değiştirme.
+  {topSpeed:1060,accel:1.19,steer:1.14,grip:1.16,drift:.96,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.13,idle:49,range:144,shift:14,volume:.96,filter:1.25,octave:1.92,sub:.20,throttle:.96,rough:.06,shiftDrop:.11}},
+  // Maserati GranTurismo: ağırbaşlı ama yüksek hızlı uzun yol GT.
+  {topSpeed:1040,accel:1.14,steer:1.04,grip:1.20,drift:.91,sound:{wave:'triangle',harmonic:'sawtooth',pitch:1.02,idle:43,range:132,shift:12,volume:1.0,filter:1.12,octave:1.78,sub:.30,throttle:.86,rough:.07,shiftDrop:.13}},
+  // Pagani Zonda: koleksiyonun en yüksek son hızına sahip hiper otomobil.
+  {topSpeed:1150,accel:1.31,steer:1.18,grip:1.19,drift:.90,sound:{wave:'sawtooth',harmonic:'square',pitch:1.38,idle:60,range:174,shift:17,volume:.98,filter:1.48,octave:2.20,sub:.14,throttle:1.0,rough:.05,shiftDrop:.08}}
+];
+Sprites.garageCars.forEach((model,i)=>{
+  // Önceki 20 aracın sıra ve performansları aynen korunur; yeni altı araç sona eklenir.
+  const tune=i<11?driveTunes[i]:i<16?heritageTunes[i-11]:i<20?featuredTunes[i-16]:i<26?v36Tunes[i-20]:driveTunes[0];
+  model.stats=tune||driveTunes[0];model.stats.sound=model.stats.sound||driveTunes[0].sound;
+});
+
+// ---- v3.7.0: tüm araçlara ortak kalite katmanı (boya derinliği, cam yansıması, kenar gölgesi, zemin teması) ----
+function polish(src){
+  if(!src||!src.width)return src;
+  const W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.drawImage(src,0,0);
+  x.globalCompositeOperation='source-atop';
+  // 1) Silindirik boya gölgesi: ortası parlak, yanlar koyu
+  let g=x.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(0,0,0,.30)');g.addColorStop(.16,'rgba(0,0,0,.04)');g.addColorStop(.36,'rgba(255,255,255,.17)');g.addColorStop(.5,'rgba(255,255,255,.05)');g.addColorStop(.72,'rgba(0,0,0,.07)');g.addColorStop(1,'rgba(0,0,0,.36)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // 2) Kaput/tavan ışığı ve arka koyuluk
+  g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'rgba(255,255,255,.14)');g.addColorStop(.28,'rgba(255,255,255,.05)');g.addColorStop(.62,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.20)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // 3) Çapraz parlak yansıma bandı (cilalı boya)
+  x.save();x.translate(W*.5,H*.5);x.rotate(-.42);
+  g=x.createLinearGradient(-W*.5,0,W*.5,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.42,'rgba(255,255,255,.0)');g.addColorStop(.5,'rgba(255,255,255,.15)');g.addColorStop(.58,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(-W,-H,W*2,H*2);x.restore();
+  // 4) Kenarlarda kontur derinliği (vinyet)
+  g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.62);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.22)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // 5) Cam yansıması: koyu mavi/gri cam piksellerine hafif gökyüzü parlaması
+  try{
+    const d=x.getImageData(0,0,W,H),a=d.data,hh=H;
+    for(let i=0;i<a.length;i+=4){
+      if(a[i+3]<200)continue;
+      const r=a[i],gg=a[i+1],b=a[i+2],m=Math.max(r,gg,b);
+      const sm=Math.max(0,Math.min(1,(120-m)/50));
+      if(sm>0&&b>=r-10&&b>=gg-14){
+        const py=((i>>2)/W|0)/hh,px=((i>>2)%W)/W,t=Math.max(0,1-Math.abs(px+py*.55-.72)*3.6)*.36*sm;
+        a[i]=Math.min(255,r+70*t+6);a[i+1]=Math.min(255,gg+95*t+8);a[i+2]=Math.min(255,b+120*t+10);
+      }
+    }
+    x.globalCompositeOperation='source-over';x.putImageData(d,0,0);
+  }catch(e){}
+  // 6) Zemin teması: aracın altına yumuşak gölge
+  x.globalCompositeOperation='destination-over';
+  x.save();x.translate(W/2+W*.02,H/2+H*.015);x.scale(1,H/W);
+  g=x.createRadialGradient(0,0,W*.16,0,0,W*.5);g.addColorStop(0,'rgba(0,0,0,.38)');g.addColorStop(.7,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.fillRect(-W/2,-W/2,W,W);x.restore();
+  x.globalCompositeOperation='source-over';
+  for(const k of Object.keys(src))if(!(k in c))try{c[k]=src[k]}catch(e){}
+  return c;
+}
+for(const m of Sprites.garageCars)m.sprite=polish(m.sprite);
+for(const k of['red','dark','grey','white','npcBlue','npcSilver','npcGreen','npcSand','npcWine','taxi'])if(Sprites[k])Sprites[k]=polish(Sprites[k]);
+if(Sprites.skins)Sprites.skins=Sprites.skins.map(polish);
+if(Sprites.player)Sprites.player=polish(Sprites.player);
 
 Sprites.coin=mk(24,24,x=>{const gr=x.createRadialGradient(9,9,2,12,12,12);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.6,'#f5c518');gr.addColorStop(1,'#b8860b');
 x.fillStyle=gr;x.beginPath();x.arc(12,12,10.5,0,7);x.fill();x.strokeStyle='#8a6208';x.lineWidth=1.5;x.stroke();

@@ -1,42 +1,73 @@
-// Ayarlar paneli: sürüş ve klasik kontrol tuşları (tarayıcı belleğinde saklanır)
+// Ayarlar paneli: üç kontrol modu, ekran tuşu boyutu ve yerleşimi cihazda saklanır.
 (()=>{
 const KEY='ar_set',LV=[.8,1,1.3,1.6,2];
+const POSITION_IDS=['left','right','gas','brake','nos','fire','fr','ps','st','mu','fs'];
 let isOpen=false;
 const buttonRows=[['left','SOL'],['right','SAĞ'],['gas','GAZ PEDALI'],['brake','FREN'],['nos','NİTRO'],['fire','FÜZE / ATEŞ']];
-const S=window.SET={steer:2,gas:0,assist:1,controlMode:0,
+const S=window.SET={steer:2,gas:0,assist:1,controlMode:2,buttonSize:1,positions:{},
  buttons:{left:true,right:true,gas:true,brake:true,nos:true,fire:true},
- mul(){return LV[S.steer]||1},isOpen(){return isOpen},open,close};
+ mul(){return LV[S.steer]||1},isOpen(){return isOpen},open,close,persist:save};
 try{
  const j=JSON.parse(localStorage.getItem(KEY)||'{}');
  if(Number.isInteger(j.steer)&&j.steer>=0&&j.steer<LV.length)S.steer=j.steer;
  if([0,1,2].includes(j.gas))S.gas=j.gas;
  if([0,1].includes(j.assist))S.assist=j.assist;
- if([0,1].includes(j.controlMode))S.controlMode=j.controlMode;
+ if([0,1,2].includes(j.controlMode))S.controlMode=j.controlMode;
+ // İlk v3.6 açılışında yeni dokunmatik modu varsayılan yap; kullanıcı daha sonra eski modu seçerse tercihini koru.
+ try{if(localStorage.getItem('ar_controls_v36_defaulted')!=='1'){S.controlMode=2;localStorage.setItem('ar_controls_v36_defaulted','1');save()}}catch(e){S.controlMode=2}
  if(j.buttons&&typeof j.buttons==='object')buttonRows.forEach(([k])=>{if(typeof j.buttons[k]==='boolean')S.buttons[k]=j.buttons[k]});
+ if(Number.isFinite(j.buttonSize))S.buttonSize=Math.max(.7,Math.min(1.35,j.buttonSize));
+ if(j.positions&&typeof j.positions==='object')POSITION_IDS.forEach(id=>{
+  const p=j.positions[id];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)S.positions[id]={x:p.x,y:p.y};
+ });
 }catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({steer:S.steer,gas:S.gas,assist:S.assist,controlMode:S.controlMode,buttons:S.buttons}))}catch(e){}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({steer:S.steer,gas:S.gas,assist:S.assist,controlMode:S.controlMode,buttons:S.buttons,buttonSize:S.buttonSize,positions:S.positions}))}catch(e){}}
+function modeDescription(){
+ if(S.controlMode===2)return 'Yeni dokunmatik: solda sürükle = direksiyon, orta-sağda basılı tut = fren, yukarı kaydır = nitro, en sağda basılı tutup sağa/sola sürükle = drift.';
+ if(S.controlMode===0)return 'Eski kaydırma düzeni: ekranda yatay sürükle = direksiyon, yukarı hızlı kaydır = nitro, dokunup bekle = fren.';
+ return 'Klasik ekrandaki tuşlar: sol/sağ direksiyon, gaz, fren ve nitro. Aşağıdan görünmesini istediğin tuşları seçebilirsin.';
+}
 const rows=[
  ['steer','DİREKSİYON AÇISI',['%80','%100','%130','%160','%200'],()=>'Büyüdükçe sağa/sola dönüş daha açılı ve hızlı olur. Normal: %100.'],
  ['gas','GAZ MODU',['Basılı tut','Otomatik','Kilitli'],()=>['GAZ tuşuna basılı tutarsın.','Gaz hep açık; sadece direksiyon ve FREN kullanırsın.','GAZ’a bir kez dokun: kilitlenir. Tekrar dokun veya fren yap: çözülür.'][S.gas]],
  ['assist','OTOMATİK MESAFE FRENİ',['Kapalı','Açık'],()=>S.assist?'Önündeki araca yaklaşınca hızını kendiliğinden düşürür.':'Tamamen elle sürersin.'],
- ['controlMode','KONTROL MODU',['Hareket / Kaydırma','Klasik Tuşlar'],()=>S.controlMode===0?'Yatay hareket direksiyon. Yukarı hızlı kaydır: 5 sn nitro. Basılı tut: fren.':'Aşağıdaki klasik tuşları ayrı ayrı açıp kapatabilirsin.'],
+ ['controlMode','KONTROL MODU',['Kaydırma','Klasik Tuşlar','Yeni Dokunmatik'],modeDescription],
  ['buttonPrefs','KLASİK TUŞLAR',[],()=>'Klasik modda görünmesini istediğin tuşları seç. Gazı kapatırsan araç otomatik ilerler.']
 ];
 const el=document.createElement('div');el.id='setp';
-el.innerHTML='<div class="card"><h2>AYARLAR</h2>'+
+el.innerHTML='<div class="card"><h2>AYARLAR</h2>'+ 
  rows.map(r=>'<div class="row"><b>'+r[1]+'</b>'+(r[2].length?'<div class="seg" data-g="'+r[0]+'">'+r[2].map((t,i)=>'<i data-v="'+i+'">'+t+'</i>').join('')+'</div>':'')+'<small data-h="'+r[0]+'"></small></div>').join('')+
- '<div class="button-prefs">'+buttonRows.map(r=>'<div class="toggle-row"><span>'+r[1]+'</span><i class="toggle" data-button="'+r[0]+'"><em></em></i></div>').join('')+'</div><div class="close">TAMAM</div></div>';
+ '<div class="gesture-guide" data-gesture-guide><div class="gesture-head"><b>YENİ DOKUNMATİK KONTROLLER</b><span>Varsayılan sürüş düzeni</span></div><div class="gesture-screen"><div class="zone steer-zone"><i>↔</i><b>DİREKSİYON</b><small>Dokun ve sürükle</small></div><div class="zone brake-zone"><i>Ⅱ</i><b>FREN</b><small>Orta-sağda basılı tut</small></div><div class="zone drift-zone"><i>↝</i><b>DRİFT</b><small>Sağ kenarda tut ve çevir</small></div><div class="nitro-hint">↑ YUKARI KAYDIR · NİTRO</div></div><small class="guide-note">Gaz otomatik verilir. Nitro dokunuşundan sonra 5 saniye etkinleşir. Eski kontrol düzenleri yukarıdaki seçimden her zaman açılabilir.</small></div>'+
+ '<div class="button-prefs">'+buttonRows.map(r=>'<div class="toggle-row"><span>'+r[1]+'</span><i class="toggle" data-button="'+r[0]+'"><em></em></i></div>').join('')+'</div>'+
+ '<div class="row size-control"><b>EKRAN TUŞLARININ BOYUTU</b><div class="size-line"><input type="range" min="70" max="135" step="5" value="100" data-size><strong data-size-value>100%</strong></div><small>Küçült veya büyüt. Değişiklik hemen uygulanır ve bu cihazda saklanır.</small></div>'+
+ '<div class="layout-control"><div><b>TUŞLARIN KONUMU</b><small>Yerleştirme modunda klasik tuşları parmağınla sürükleyerek istediğin yere taşı.</small></div><button type="button" data-layout>YERLEŞİMİ DÜZENLE</button><button type="button" class="reset-layout" data-reset-layout>VARSAYILAN KONUM</button></div>'+
+ '<div class="close">TAMAM</div></div>';
 function render(){
  rows.forEach(r=>{const g=el.querySelector('[data-g="'+r[0]+'"]');if(g)[...g.children].forEach(c=>c.classList.toggle('on',+c.dataset.v===S[r[0]]));el.querySelector('[data-h="'+r[0]+'"]').textContent=r[3]()});
  buttonRows.forEach(([k])=>el.querySelector('[data-button="'+k+'"]').classList.toggle('on',S.buttons[k]));
  el.querySelector('.button-prefs').classList.toggle('disabled',S.controlMode!==1);
+ el.querySelector('[data-gesture-guide]').classList.toggle('hidden',S.controlMode!==2);
+ el.querySelector('[data-size]').value=String(Math.round(S.buttonSize*100));
+ el.querySelector('[data-size-value]').textContent=Math.round(S.buttonSize*100)+'%';
 }
 function open(){isOpen=true;render();el.classList.add('open')}
 function close(){isOpen=false;el.classList.remove('open')}
+function refresh(){if(window.TC&&TC.refreshLayout)TC.refreshLayout()}
+el.addEventListener('input',e=>{
+ const r=e.target.closest&&e.target.closest('[data-size]');if(!r)return;
+ S.buttonSize=Math.max(.7,Math.min(1.35,(+r.value||100)/100));save();
+ el.querySelector('[data-size-value]').textContent=Math.round(S.buttonSize*100)+'%';refresh();
+});
 el.addEventListener('click',e=>{
  e.preventDefault();const t=e.target;if(!t.closest)return;
- const bt=t.closest('[data-button]');if(bt){const k=bt.dataset.button;S.buttons[k]=!S.buttons[k];save();render();return}
- const v=t.closest('[data-v]');if(v){S[v.parentNode.dataset.g]=+v.dataset.v;save();render();return}
+ const act=t.closest('[data-layout],[data-reset-layout]');
+ if(act){
+  if(act.hasAttribute('data-layout')){close();if(window.TC&&TC.setLayoutEdit)TC.setLayoutEdit(true)}
+  else{S.positions={};save();refresh()}
+  return;
+ }
+ const bt=t.closest('[data-button]');if(bt){const k=bt.dataset.button;S.buttons[k]=!S.buttons[k];save();render();refresh();return}
+ const v=t.closest('[data-v]');if(v){S[v.parentNode.dataset.g]=+v.dataset.v;save();render();refresh();return}
  if(t===el||t.closest('.close'))close();
 },{passive:false});
 addEventListener('keydown',e=>{if(!isOpen)return;if(e.code==='Escape'||e.code==='KeyO')close();e.stopImmediatePropagation();e.preventDefault()},true);

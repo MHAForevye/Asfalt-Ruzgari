@@ -765,7 +765,7 @@ else{
   const fl=car.fl||0,stun=fl>0;if(stun)car.fl=Math.max(0,fl-dt);
   const tgt=steerSm*CFG.steerAng*SET.mul()*car.stats.steer*auth*(stun?CFG.rear.stun:1)+(stun?car.fd*CFG.rear.kick*Math.min(1,fl/.5):0);
   car.ang+=(tgt-car.ang)*Math.min(1,dt*9);
-  const cdr=(state==='play'&&!rampJump)?-roadS(car.y)*car.v*CU.follow:0,tv=Math.sin(car.ang)*Math.min(car.v,640)*1.5+cdr,slide=dn&&car.v>420;
+  const cdr=(state==='play'&&!rampJump)?-roadS(car.y)*car.v*CU.follow:0,tv=Math.sin(car.ang)*Math.min(car.v,640)*1.5+cdr,slide=(dn&&car.v>420)||(TC.drift&&car.v>280);
   car.vx+=(tv-car.vx)*Math.min(1,dt*(slide?CFG.drift*car.stats.drift:CFG.grip*car.stats.grip));car.x+=car.vx*dt;
   car.yaw=car.ang+clamp((tv-car.vx)*.0011,-.4,.4)*(slide?1:.4);
   const mx=lim-car.w/2;
@@ -776,7 +776,7 @@ else{
   if(!rampJump){for(const rt of npcs){if(rt.isRampTruck&&!rt.rampUsed){const gap=car.y-rt.y;if(gap>35&&gap<Math.max(120,rt.h*.72)&&Math.abs(car.x-rt.x)<L*.34&&car.v>210){rt.rampUsed=true;rampJump={t:0,duration:1.35+(rt.rampHeight||1)*.32,truck:rt,x:rt.x,hold:0,landed:false,height:rt.rampHeight||1};car.x=rt.x;car.vx=0;steerSm=0;shake=Math.max(shake,.18);tone('triangle',180,520,.28,.08);say('RAMPA! HAVALANIYORSUN!',1.5);break}}}}
   if(rampJump){const j=rampJump;j.t+=dt;if(j.bridge&&!j.landed){car.v=Math.max(car.v,300);j.prog=clamp((j.y0-car.y)/Math.max(1,j.y0-j.y1),0,1)}car.x=j.x;car.vx=0;car.ang=0;car.yaw=0;steerSm=0;if((j.bridge?car.y<=j.y1:j.t>=j.duration)&&!j.landed){j.landed=true;rampLandT=.62;shake=Math.max(shake,.34);tone('triangle',125,65,.18,.07);const under=j.bridge?null:npcs.find(n=>n!==j.truck&&!n.wrecked&&!n.bridgeAirborne&&Math.abs(n.x-j.x)<(n.w+car.w)*.38&&Math.abs(n.y-car.y)<(n.h+car.h)*.42);if(under){j.hold=.42;j.under=under;say('ARACIN ÜZERİNE İNDİN!',1.1)}}if(j.landed&&j.hold>0)j.hold=Math.max(0,j.hold-dt);if(j.landed&&j.hold<=0){rampJump=null;rampSafeT=.7;}}
   rampLandT=Math.max(0,rampLandT-dt);
-  skid=!rampJump&&((dn&&car.v>380)||Math.abs(tv-car.vx)>150);skidMarks(skid);if(skid&&Math.random()<dt*40)smoke(car.x,car.y+car.h*.3,.35,5);
+  skid=!rampJump&&((dn&&car.v>380)||(TC.drift&&car.v>280)||Math.abs(tv-car.vx)>150);skidMarks(skid);if(skid&&Math.random()<dt*40)smoke(car.x,car.y+car.h*.3,.35,5);
   if(up&&car.v<500&&Math.random()<dt*14)smoke(car.x+rnd(-8,8),car.y+car.h*.5,.22,3);
   if(nosOn)for(let i=0;i<2;i++)pt({x:car.x+rnd(-5,5),y:car.y+car.h*.5,vx:rnd(-20,20),vy:rnd(40,160),l:.2,r:7,gr:-22,a:.9,k:2});
   if(state==='play'){if(uT)runUTurn(dt);else uTurnCheck()}
@@ -1031,8 +1031,8 @@ g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.roundRect(cx+lw,cy-1,tw,6,3)
 g.fillStyle='hsl('+(40+v*80|0)+',85%,58%)';g.beginPath();g.roundRect(cx+lw,cy-1,tw*v,6,3);g.fill()});g.textAlign='center'}
 g.restore();
 // Garaj ızgarası: dikeyde 4 sütun (büyük dokunma alanı), yatayda 6 sütun
-const cols=land?6:4,rows=Math.ceil(N/cols),gap=land?6:8,bh=Math.max(40,Math.min(54,H*(land?.105:.075))),revY=H-sb-8,hintY=revY-14,by=hintY-22-bh,
-tw2=Math.min(land?92:112,(pw-gap*(cols-1))/cols),x0=(W-(tw2*cols+gap*(cols-1)))/2,y1=py+ph+(land?10:12),th=clamp((by-10-y1-gap*(rows-1))/rows,38,66);
+const cols=land?6:(N>20?6:4),rows=Math.ceil(N/cols),gap=land?6:(N>20?5:8),bh=Math.max(40,Math.min(54,H*(land?.105:.075))),revY=H-sb-8,hintY=revY-14,by=hintY-22-bh,
+tw2=Math.min(land?92:112,(pw-gap*(cols-1))/cols),x0=(W-(tw2*cols+gap*(cols-1)))/2,y1=py+ph+(land?10:12),th=clamp((by-10-y1-gap*(rows-1))/rows,N>20?32:38,66);
 g.save();g.globalAlpha=te;g.translate(0,(1-te)*30);garageHit=[];
 for(let i=0;i<N;i++){const col=i%cols,row=(i/cols)|0,x=x0+col*(tw2+gap),y=y1+row*(th+gap),v=Sprites.garageCars[i],sel=i===skin;
 g.fillStyle=sel?'rgba(255,216,74,.22)':'rgba(255,255,255,.075)';g.strokeStyle=sel?'#ffd84a':'rgba(255,255,255,.18)';g.lineWidth=sel?2:1;g.beginPath();g.roundRect(x,y,tw2,th,9);g.fill();g.stroke();

@@ -1,4 +1,10 @@
-# Asfalt Rüzgârı v3.3.1
+# Asfalt Rüzgârı v3.7.0
+
+## v3.7.0 (araç kalitesi)
+Tüm araçlara (26 garaj aracı, trafik, renk seçenekleri) ortak kalite katmanı: boya derinliği, parlak yansıma, cam yansıması, kenar gölgesi, yumuşak zemin gölgesi.
+
+## v3.7.0 yaması (6 yeni araç + kaydırmalı dokunmatik kontrol)
+Audi R8 V8, Ferrari 288 GTO, Fiat 500 Abarth, Alfa Romeo Giulia QV, Maserati GranTurismo ve Pagani Zonda eklendi (toplam 26 araç). Yeni varsayılan kontrol modu: kaydırma; eski "Klasik Tuşlar" ayarlardan seçilebilir.
 
 ## v3.3.1 yaması (ayarlar paneli uyumluluğu)
 
