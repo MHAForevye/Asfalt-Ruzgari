@@ -1,4 +1,13 @@
-# Asfalt Rüzgârı v3.2.0
+# Asfalt Rüzgârı v3.3.0
+
+## v3.3.0 yaması (mide bulandırmayan yol, isteğe bağlı U dönüşü)
+
+- **Daha sakin virajlar:** yol artık sağa sola çabuk çabuk savrulmuyor. Virajlar çok daha yumuşak, uzun dalgalı ve seyrek; araç virajda neredeyse hiç yana sürüklenmiyor. `js/config.js` `curve` bölümünden ayarlanır (`on:false` virajı tamamen kapatır).
+- **U dönüşü (isteğe bağlı):** yalnızca işaretli noktalarda olur. Yaklaşırken `U DÖNÜŞÜ 150 m` / `60 m` tabelaları, sol şeritte mavi boya ve U okları, sol korkulukta açıklık ve sola kıvrılan bir bağlantı yolu görünür; karşıda ikinci bir 6 şeritli yol vardır. **Sol şeritteyken kapı çizgisini geçersen** (mavi çizgi, portal tabelası) araç kavisli yola girer, dünya 180° döner ve karşı yöndeki yeni 6 şeritli yola inersin. Başka şeritten geçersen hiçbir şey olmaz. Dönüş sırasında trafik, polis, helikopter ve arkadaş desteği temizlenir; skor ve altın korunur.
+- U dönüşü bölgesinin çevresinde yol hep düzdür (viraj yoktur). Polis ve ambulans görev modlarında U dönüşü çıkmaz.
+- **Trafikte ambulans:** yolda ara sıra çakar lambalı beyaz ambulans (112) çıkar, diğer araçlardan biraz hızlı gider. Ambulans oyuncu aracı ya da görev olarak kullanılamaz.
+- Ayarlar `js/config.js` `uturn` içinde: `on`, `first` (ilk dönüş mesafesi), `every` (sonrakiler arası), `gap` (iki yol arası boşluk), `v` (dönüş hızı).
+
 
 ## v3.2.0 yaması (arkadaş gösterisi, sınırsız av)
 
