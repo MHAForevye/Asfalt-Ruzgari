@@ -1,4 +1,10 @@
-# Asfalt Rüzgârı v3.10.0
+# Asfalt Rüzgârı v3.12.0
+
+## v3.12.0 yaması (FOREVYE ID kalıcılığı ve FN → ALTIN paneli)
+- **FOREVYE ID bağlantısı:** Oturum yenileme isteği geçici ağ hatası verirse kayıtlı bağlantı artık silinmez. Bağlantı yalnızca yenileme belirtecinin geçersiz olduğu kesinleşirse kaldırılır.
+- **FN → ALTIN:** Dönüştürme alanı ayarlar panelinin üst kısmında sabit bir bölüm olarak görünür. Modül yüklenemezse boş kalmak yerine açık hata mesajı gösterir.
+- **Kalıcılık:** ID bağlantısı, seçilen dönüştürme miktarı ve bekleyen işlem anahtarı sayfa yenilense de cihazda korunur.
+- **Önbellek:** Çevrimiçiyken HTML/CSS/JS dosyaları sunucudan güncel alınır; yalnızca çevrimdışıyken önbellek kullanılır. Eski servis çalışanı önbellekleri temizlenir.
 
 ## v3.10.0 (yama: efekt ayarları, virajlar, motosikletler, alt/üst geçitler, tır hatası)
 - **Hata düzeltmesi:** Bomba yüklü tır patlayınca hemen çarpılırsa ekran kararık/gri ve mesaj takılı kalıyordu. Patlama efektleri artık her durumda söner.

@@ -44,7 +44,8 @@ const rows=[
  ['buttonPrefs','KLASİK TUŞLAR',[],()=>'Klasik modda görünmesini istediğin tuşları seç. Gazı kapatırsan araç otomatik ilerler.']
 ];
 const el=document.createElement('div');el.id='setp';
-el.innerHTML='<div class="card"><h2>AYARLAR</h2>'+ 
+el.innerHTML='<div class="card"><h2>AYARLAR</h2>'+
+ '<div class="fid-slot" data-fid-slot><b>FOREVYE ID · FN → ALTIN</b><small>FN bakiyeni oyun altınına çevirmek için hesap bağlantısı yükleniyor…</small></div>'+
  rows.map(r=>'<div class="row"><b>'+r[1]+'</b>'+(r[2].length?'<div class="seg" data-g="'+r[0]+'">'+r[2].map((t,i)=>'<i data-v="'+i+'">'+t+'</i>').join('')+'</div>':'')+'<small data-h="'+r[0]+'"></small>'+(r[0]==='fxPreset'?'<div class="fx-prefs">'+fxRows.map(f=>'<div class="toggle-row" data-fx="'+f[0]+'"><span>'+f[1]+'</span><i class="toggle"><em></em></i></div>').join('')+'</div>':'')+'</div>').join('')+
  '<div class="gesture-guide" data-gesture-guide><div class="gesture-head"><b>YENİ DOKUNMATİK KONTROLLER</b><span>Varsayılan sürüş düzeni</span></div><div class="gesture-screen"><div class="zone steer-zone"><i>↔</i><b>DİREKSİYON</b><small>Dokun ve sürükle</small></div><div class="zone brake-zone"><i>Ⅱ</i><b>FREN</b><small>Orta-sağda basılı tut</small></div><div class="zone drift-zone"><i>↝</i><b>DRİFT</b><small>Sağ kenarda tut ve çevir</small></div><div class="nitro-hint">↑ YUKARI KAYDIR · NİTRO</div></div><small class="guide-note">Gaz otomatik verilir. Nitro dokunuşundan sonra 5 saniye etkinleşir. Eski kontrol düzenleri yukarıdaki seçimden her zaman açılabilir.</small></div>'+
  '<div class="button-prefs">'+buttonRows.map(r=>'<div class="toggle-row"><span>'+r[1]+'</span><i class="toggle" data-button="'+r[0]+'"><em></em></i></div>').join('')+'</div>'+
@@ -84,5 +85,6 @@ el.addEventListener('click',e=>{
 },{passive:false});
 addEventListener('keydown',e=>{if(!isOpen)return;if(e.code==='Escape'||e.code==='KeyO')close();e.stopImmediatePropagation();e.preventDefault()},true);
 document.body.appendChild(el);
-if(window.FID)FID.mount(el);
+if(window.FID&&typeof FID.mount==='function')FID.mount(el);
+else{const slot=el.querySelector('[data-fid-slot]');if(slot)slot.innerHTML='<b>FOREVYE ID · FN → ALTIN</b><small class="fid-err">Dönüştürme modülü yüklenemedi. Güncel oyun dosyalarını yeniden yükleyip sayfayı yenile.</small>'}
 })();
