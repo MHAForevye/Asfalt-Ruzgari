@@ -1,10 +1,32 @@
-# Asfalt Rüzgârı v3.7.0
+# Asfalt Rüzgârı v3.9.0
+
+## v3.9.0 (gerçekçi boya, yeni garaj, özgün araç adları)
+- **Araç boyası ve kaplamalar:** her araca modeline göre bir kaplama verildi: parlak, metalik, sedef (açıya göre renk kayar), yarı mat, mat ve düz ticari boya. Renkler daha canlı; kaput ve tavan boyunca uzun cilalı yansıma şeritleri, mat araçlarda ince boya tanesi var. Kaplama listesi `js/carfx.js` başındadır (`FIN_BY_NAME`, `FIN_BY_KEY`).
+- **Yeni detaylar:** kaput ve bagaj panel aralıkları (kamyon ve ambulans hariç) ve ön camda park halindeki silecekler.
+- **Daha hızlı açılış:** araçlar artık küçük parçalara bölünerek arka planda cilalanıyor; ilk ekran hemen açılır, araçlar tek tek yerine geçer (seçili araç ilk sırada).
+- **Yeni garaj:** kalabalık ızgara kaldırıldı. Spot ışıklı dönen platform üzerinde tek büyük araç, altında kaydırmalı küçük araç şeridi ve yalnızca dört özellik çubuğu var; dikey ve yatay ekranda taşmadan sığar. Oklar, şeride dokunma ve ekranda kaydırma çalışır.
+- **Özgün araç adları:** gerçek marka ve model adları kaldırıldı, hepsi kurgusal adlarla değişti (ör. Delta Kanat K12, Boğa Q400, Kuzgun M36, Bozkır Atı 69, Kor ZX-28, Yıldırım E10, Panora Gran, Aura RX V8, Fırtına 288 GTX, Minik Sprint, Alora Q4, Marmara Gran GT, Zenit Hiper Z). Araçların çizimi ve sürüş değerleri aynı kaldı.
+
+## v3.8.0 (gelişmiş araç kalitesi: ayrıntı, katman, doku)
+Tüm araçlar (26 garaj aracı, trafik, taksi, kamyonlar, polis, ambulans, kaçak araç, arkadaş süper otomobilleri) açılışta bir kez piksel düzeyinde işlenir; oyun sırasında ek maliyet yoktur. Yeni dosya: `js/carfx.js` (`index.html` ve `sw.js` güncellendi). Eski v3.7.0 kalite katmanı bununla değiştirildi.
+
+Katmanlar:
+- **3B ışıklandırma:** her aracın silüetinden yükseklik haritası çıkarılır; geniş ve dar ölçekte ışık hesaplanır. Kaput/tavan yuvarlak görünür, kenarlarda kıvrım ve üst-sol köşede ışık hattı oluşur.
+- **Cilalı boya:** güneş parlaması, ikincil yansıma ve ince metalik pul dokusu (ışık vuran yerde daha belirgin).
+- **Detay netleştirme:** panel çizgileri, panjurlar, şeritler ve yazılar daha keskin.
+- **Cam:** gökyüzü yansıması, çapraz parlama bantları ve conta çizgisi.
+- **Lastik:** sırt deseni ve yan duvar ışığı. Cam ve tekerlek çevresinde yumuşak gölge (ortam kararması) derinlik verir.
+- **Far/stop:** yerel kontrastla bulunur, hafif parlama eklenir.
+- **Kenar konturu** ve **iki katmanlı zemin gölgesi** (temas gölgesi + yumuşak gölge).
+- Araçların boyutları, çarpışma kutuları ve performansı değişmedi.
+
+Ayarlar `js/config.js` içindeki `carFx` bölümündedir: `gloss`, `flake`, `sharp`, `ao`, `tread`, `glass`, `bloom`, `shadow`, `edge`, `light`. `on:false` katmanı tamamen kapatır (çok eski telefonlarda açılışı hızlandırır).
 
 ## v3.7.0 (araç kalitesi)
 Tüm araçlara (26 garaj aracı, trafik, renk seçenekleri) ortak kalite katmanı: boya derinliği, parlak yansıma, cam yansıması, kenar gölgesi, yumuşak zemin gölgesi.
 
 ## v3.7.0 yaması (6 yeni araç + kaydırmalı dokunmatik kontrol)
-Audi R8 V8, Ferrari 288 GTO, Fiat 500 Abarth, Alfa Romeo Giulia QV, Maserati GranTurismo ve Pagani Zonda eklendi (toplam 26 araç). Yeni varsayılan kontrol modu: kaydırma; eski "Klasik Tuşlar" ayarlardan seçilebilir.
+Aura RX V8, Fırtına 288 GTX, Minik Sprint, Alora Q4, Marmara Gran GT ve Zenit Hiper Z eklendi (toplam 26 araç). Yeni varsayılan kontrol modu: kaydırma; eski "Klasik Tuşlar" ayarlardan seçilebilir.
 
 ## v3.3.1 yaması (ayarlar paneli uyumluluğu)
 
@@ -34,7 +56,7 @@ Audi R8 V8, Ferrari 288 GTO, Fiat 500 Abarth, Alfa Romeo Giulia QV, Maserati Gra
 ## v3.1.0 yaması (arkadaş desteği)
 
 - **Arkadaş desteği:** 200 altına alınır. Sol alttaki altın renkli tuşa dokun (klavyede `H`). Altın yetince tuş yanıp söner; HUD'da `DESTEK x / 200 ALTIN` yazar.
-- **Kırmızı ve beyaz Testarossa** arkadan yetişip iki yanında gider (trafiğe çarpmadan şerit değiştirerek).
+- **Kırmızı ve beyaz süper otomobil** arkadan yetişip iki yanında gider (trafiğe çarpmadan şerit değiştirerek).
 - **Sırayla birer füze:** önce kırmızı, sonra beyaz atar. Füzeler önce polis aracına, sonra polis helikopterine gider; ikisi de vurulunca **aranma söner**. Polis yoksa yoldaki rastgele araçlara vurur.
 - İşleri bitince ikisi **birlikte çok hızlanıp** gider. Ardından yeniden alınabilir (altın yeterse).
 - Ayarlar `js/config.js` içindeki `friends` bölümünde (`cost`, füze hızı, bekleme süreleri).
@@ -185,7 +207,7 @@ Asfalt Rüzgârı; Canvas tabanlı, çevrimdışı çalışabilen ve bilgisayar/
 
 ## Oyun sistemleri
 
-- 11 araçlık garaj: 5 farklı gövde kitli performans otomobili, Murat 124, Tofaş Şahin, Renault 12 Toros, Fiat Egea, BMW M3 ve polis aracı.
+- 11 araçlık garaj: 5 farklı gövde kitli performans otomobili, klasik sedanlar, şehir araçları, spor coupe ve polis aracı.
 - Araca göre değişen hız/ivme/yol tutuşu ve motor sesi.
 - Sinyal vererek şerit değiştiren trafik; otomobil, minibüs, kamyon ve taksi.
 - Mesafe, altın, yakın geçiş ve zincir bonusları.

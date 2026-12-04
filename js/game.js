@@ -617,7 +617,7 @@ for(const sx of[-1,1]){const ox=sx*v.w*.15,oy=-v.h*.03,red=(sx<0)===(ph==0);gl(r
 function pill(x,y,txt,col){g.font='800 12px system-ui,sans-serif';const w=g.measureText(txt).width+26;g.fillStyle='rgba(0,0,0,.62)';g.beginPath();g.roundRect(x-w/2,y-13,w,26,13);g.fill();
 g.strokeStyle=col;g.lineWidth=1.5;g.stroke();g.fillStyle=col;g.textAlign='center';g.fillText(txt,x,y+4)}
 // ---------- Arkadaş desteği (v3.1) ----------
-// 200 altınla alınır (tuş ya da H). Kırmızı ve beyaz Testarossa arkadan yetişip oyuncunun iki yanında gider; sırayla birer füze atar.
+// 200 altınla alınır (tuş ya da H). Kırmızı ve beyaz süper otomobil arkadan yetişip oyuncunun iki yanında gider; sırayla birer füze atar.
 // Füzeler önce polis aracına, sonra helikoptere gider (ikisi de yoksa yoldaki rastgele araçlara). İkisi de inince aranma söner, arkadaşlar birlikte hızlanıp gider.
 const FC=CFG.friends,friends=[],fmis=[];
 let frPhase='',frT=0,frStep=0,frWait=0,frTargets=[],frActive=false;
@@ -996,53 +996,103 @@ function fitFont(txt,weight,maxPx,maxW){let px=maxPx;g.font=weight+' '+px+'px sy
 // ---------- Menüler: garaj, oyun sonu, duraklatma, geri sayım ----------
 const ease=q=>1-Math.pow(1-clamp(q,0,1),3),prevCache=new Map();
 // Seçili araç önizlemesi bir kez ışıltılı olarak önbelleğe alınır (shadowBlur her karede çizilirse mobilde çok yavaştır)
-function previewOf(m){let c=prevCache.get(m);if(!c){const pad=24,w=m.sprite.width/2,h=m.sprite.height/2;c=document.createElement('canvas');c.width=Math.ceil((w+pad*2)*2);c.height=Math.ceil((h+pad*2)*2);
-const x=c.getContext('2d');x.scale(2,2);x.shadowColor=m.color;x.shadowBlur=17;x.drawImage(m.sprite,pad,pad,w,h);c.pad=pad;c.sw=w;c.sh=h;prevCache.set(m,c)}return c}
+function previewOf(m){let c=prevCache.get(m);if(c&&c.src!==m.sprite)c=null;if(!c){const pad=24,w=m.sprite.width/2,h=m.sprite.height/2;c=document.createElement('canvas');c.width=Math.ceil((w+pad*2)*2);c.height=Math.ceil((h+pad*2)*2);
+const x=c.getContext('2d');x.scale(2,2);x.shadowColor=m.color;x.shadowBlur=13;x.drawImage(m.sprite,pad,pad,w,h);c.pad=pad;c.sw=w;c.sh=h;c.src=m.sprite;prevCache.set(m,c)}return c}
 function mbtn(id,x,y,w,h,fill,stroke,label,font,col,sc){const pr=pressed(id);g.save();g.translate(x+w/2,y+h/2);const k=(pr?.95:1)*(sc||1);g.scale(k,k);g.translate(-x-w/2,-y-h/2);if(pr)g.globalAlpha*=.82;
 g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,Math.min(14,h/2));g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()}
 if(label){g.fillStyle=col;g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillText(label,x+w/2,y+h/2+1,w-16);g.textBaseline='alphabetic'}g.restore()}
+// ---------- Garaj (v3.9.0): sade showroom — dönen platform, tek büyük araç, kaydırmalı araç şeridi ----------
+let gPos=-1,gLast=0,gbg=null,gbgKey='';
+const hexA=(c,a)=>{const n=parseInt(((c&&c[0]=='#'?c:'#ffd84a')+'').slice(1,7),16)||0;return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'};
+// Yerleşim: alttan yukarı hesaplanır, her ekran boyunda taşmadan sığar
+function garLayout(){
+const land=W>H,tu=touchUI(),sb=safe.b,N=Sprites.garageCars.length,L={land,tu,N};
+const px=Math.max(12,safe.l+8),pr=Math.max(12,safe.r+8);L.px=px;L.pr=pr;
+L.ty=Math.max(H*(land?.105:.095),safe.t+(tu&&!land?82:34));L.subY=L.ty+(land?17:Math.max(20,H*.036));
+L.th=land?clamp(H*.13,40,54):clamp(H*.085,46,64);L.bh=land?clamp(H*.105,36,44):clamp(H*.07,44,52);
+L.revY=H-sb-9;L.by=L.revY-16-(tu?0:14)-L.bh;
+L.aw=land?34:40;
+if(!land){
+ L.carY=L.by-14-L.th;L.barY=L.carY-14-36;L.descY=L.barY-10;L.nameY=L.descY-18;
+ const top=L.subY+14,bot=L.nameY-24;L.top=top;L.bot=bot;L.R=clamp(Math.min(W*.36,(bot-top)/2,120),46,120);L.cx=W/2;L.cy=(top+bot)/2;
+}else{
+ L.carY=L.revY-22-L.th;L.by=L.carY-12-L.bh;
+ const top=L.subY+12,bot=L.carY-12;L.top=top;L.bot=bot;L.cx=px+(W*.5-px)/2;L.R=clamp(Math.min((W*.5-px)/2.15,(bot-top)/2,120),40,120);L.cy=(top+bot)/2;
+ L.colX=W*.54;L.colW=W-L.colX-pr;L.y1=Math.max(L.subY+30,L.cy-74);L.by=Math.max(L.by,L.y1+118);L.by=Math.min(L.by,L.carY-12-L.bh);
+}
+return L}
+// Sabit arka plan (zemin, spot ışığı, platform, park çizgileri) bir kez önbelleğe çizilir
+function garBg(L){
+const key=[W,H,DPR,L.tu?1:0,safe.t,safe.b,safe.l,safe.r].join('x');if(gbg&&gbgKey===key)return gbg;
+const c=document.createElement('canvas');c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const x=c.getContext('2d');x.scale(DPR,DPR);
+let gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#090c13');gr.addColorStop(.5,'#121827');gr.addColorStop(1,'#07090e');x.fillStyle=gr;x.fillRect(0,0,W,H);
+// zemin karoları
+const T=Math.max(46,Math.round(Math.min(W,H)/7));x.strokeStyle='rgba(255,255,255,.04)';x.lineWidth=1;x.beginPath();
+for(let X=L.cx%T;X<W;X+=T){x.moveTo(X+.5,0);x.lineTo(X+.5,H)}for(let Y=L.cy%T;Y<H;Y+=T){x.moveTo(0,Y+.5);x.lineTo(W,Y+.5)}x.stroke();
+// tavan spot ışığı
+gr=x.createRadialGradient(L.cx,L.cy-L.R*.2,0,L.cx,L.cy,L.R*2.7);gr.addColorStop(0,'rgba(255,240,205,.27)');gr.addColorStop(.45,'rgba(255,240,205,.08)');gr.addColorStop(1,'rgba(255,240,205,0)');x.fillStyle=gr;x.fillRect(0,0,W,H);
+// park alanı köşe çizgileri
+const bw=Math.min(L.R*1.4,L.cx-6),bh=Math.min(L.R*1.3,(L.bot-L.top)/2),cl=Math.min(26,L.R*.3);x.strokeStyle='rgba(255,216,74,.7)';x.lineWidth=3;x.lineCap='square';
+for(const sx of[-1,1])for(const sy of[-1,1]){const px=L.cx+sx*bw,py=L.cy+sy*bh;x.beginPath();x.moveTo(px-sx*cl,py);x.lineTo(px,py);x.lineTo(px,py-sy*cl);x.stroke()}
+// dönen platform
+x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.arc(L.cx+2,L.cy+5,L.R+4,0,7);x.fill();
+gr=x.createRadialGradient(L.cx,L.cy-L.R*.25,L.R*.1,L.cx,L.cy,L.R);gr.addColorStop(0,'#2a3348');gr.addColorStop(.7,'#141a28');gr.addColorStop(1,'#0b0f18');
+x.fillStyle=gr;x.beginPath();x.arc(L.cx,L.cy,L.R,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.24)';x.lineWidth=2;x.stroke();
+x.strokeStyle='rgba(255,216,74,.32)';x.lineWidth=1.5;x.beginPath();x.arc(L.cx,L.cy,L.R+7,0,7);x.stroke();
+x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=1;x.beginPath();x.arc(L.cx,L.cy,L.R*.72,0,7);x.stroke();
+x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1.2;x.beginPath();
+for(let i=0;i<60;i++){const a=i/60*6.2832,r1=L.R*.955,r2=L.R*(i%5?.975:.99);x.moveTo(L.cx+Math.cos(a)*r1,L.cy+Math.sin(a)*r1);x.lineTo(L.cx+Math.cos(a)*r2,L.cy+Math.sin(a)*r2)}x.stroke();
+// araç şeridi rafı
+const rx=L.px,rw=W-L.px-L.pr;x.fillStyle='rgba(255,255,255,.035)';x.beginPath();x.roundRect(rx,L.carY-8,rw,L.th+16,16);x.fill();x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=1;x.stroke();
+// kenar karartması
+gr=x.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.78);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=gr;x.fillRect(0,0,W,H);
+gbg=c;gbgKey=key;return c}
 function drawTitle(){
-const now=performance.now(),te=ease((now-titleAt)/520),land=W>H,sb=safe.b,tu=touchUI(),N=Sprites.garageCars.length,
-model=Sprites.garageCars[skin]||Sprites.garageCars[0],st=model.stats||Sprites.garageCars[0].stats;
-g.fillStyle='rgba(0,0,0,.80)';g.fillRect(0,0,W,H);g.textAlign='center';
-const ty=Math.max(H*.105,safe.t+(tu&&!land?82:34));
+const now=performance.now(),te=ease((now-titleAt)/520),L=garLayout(),land=L.land,tu=L.tu,N=L.N,px=L.px,pr=L.pr,
+model=Sprites.garageCars[skin]||Sprites.garageCars[0],st=model.stats||Sprites.garageCars[0].stats,ac=model.color;
+const dt=Math.min(.05,Math.max(0,(now-gLast)/1000));gLast=now;
+if(gPos<0||!isFinite(gPos))gPos=skin;
+const dl=((skin-gPos+N/2)%N+N)%N-N/2;gPos+=dl*Math.min(1,dt*11);if(Math.abs(dl)<.003)gPos=skin;gPos=((gPos%N)+N)%N;
+g.drawImage(garBg(L),0,0,W,H);g.textAlign='center';
+// başlık
 g.save();g.globalAlpha=te;g.translate(0,(1-te)*-16);
-g.fillStyle='#fff';fitFont('ASFALT RÜZGÂRI','900',40,W-32);g.fillText('ASFALT RÜZGÂRI',W/2,ty);
-g.fillStyle='#ffd84a';g.font='800 13px system-ui,sans-serif';g.fillText('GARAJ  •  ARACINI SEÇ',W/2,ty+(land?17:H*.04));g.restore();
-// Seçili araç kartı
-const px=Math.max(12,safe.l+6),pw=W-px-Math.max(12,safe.r+6),py=Math.max(H*(land?.18:.175),ty+(land?30:H*.065)),
-previewH=Math.min(land?66:112,H*(land?.17:.16)),nameY=py+previewH+(land?30:43),ph=land?H*.34:Math.max(H*.30,nameY+34+17+16-py);
+g.fillStyle='#fff';fitFont('ASFALT RÜZGÂRI','900',40,W-32);g.fillText('ASFALT RÜZGÂRI',W/2,L.ty);
+g.fillStyle='#ffd84a';g.font='800 12px system-ui,sans-serif';g.fillText('GARAJ  •  '+(skin+1)+' / '+N,W/2,L.subY);g.restore();
+// platform üstünde seçili araç
 const sq=ease((now-swapAt)/240);
-g.save();g.globalAlpha=te;g.translate(0,(1-te)*18);
-g.fillStyle='rgba(15,19,30,.88)';g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;g.beginPath();g.roundRect(px,py,pw,ph,18);g.fill();g.stroke();
-g.fillStyle='rgba(255,255,255,.58)';g.font='700 10px system-ui,sans-serif';g.fillText('SEÇİLİ ARAÇ  '+(skin+1)+' / '+N,W/2,py+(land?13:18));
-const pc=previewOf(model),k=previewH/pc.sh,dw=pc.width/2*k,dh=pc.height/2*k,top=py+(land?15:24);
-g.globalAlpha=te*(.35+.65*sq);g.drawImage(pc,W/2+swapDir*46*(1-sq)-dw/2,top-pc.pad*k,dw,dh);g.globalAlpha=te;
-arrowHit=[];const aw=land?34:40,ah=land?42:50,acy=top+previewH/2;
-for(const d of[-1,1]){const ax=d<0?px+8:px+pw-8-aw,ay=acy-ah/2;mbtn('arr'+d,ax,ay,aw,ah,'rgba(255,255,255,.10)','rgba(255,255,255,.28)');
-g.strokeStyle='#ffd84a';g.lineWidth=3;g.lineCap='round';g.lineJoin='round';g.beginPath();const cx=ax+aw/2,cy=ay+ah/2;g.moveTo(cx-d*4,cy-8);g.lineTo(cx+d*4,cy);g.lineTo(cx-d*4,cy+8);g.stroke();arrowHit.push([ax-8,ay-8,aw+16,ah+16,d])}
-g.fillStyle='#fff';g.font='900 '+Math.min(22,W/15)+'px system-ui,sans-serif';g.fillText(model.name,W/2,nameY,pw-100);
-g.fillStyle='rgba(255,255,255,.68)';g.font='600 '+(land?9:11)+'px system-ui,sans-serif';g.fillText(model.desc,W/2,nameY+(land?13:17),pw-100);
-if(land){g.fillStyle='#ffd86a';g.font='800 9px system-ui,sans-serif';g.fillText('SON HIZ '+Math.round(st.topSpeed*.2)+' km/sa   •   İVME '+Math.round(st.accel*100)+'%',W/2,py+ph-7)}
-else{const bars=[['HIZ '+Math.round(st.topSpeed*.2),(st.topSpeed-650)/450],['İVME',(st.accel-.7)/.55],['DİREKSİYON',(st.steer-.8)/.4],['YOL TUTUŞ',(st.grip-.8)/.4]],cw=(pw-44)/2,bx0=px+16,by0=nameY+34;
-bars.forEach((q,i)=>{const cx=bx0+(i%2)*(cw+12),cy=by0+(i>>1)*17,lw=62,tw=cw-lw,v=clamp(q[1],.06,1)*(.3+.7*sq);
+g.save();g.globalAlpha=te;
+let gl=g.createRadialGradient(L.cx,L.cy,0,L.cx,L.cy,L.R*1.02);gl.addColorStop(0,hexA(ac,.36*(.45+.55*sq)));gl.addColorStop(1,hexA(ac,0));g.fillStyle=gl;g.beginPath();g.arc(L.cx,L.cy,L.R,0,7);g.fill();
+g.save();g.translate(L.cx,L.cy);g.rotate(now*.00035+(1-sq)*swapDir*1.7);g.strokeStyle=hexA(ac,.62);g.lineWidth=2;g.lineCap='round';g.setLineDash([L.R*.17,L.R*.11]);g.beginPath();g.arc(0,0,L.R*.9,0,7);g.stroke();g.restore();
+const pc=previewOf(model),k=Math.min(L.R*1.62/pc.sh,1.85),dw=pc.width/2*k,dh=pc.height/2*k;
+g.globalAlpha=te*(.3+.7*sq);g.save();g.translate(L.cx+swapDir*70*(1-sq),L.cy);g.rotate(Math.sin(now/950)*.03*sq);g.drawImage(pc,-dw/2,-dh/2,dw,dh);g.restore();g.globalAlpha=te;
+// araç adı, açıklama, özellik çubukları
+const nameY=land?L.y1:L.nameY,descY=land?L.y1+17:L.descY,cx2=land?L.colX+L.colW/2:W/2,tw=land?L.colW:W-px-pr;
+g.fillStyle='#fff';fitFont(model.name,'900',land?24:Math.min(26,W/14),tw-8);g.fillText(model.name,cx2,nameY);
+g.fillStyle='rgba(255,255,255,.66)';g.font='600 '+(land?10:11)+'px system-ui,sans-serif';g.fillText(model.desc,cx2,descY,tw-8);
+const bars=[['HIZ '+Math.round(st.topSpeed*.2),(st.topSpeed-650)/450],['İVME',(st.accel-.7)/.55],['DİREKSİYON',(st.steer-.8)/.4],['YOL TUTUŞ',(st.grip-.8)/.4]];
+const gw=land?L.colW:Math.min(300,W-px-pr),gx0=land?L.colX:(W-gw)/2,two=!land,cw=two?(gw-14)/2:gw,by0=land?L.y1+36:L.barY+8;
+bars.forEach((q,i)=>{const cx=two?gx0+(i%2)*(cw+14):gx0,cy=two?by0+(i>>1)*18:by0+i*17,lw=two?62:70,tw2=cw-lw,v=clamp(q[1],.06,1)*(.3+.7*sq);
 g.textAlign='left';g.fillStyle='rgba(255,255,255,.7)';g.font='700 9px system-ui,sans-serif';g.fillText(q[0],cx,cy+4);
-g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.roundRect(cx+lw,cy-1,tw,6,3);g.fill();
-g.fillStyle='hsl('+(40+v*80|0)+',85%,58%)';g.beginPath();g.roundRect(cx+lw,cy-1,tw*v,6,3);g.fill()});g.textAlign='center'}
-g.restore();
-// Garaj ızgarası: dikeyde 4 sütun (büyük dokunma alanı), yatayda 6 sütun
-const cols=land?6:(N>20?6:4),rows=Math.ceil(N/cols),gap=land?6:(N>20?5:8),bh=Math.max(40,Math.min(54,H*(land?.105:.075))),revY=H-sb-8,hintY=revY-14,by=hintY-22-bh,
-tw2=Math.min(land?92:112,(pw-gap*(cols-1))/cols),x0=(W-(tw2*cols+gap*(cols-1)))/2,y1=py+ph+(land?10:12),th=clamp((by-10-y1-gap*(rows-1))/rows,N>20?32:38,66);
-g.save();g.globalAlpha=te;g.translate(0,(1-te)*30);garageHit=[];
-for(let i=0;i<N;i++){const col=i%cols,row=(i/cols)|0,x=x0+col*(tw2+gap),y=y1+row*(th+gap),v=Sprites.garageCars[i],sel=i===skin;
-g.fillStyle=sel?'rgba(255,216,74,.22)':'rgba(255,255,255,.075)';g.strokeStyle=sel?'#ffd84a':'rgba(255,255,255,.18)';g.lineWidth=sel?2:1;g.beginPath();g.roundRect(x,y,tw2,th,9);g.fill();g.stroke();
-const sa=v.sprite.width/v.sprite.height,ih=Math.min(th*.58,tw2*.7/sa),iw=ih*sa;g.drawImage(v.sprite,x+tw2/2-iw/2,y+4,iw,ih);
-g.fillStyle=sel?'#ffe08a':'rgba(255,255,255,.88)';g.font='800 '+Math.max(9,Math.min(11,tw2*.14))+'px system-ui,sans-serif';g.fillText(v.short,x+tw2/2,y+th-6,tw2-4);
-garageHit.push([x,y,tw2,th,i])}
-const bw=Math.min(260,W-64),bx=(W-bw)/2;
-mbtn('start',bx,by,bw,bh,'#ffd84a',null,'SÜRÜŞE BAŞLA','900 15px system-ui,sans-serif','#171717',1+.018*Math.sin(now/260));garageStartHit=[bx,by,bw,bh];
-g.fillStyle='rgba(255,255,255,.62)';g.font='600 10px system-ui,sans-serif';g.fillText(tu?'Kaydır veya oklara dokun: araç seç':'← / → araç seç  •  ENTER başla',W/2,hintY);
-g.fillStyle='rgba(255,255,255,.48)';g.font='10px system-ui,sans-serif';g.fillText('Rekor '+best+'  •  v'+CFG.ver+'  •  '+N+' ARAÇ  •  SONSUZ OTOBAN',W/2,revY);
+g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.roundRect(cx+lw,cy-1,tw2,6,3);g.fill();
+g.fillStyle='hsl('+(40+v*80|0)+',85%,58%)';g.beginPath();g.roundRect(cx+lw,cy-1,tw2*v,6,3);g.fill()});g.textAlign='center';
+// araç şeridi (kaydırmalı, yalnız birkaç araç görünür)
+garageHit=[];arrowHit=[];
+const cyC=L.carY+L.th/2,aw=L.aw,avail=W-2*(px+aw+8),sp=Math.min(land?84:78,avail/(land?7:5));
+for(const d of[-1,1]){const ax=d<0?px+4:W-pr-aw-4,ay=L.carY-2,ah=L.th+4;mbtn('arr'+d,ax,ay,aw,ah,'rgba(255,255,255,.08)','rgba(255,255,255,.22)');
+g.strokeStyle='#ffd84a';g.lineWidth=3;g.lineCap='round';g.lineJoin='round';g.beginPath();const ccx=ax+aw/2,ccy=ay+ah/2;g.moveTo(ccx-d*4,ccy-8);g.lineTo(ccx+d*4,ccy);g.lineTo(ccx-d*4,ccy+8);g.stroke();arrowHit.push([ax-8,ay-8,aw+16,ah+16,d])}
+// seçili aracın arkasında sarı ışık
+gl=g.createRadialGradient(W/2,cyC,0,W/2,cyC,L.th*.8);gl.addColorStop(0,'rgba(255,216,74,.24)');gl.addColorStop(1,'rgba(255,216,74,0)');g.fillStyle=gl;g.fillRect(W/2-L.th,cyC-L.th,L.th*2,L.th*2);
+const f0=Math.floor(gPos)-4,f1=Math.ceil(gPos)+4;
+for(let i=f0;i<=f1;i++){const o=i-gPos,ao=Math.abs(o);if(ao*sp>avail/2-4)continue;
+ const idx=((i%N)+N)%N,v=Sprites.garageCars[idx],scl=1-Math.min(ao,3)*.16,al=ao<.5?1:clamp(1.1-ao*.3,.15,.78),xx=W/2+o*sp,sa=v.sprite.width/v.sprite.height,ih=L.th*.84*scl,iw=ih*sa;
+ g.globalAlpha=te*al;g.drawImage(v.sprite,xx-iw/2,cyC-ih/2,iw,ih);if(ao>.5)garageHit.push([xx-sp/2,L.carY-6,sp,L.th+12,idx])}
+g.globalAlpha=te;g.fillStyle='#ffd84a';g.beginPath();g.roundRect(W/2-11,L.carY+L.th+1,22,3,2);g.fill();
+// başla düğmesi ve alt yazı
+const bw=land?Math.min(L.colW,260):Math.min(260,W-64),bx=land?L.colX+(L.colW-bw)/2:(W-bw)/2;
+mbtn('start',bx,L.by,bw,L.bh,'#ffd84a',null,'SÜRÜŞE BAŞLA','900 15px system-ui,sans-serif','#171717',1+.018*Math.sin(now/260));garageStartHit=[bx,L.by,bw,L.bh];
+g.fillStyle='rgba(255,255,255,.5)';g.font='600 10px system-ui,sans-serif';
+if(!tu)g.fillText('← / → araç seç  •  ENTER başla',W/2,L.revY-14);
+g.fillStyle='rgba(255,255,255,.4)';g.font='10px system-ui,sans-serif';g.fillText('Rekor '+best+'  •  v'+CFG.ver,W/2,L.revY);
 g.restore();g.textAlign='left'}
 function drawOver(){
 const now=performance.now(),oa=clamp((now-overAt)/320,0,1),oe=ease(oa),land=W>H,tu=touchUI(),sb=safe.b;

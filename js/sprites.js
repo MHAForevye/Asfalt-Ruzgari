@@ -359,7 +359,7 @@ function heritageCar(kind){
       x.fillStyle='#dfd9c9';rr(x,w*.08,h*.94,w*.84,3,1);x.fill();
       x.fillStyle='#ff5a45';rr(x,w*.12,h*.87,w*.16,5,1.5);x.fill();rr(x,w*.72,h*.87,w*.16,5,1.5);x.fill();
     }else{
-      // E36 M3: dört kapılı sedan, ikiz böbrek ızgara ve çift yuvarlak far.
+      // Kuzgun M36: dört kapılı sedan, ikiz böbrek ızgara ve çift yuvarlak far.
       x.fillStyle='rgba(255,255,255,.23)';rr(x,w*.15,h*.045,w*.70,h*.18,5);x.fill();
       x.fillStyle='#dce2e5';rr(x,w*.40,h*.025,w*.20,3,1);x.fill();
       x.fillStyle='#252b30';rr(x,w*.405,h*.04,w*.075,h*.09,2);x.fill();rr(x,w*.52,h*.04,w*.075,h*.09,2);x.fill();
@@ -380,11 +380,11 @@ function heritageCar(kind){
 }
 
 const heritageCars=[
-  {name:'DeLorean DMC-12',short:'DELOREAN',desc:'Paslanmaz çelik • martı kanat kapılar',kind:'delorean',color:'#b9c0c5',sprite:heritageCar('delorean')},
-  {name:'Bentley S3',short:'BENTLEY S3',desc:'Klasik lüks sedan • çift yuvarlak far',kind:'bentley',color:'#b7b2a4',sprite:heritageCar('bentley')},
-  {name:'Lamborghini Miura',short:'MIURA P400',desc:'İtalyan V12 • alçak orta motorlu coupe',kind:'miura',color:'#e8b91d',sprite:heritageCar('miura')},
-  {name:'Klasik Amerikan V8',short:'AMERİKAN V8',desc:'60’lar klasiği • krom ve kuyruk kanatları',kind:'american',color:'#a91f25',sprite:heritageCar('american')},
-  {name:'BMW M3 E36',short:'BMW M3 E36',desc:'90’lar performans sedanı • sıralı altı',kind:'e36',color:'#aeb8c1',sprite:heritageCar('e36')}
+  {name:'Delta Kanat K12',short:'DELTA K12',desc:'Fırçalı çelik görünüm • martı kanat kapılar',kind:'delorean',color:'#b9c0c5',sprite:heritageCar('delorean')},
+  {name:'Asil Majestik',short:'ASİL MAJ.',desc:'Klasik lüks sedan • çift yuvarlak far',kind:'bentley',color:'#b7b2a4',sprite:heritageCar('bentley')},
+  {name:'Boğa Q400',short:'BOĞA Q400',desc:'Gürleyen V12 • alçak orta motorlu coupe',kind:'miura',color:'#e8b91d',sprite:heritageCar('miura')},
+  {name:'Bulvar Kralı V8',short:'BULVAR V8',desc:'60’lar tarzı klasik • krom ve kuyruk kanatları',kind:'american',color:'#a91f25',sprite:heritageCar('american')},
+  {name:'Kuzgun M36',short:'KUZGUN M36',desc:'90’lar performans sedanı • sıralı altı',kind:'e36',color:'#aeb8c1',sprite:heritageCar('e36')}
 ];
 Sprites.garageCars.push({name:'Polis Aracı',short:'POLİS',desc:'Görev modu • kaçak aracı bazukayla yakala',color:'#2a62ff',sprite:Sprites.police,cop:true});
 heritageCars.forEach((v,i)=>Sprites.garageCars.push({...v}));
@@ -460,7 +460,7 @@ function featuredCar(kind){
       x.strokeStyle='rgba(210,215,216,.7)';x.lineWidth=.8;for(let i=0;i<5;i++){x.beginPath();x.moveTo(w*(.32+i*.075),h*.76);x.lineTo(w*(.32+i*.075),h*.85);x.stroke()}
       x.fillStyle='#bd2429';rr(x,w*.12,h*.88,w*.20,h*.045,1);x.fill();rr(x,w*.68,h*.88,w*.20,h*.045,1);x.fill();
     }else if(kind==='camaro'){
-      // Camaro Z/28: kare burun, dört far ve iki geniş açık renk şerit.
+      // Kor ZX-28: kare burun, dört far ve iki geniş açık renk şerit.
       x.fillStyle='#20252a';rr(x,w*.20,h*.055,w*.60,h*.12,2);x.fill();
       x.fillStyle='#ced1ce';rr(x,w*.10,h*.035,w*.80,2.5,1);x.fill();
       for(const xx of[.20,.34,.66,.80]){x.fillStyle='#11171c';x.beginPath();x.arc(w*xx,h*.12,2.6,0,Math.PI*2);x.fill();x.fillStyle='#f4e9c9';x.beginPath();x.arc(w*xx,h*.12,1.8,0,Math.PI*2);x.fill()}
@@ -490,7 +490,7 @@ function featuredCar(kind){
       x.fillStyle='#ff384d';rr(x,w*.13,h*.84,w*.17,3.5,1);x.fill();rr(x,w*.70,h*.84,w*.17,3.5,1);x.fill();
       x.fillStyle='#151a1f';rr(x,w*.35,h*.92,w*.30,3,1.5);x.fill();
     }else{
-      // Panamera: alçalan fastback tavan, uzun kaput ve dört noktalı LED imzası.
+      // Panora Gran: alçalan fastback tavan, uzun kaput ve dört noktalı LED imzası.
       x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.moveTo(w*.22,h*.20);x.quadraticCurveTo(w*.5,h*.13,w*.78,h*.20);x.lineTo(w*.73,h*.73);x.quadraticCurveTo(w*.5,h*.79,w*.27,h*.73);x.closePath();x.fill();
       x.fillStyle='#111a21';x.beginPath();x.moveTo(w*.20,h*.25);x.quadraticCurveTo(w*.5,h*.18,w*.80,h*.25);x.lineTo(w*.72,h*.69);x.quadraticCurveTo(w*.5,h*.75,w*.28,h*.69);x.closePath();x.fill();
       x.fillStyle=glass;x.beginPath();x.moveTo(w*.24,h*.27);x.quadraticCurveTo(w*.5,h*.21,w*.76,h*.27);x.lineTo(w*.69,h*.66);x.quadraticCurveTo(w*.5,h*.71,w*.31,h*.66);x.closePath();x.fill();
@@ -513,15 +513,15 @@ function featuredCar(kind){
   });
 }
 const featuredCars=[
-  {name:'Ford Mustang 1969',short:'MUSTANG 69',desc:'Klasik muscle car • çift siyah kaput şeridi',color:'#e6c84a',sprite:featuredCar('mustang')},
-  {name:'Chevrolet Camaro Z/28',short:'CAMARO Z/28',desc:'Amerikan V8 • turuncu gövde ve çift şerit',color:'#e66d32',sprite:featuredCar('camaro')},
-  {name:'TOGG T10X',short:'TOGG T10X',desc:'Elektrikli SUV • geniş panoramik tavan',color:'#c5263c',sprite:featuredCar('togg')},
-  {name:'Porsche Panamera',short:'PANAMERA',desc:'Performans sedanı • fastback gövde',color:'#b87535',sprite:featuredCar('panamera')}
+  {name:'Bozkır Atı 69',short:'BOZKIR 69',desc:'Klasik muscle car • çift siyah kaput şeridi',color:'#e6c84a',sprite:featuredCar('mustang')},
+  {name:'Kor ZX-28',short:'KOR ZX28',desc:'V8 muscle • turuncu gövde ve çift şerit',color:'#e66d32',sprite:featuredCar('camaro')},
+  {name:'Yıldırım E10',short:'YILDIRIM E10',desc:'Elektrikli SUV • geniş panoramik tavan',color:'#c5263c',sprite:featuredCar('togg')},
+  {name:'Panora Gran',short:'PANORA',desc:'Performans sedanı • fastback gövde',color:'#b87535',sprite:featuredCar('panamera')}
 ];
 Sprites.garageCars.push(...featuredCars);
 
 
-// ---- v3.6: Audi R8 ve İtalyan otomobil koleksiyonu ----
+// ---- v3.6: orta motorlu spor otomobil ve süper otomobil koleksiyonu ----
 // Her model üstten görünüm için ayrı siluet, kabin oranı, jant, far ve gövde detaylarıyla çizilir.
 function v36Car(kind){
   const spec={
@@ -605,7 +605,7 @@ function v36Car(kind){
     x.fillStyle='#d8dee1';rr(x,w*.12,h*.975,w*.76,2,1);x.fill();
     // Markaya/model ailesine özgü ayırt edici gövde ayrıntıları.
     if(kind==='audi'){
-      // R8'in yan blade panelleri ve geniş arka kanadı.
+      // Aura RX'in yan blade panelleri ve geniş arka kanadı.
       x.fillStyle='#17242d';rr(x,w*.075,h*.47,w*.15,h*.17,3);x.fill();rr(x,w*.775,h*.47,w*.15,h*.17,3);x.fill();
       x.fillStyle='rgba(13,23,31,.8)';rr(x,w*.08,h*.87,w*.84,4,1.5);x.fill();
       x.fillStyle='#d6e0e4';rr(x,w*.10,h*.835,w*.80,2,1);x.fill();
@@ -636,7 +636,7 @@ function v36Car(kind){
       x.fillStyle='#1b2a34';for(const xx of[.12,.79])for(let i=0;i<3;i++)x.fillRect(w*xx,h*(.49+i*.045),w*.09,1.5);
       x.fillStyle='#d2e0e6';x.beginPath();x.arc(w*.5,h*.105,1.7,0,Math.PI*2);x.fill();
     }else{
-      // Pagani'nin orta karbon omurgası, çoklu arka egzoz ve geniş arka güverte.
+      // Zenit Z'nin orta karbon omurgası, çoklu arka egzoz ve geniş arka güverte.
       x.fillStyle='rgba(19,24,29,.55)';x.fillRect(w*.465,h*.11,w*.07,h*.76);
       x.strokeStyle='rgba(229,207,158,.5)';x.lineWidth=.8;x.beginPath();x.moveTo(w*.5,h*.14);x.lineTo(w*.5,h*.84);x.stroke();
       x.fillStyle='#171c21';for(const xx of[.28,.40,.60,.72]){x.beginPath();x.arc(w*xx,h*.90,2.3,0,Math.PI*2);x.fill();x.strokeStyle='#b8c1c5';x.lineWidth=.65;x.stroke()}
@@ -647,12 +647,12 @@ function v36Car(kind){
   });
 }
 const v36Cars=[
-  {name:'Audi R8 V8',short:'AUDI R8 V8',desc:'Orta motorlu Alman spor otomobili • V8',kind:'audi',color:'#168fd0'},
-  {name:'Ferrari 288 GTO',short:'FERRARI 288',desc:'İtalyan çift turbo V8 • klasik süper otomobil',kind:'ferrari',color:'#c82825'},
-  {name:'Fiat 500 Abarth',short:'FIAT 500',desc:'İtalyan şehir klasiği • kompakt sportif gövde',kind:'fiat',color:'#f0c84a'},
-  {name:'Alfa Romeo Giulia QV',short:'ALFA GIULIA',desc:'İtalyan performans sedanı • sportif dört kapı',kind:'alfa',color:'#245f9b'},
-  {name:'Maserati GranTurismo',short:'MASERATI GT',desc:'İtalyan lüks GT • uzun kaput ve V6 karakteri',kind:'maserati',color:'#47657e'},
-  {name:'Pagani Zonda',short:'PAGANI ZONDA',desc:'İtalyan el yapımı hiper otomobil • karbon detaylar',kind:'pagani',color:'#a98a59'}
+  {name:'Aura RX V8',short:'AURA RX',desc:'Orta motorlu spor otomobil • V8',kind:'audi',color:'#168fd0'},
+  {name:'Fırtına 288 GTX',short:'FIRTINA 288',desc:'Çift turbo V8 • klasik süper otomobil',kind:'ferrari',color:'#c82825'},
+  {name:'Minik Sprint',short:'MİNİK SPR.',desc:'Şehir klasiği • kompakt sportif gövde',kind:'fiat',color:'#f0c84a'},
+  {name:'Alora Q4',short:'ALORA Q4',desc:'Performans sedanı • sportif dört kapı',kind:'alfa',color:'#245f9b'},
+  {name:'Marmara Gran GT',short:'MARMARA GT',desc:'Lüks GT • uzun kaput ve V6 karakteri',kind:'maserati',color:'#47657e'},
+  {name:'Zenit Hiper Z',short:'ZENİT Z',desc:'El yapımı hiper otomobil • karbon detaylar',kind:'pagani',color:'#a98a59'}
 ].map(v=>({...v,sprite:v36Car(v.kind)}));
 Sprites.garageCars.push(...v36Cars);
 
@@ -702,27 +702,27 @@ const heritageTunes=[
   {topSpeed:1020,accel:1.18,steer:1.16,grip:1.17,drift:.91,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.18,idle:50,range:148,shift:14,volume:.94,filter:1.30,octave:2.00,sub:.16,throttle:.98,rough:.06,shiftDrop:.10}}
 ];
 const featuredTunes=[
-  // Mustang: torklu kalkış ve kontrollü kaslı gövde salınımı.
+  // Bozkır Atı 69: torklu kalkış ve kontrollü kaslı gövde salınımı.
   {topSpeed:1000,accel:1.16,steer:1.00,grip:1.02,drift:1.12,sound:{wave:'sawtooth',harmonic:'square',pitch:1.08,idle:48,range:142,shift:14,volume:1.02,filter:1.18,octave:1.82,sub:.24,throttle:.96,rough:.16,shiftDrop:.12}},
-  // Camaro: daha yüksek son hız, biraz daha arkadan kaymaya yatkın.
+  // Kor ZX-28: daha yüksek son hız, biraz daha arkadan kaymaya yatkın.
   {topSpeed:1035,accel:1.13,steer:.98,grip:.98,drift:1.16,sound:{wave:'square',harmonic:'sawtooth',pitch:1.14,idle:52,range:150,shift:15,volume:1.00,filter:1.24,octave:1.90,sub:.22,throttle:.98,rough:.14,shiftDrop:.11}},
-  // TOGG: elektrikli tork hissi, hızlı tepki ve SUV tutuşu.
+  // Yıldırım E10: elektrikli tork hissi, hızlı tepki ve SUV tutuşu.
   {topSpeed:930,accel:1.24,steer:1.02,grip:1.20,drift:.82,sound:{wave:'sine',harmonic:'triangle',pitch:.64,idle:18,range:104,shift:2,volume:.78,filter:.92,octave:1.18,sub:.18,throttle:.88,rough:.015,shiftDrop:.02}},
-  // Panamera: dengeli lüks performans sedanı ve uzun oranlı motor sesi.
+  // Panora Gran: dengeli lüks performans sedanı ve uzun oranlı motor sesi.
   {topSpeed:1080,accel:1.20,steer:1.14,grip:1.18,drift:.88,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.18,idle:47,range:146,shift:13,volume:.96,filter:1.28,octave:1.98,sub:.16,throttle:.96,rough:.055,shiftDrop:.10}}
 ];
 const v36Tunes=[
-  // Audi R8 V8: yüksek devirli, dengeli dört teker tutuşlu orta motor.
+  // Aura RX V8: yüksek devirli, dengeli dört teker tutuşlu orta motor.
   {topSpeed:1090,accel:1.24,steer:1.16,grip:1.18,drift:.91,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.27,idle:54,range:156,shift:15,volume:.96,filter:1.38,octave:2.10,sub:.18,throttle:1.0,rough:.06,shiftDrop:.09}},
-  // Ferrari 288 GTO: çok güçlü turbo ivmesi, arkadan itişli canlı karakter.
+  // Fırtına 288 GTX: çok güçlü turbo ivmesi, arkadan itişli canlı karakter.
   {topSpeed:1120,accel:1.29,steer:1.12,grip:1.13,drift:1.02,sound:{wave:'sawtooth',harmonic:'square',pitch:1.24,idle:51,range:154,shift:16,volume:1.0,filter:1.34,octave:2.02,sub:.20,throttle:1.0,rough:.10,shiftDrop:.10}},
-  // Fiat 500 Abarth: kısa dingil mesafesi, hafif gövde ve çevik dönüş.
+  // Minik Sprint: kısa dingil mesafesi, hafif gövde ve çevik dönüş.
   {topSpeed:790,accel:.91,steer:1.26,grip:1.13,drift:1.02,sound:{wave:'square',harmonic:'triangle',pitch:.90,idle:38,range:98,shift:9,volume:1.02,filter:.94,octave:1.58,sub:.28,throttle:.76,rough:.12,shiftDrop:.16}},
-  // Alfa Romeo Giulia QV: hızlı sedan, dengeli yol tutuş ve yön değiştirme.
+  // Alora Q4: hızlı sedan, dengeli yol tutuş ve yön değiştirme.
   {topSpeed:1060,accel:1.19,steer:1.14,grip:1.16,drift:.96,sound:{wave:'sawtooth',harmonic:'triangle',pitch:1.13,idle:49,range:144,shift:14,volume:.96,filter:1.25,octave:1.92,sub:.20,throttle:.96,rough:.06,shiftDrop:.11}},
-  // Maserati GranTurismo: ağırbaşlı ama yüksek hızlı uzun yol GT.
+  // Marmara Gran GT: ağırbaşlı ama yüksek hızlı uzun yol GT.
   {topSpeed:1040,accel:1.14,steer:1.04,grip:1.20,drift:.91,sound:{wave:'triangle',harmonic:'sawtooth',pitch:1.02,idle:43,range:132,shift:12,volume:1.0,filter:1.12,octave:1.78,sub:.30,throttle:.86,rough:.07,shiftDrop:.13}},
-  // Pagani Zonda: koleksiyonun en yüksek son hızına sahip hiper otomobil.
+  // Zenit Hiper Z: koleksiyonun en yüksek son hızına sahip hiper otomobil.
   {topSpeed:1150,accel:1.31,steer:1.18,grip:1.19,drift:.90,sound:{wave:'sawtooth',harmonic:'square',pitch:1.38,idle:60,range:174,shift:17,volume:.98,filter:1.48,octave:2.20,sub:.14,throttle:1.0,rough:.05,shiftDrop:.08}}
 ];
 Sprites.garageCars.forEach((model,i)=>{
@@ -731,55 +731,7 @@ Sprites.garageCars.forEach((model,i)=>{
   model.stats=tune||driveTunes[0];model.stats.sound=model.stats.sound||driveTunes[0].sound;
 });
 
-// ---- v3.7.0: tüm araçlara ortak kalite katmanı (boya derinliği, cam yansıması, kenar gölgesi, zemin teması) ----
-function polish(src){
-  if(!src||!src.width)return src;
-  const W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  x.drawImage(src,0,0);
-  x.globalCompositeOperation='source-atop';
-  // 1) Silindirik boya gölgesi: ortası parlak, yanlar koyu
-  let g=x.createLinearGradient(0,0,W,0);
-  g.addColorStop(0,'rgba(0,0,0,.30)');g.addColorStop(.16,'rgba(0,0,0,.04)');g.addColorStop(.36,'rgba(255,255,255,.17)');g.addColorStop(.5,'rgba(255,255,255,.05)');g.addColorStop(.72,'rgba(0,0,0,.07)');g.addColorStop(1,'rgba(0,0,0,.36)');
-  x.fillStyle=g;x.fillRect(0,0,W,H);
-  // 2) Kaput/tavan ışığı ve arka koyuluk
-  g=x.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'rgba(255,255,255,.14)');g.addColorStop(.28,'rgba(255,255,255,.05)');g.addColorStop(.62,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.20)');
-  x.fillStyle=g;x.fillRect(0,0,W,H);
-  // 3) Çapraz parlak yansıma bandı (cilalı boya)
-  x.save();x.translate(W*.5,H*.5);x.rotate(-.42);
-  g=x.createLinearGradient(-W*.5,0,W*.5,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.42,'rgba(255,255,255,.0)');g.addColorStop(.5,'rgba(255,255,255,.15)');g.addColorStop(.58,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0)');
-  x.fillStyle=g;x.fillRect(-W,-H,W*2,H*2);x.restore();
-  // 4) Kenarlarda kontur derinliği (vinyet)
-  g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.62);
-  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.22)');
-  x.fillStyle=g;x.fillRect(0,0,W,H);
-  // 5) Cam yansıması: koyu mavi/gri cam piksellerine hafif gökyüzü parlaması
-  try{
-    const d=x.getImageData(0,0,W,H),a=d.data,hh=H;
-    for(let i=0;i<a.length;i+=4){
-      if(a[i+3]<200)continue;
-      const r=a[i],gg=a[i+1],b=a[i+2],m=Math.max(r,gg,b);
-      const sm=Math.max(0,Math.min(1,(120-m)/50));
-      if(sm>0&&b>=r-10&&b>=gg-14){
-        const py=((i>>2)/W|0)/hh,px=((i>>2)%W)/W,t=Math.max(0,1-Math.abs(px+py*.55-.72)*3.6)*.36*sm;
-        a[i]=Math.min(255,r+70*t+6);a[i+1]=Math.min(255,gg+95*t+8);a[i+2]=Math.min(255,b+120*t+10);
-      }
-    }
-    x.globalCompositeOperation='source-over';x.putImageData(d,0,0);
-  }catch(e){}
-  // 6) Zemin teması: aracın altına yumuşak gölge
-  x.globalCompositeOperation='destination-over';
-  x.save();x.translate(W/2+W*.02,H/2+H*.015);x.scale(1,H/W);
-  g=x.createRadialGradient(0,0,W*.16,0,0,W*.5);g.addColorStop(0,'rgba(0,0,0,.38)');g.addColorStop(.7,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,0)');
-  x.fillStyle=g;x.fillRect(-W/2,-W/2,W,W);x.restore();
-  x.globalCompositeOperation='source-over';
-  for(const k of Object.keys(src))if(!(k in c))try{c[k]=src[k]}catch(e){}
-  return c;
-}
-for(const m of Sprites.garageCars)m.sprite=polish(m.sprite);
-for(const k of['red','dark','grey','white','npcBlue','npcSilver','npcGreen','npcSand','npcWine','taxi'])if(Sprites[k])Sprites[k]=polish(Sprites[k]);
-if(Sprites.skins)Sprites.skins=Sprites.skins.map(polish);
-if(Sprites.player)Sprites.player=polish(Sprites.player);
+// (v3.8.0: eski polish() kaldırıldı; yeni araç kalite katmanı dosyanın sonundadır)
 
 Sprites.coin=mk(24,24,x=>{const gr=x.createRadialGradient(9,9,2,12,12,12);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.6,'#f5c518');gr.addColorStop(1,'#b8860b');
 x.fillStyle=gr;x.beginPath();x.arc(12,12,10.5,0,7);x.fill();x.strokeStyle='#8a6208';x.lineWidth=1.5;x.stroke();
@@ -880,7 +832,7 @@ Sprites.ships.forEach(s=>{const L=s.shipL,W=s.shipW;s.lights=[[L/2-L*.12,-W*.46,
 Sprites.ships[2].fun=[-480/2+226,0];Sprites.ships[2].radar=[480/2-480*.24-18,0];
 }
 
-// ---- v3.1: Arkadaş desteği araçları: Ferrari Testarossa (kırmızı ve beyaz), yukarıdan görünüm ----
+// ---- v3.1: Arkadaş desteği araçları: kırmızı ve beyaz süper otomobil, yukarıdan görünüm ----
 // Alçak burun, yatay panjurlu motor kapağı, yanlarda meşhur dilimli hava girişleri, arkada siyah panjurlu panel
 function testarossa(col){const w=44,h=98,dk=shade(col,-90);return mk(w+8,h+8,x=>{x.translate(4,4);
 x.fillStyle='rgba(0,0,0,.3)';rr(x,3,5,w,h,12);x.fill();
@@ -908,7 +860,7 @@ x.beginPath();x.moveTo(w*.22,h*.555);x.lineTo(w*.78,h*.555);x.lineTo(w*.7,h*.64)
 // motor kapağı panjurları
 x.fillStyle='rgba(0,0,0,.34)';rr(x,w*.2,h*.65,w*.6,h*.235,3);x.fill();
 x.fillStyle='rgba(8,8,10,.82)';for(let i=0;i<8;i++)x.fillRect(w*.24,h*.66+i*h*.028,w*.52,1.7);
-// yan hava girişleri (Testarossa dilimleri)
+// yan hava girişleri (dilimli panjurlar)
 x.strokeStyle='rgba(8,8,10,.9)';x.lineWidth=1.6;x.lineCap='round';
 for(let k=0;k<5;k++){const y0=h*.455+k*h*.04;x.beginPath();x.moveTo(w*.0,y0+4);x.lineTo(w*.15,y0-1);x.stroke();x.beginPath();x.moveTo(w,y0+4);x.lineTo(w*.85,y0-1);x.stroke()}
 // aynalar
