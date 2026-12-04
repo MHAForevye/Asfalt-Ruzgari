@@ -10,7 +10,7 @@ const ls={
  del(k){try{localStorage.removeItem(k);return true}catch(e){return false}}
 };
 const savedAmount=Number(ls.get(K.amount));
-const st={fn:null,amount:Number.isInteger(savedAmount)&&savedAmount>=50&&savedAmount<=10000?savedAmount:200,busy:false,msg:'',err:false,user:null,needsLogin:false};
+const st={fn:null,amount:Number.isInteger(savedAmount)&&savedAmount>=50&&savedAmount<=10000?savedAmount:200,busy:false,msg:'',err:false,user:null,needsLogin:false,loading:false};
 let box=null,observer=null,rfFlight=null;
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
@@ -76,13 +76,20 @@ async function api2(path,body,t,r){
  return r;
 }
 const err=j=>(j&&(j.message||j.error&&(j.error.message||j.error)))||'İşlem tamamlanamadı.';
-async function refreshState(){
- if(st.needsLogin||!ls.get(K.tok))return;
+async function refreshState(force){
+ if(!ls.get(K.tok)||st.loading)return;
+ if(st.needsLogin&&!force)return;
+ st.loading=true;st.msg='';st.err=false;render();
  try{
   const {s,j}=await api('/api/npass/id/game/state');
-  if(s===200&&j.ok){st.fn=Number(j.fn)||0;st.msg='';st.err=false}
-  else if(s!==401){st.msg=err(j);st.err=true}
- }catch(e){st.msg='Banka bağlantısına ulaşılamadı. ID bağlantın korunuyor.';st.err=true}
+  if(s===200&&j&&j.ok){st.fn=Number(j.fn)||0;st.msg='';st.err=false}
+  else if(!st.msg){
+   st.err=true;
+   st.msg=s===401?'Banka kimliği doğrulamadı (401). YENİLE’ye bas; olmazsa bağlantıyı kesip yeniden bağlan.'
+    :(j&&(j.message||j.error)?err(j):'Banka bakiyesi alınamadı')+' (HTTP '+s+'). YENİLE’ye basıp tekrar dene.';
+  }
+ }catch(e){st.msg='Banka bağlantısına ulaşılamadı. ID bağlantın korunuyor; YENİLE’ye basıp tekrar dene.';st.err=true}
+ st.loading=false;
 }
 function credit(ref,gold){
  const d=ls.get(K.done)||[];if(d.includes(ref))return false;
@@ -109,7 +116,7 @@ function render(){
  if(!box)return;
  const t=ls.get(K.tok),on=!!(t&&t.accessToken);
  box.innerHTML='<b>FOREVYE ID · FN → ALTIN</b>'+
- (on?(st.needsLogin?'<small class="fid-status">FOREVYE ID kaydı bulundu · Yeniden doğrulama gerekli</small><div class="fid-line"><button type="button" data-fid="login">FOREVYE ID İLE YENİDEN BAĞLAN</button><button type="button" data-fid="out" class="fid-sec">BAĞLANTIYI KES</button></div><small>Kimlik kaydın silinmedi. Yeniden bağlanınca FN bakiyen tekrar yüklenir.</small>' :'<small class="fid-status">'+(t.user?'Bağlı: '+esc(t.user):'FOREVYE ID bağlı')+' · Bankada: '+(st.fn==null?'yükleniyor…':st.fn+' FN')+'</small>'+
+ (on?(st.needsLogin?'<small class="fid-status">FOREVYE ID kaydı bulundu · Yeniden doğrulama gerekli</small><div class="fid-line"><button type="button" data-fid="login">FOREVYE ID İLE YENİDEN BAĞLAN</button><button type="button" data-fid="out" class="fid-sec">BAĞLANTIYI KES</button></div><small>Kimlik kaydın silinmedi. Yeniden bağlanınca FN bakiyen tekrar yüklenir.</small>' :'<small class="fid-status">'+(t.user?'Bağlı: '+esc(t.user):'FOREVYE ID bağlı')+' · Bankada: '+(st.fn==null?(st.loading?'yükleniyor…':'alınamadı'):st.fn+' FN')+'</small>'+(st.fn==null&&!st.loading?'<div class="fid-line"><button type="button" data-fid="refresh">BANKAYI YENİLE</button></div>':'')+
   '<div class="fid-line"><button type="button" data-fid="dec" aria-label="Miktarı azalt">−</button><strong>'+st.amount+' FN → '+st.amount+' ALTIN</strong><button type="button" data-fid="inc" aria-label="Miktarı artır">+</button></div>'+
   '<div class="fid-line"><button type="button" data-fid="go"'+(st.busy?' disabled':'')+'>ALTINA ÇEVİR</button><button type="button" data-fid="out" class="fid-sec">BAĞLANTIYI KES</button></div>'+
   '<small>Tek yönlüdür: altın FN’ye geri çevrilemez. Seçtiğin miktar ve ID bağlantısı bu cihazda saklanır.</small>')
@@ -123,6 +130,7 @@ function mount(el){
   const b=e.target.closest&&e.target.closest('[data-fid]');if(!b)return;e.stopPropagation();
   const a=b.dataset.fid;
   if(a==='login')login();else if(a==='out')logout();else if(a==='go')convert();
+  else if(a==='refresh')refreshState(true).then(render).catch(render);
   else if(a==='inc'){st.amount=Math.min(10000,st.amount+(st.amount>=1000?500:50));ls.set(K.amount,st.amount);render()}
   else if(a==='dec'){st.amount=Math.max(50,st.amount-(st.amount>1000?500:50));ls.set(K.amount,st.amount);render()}
  });
@@ -132,5 +140,5 @@ function mount(el){
  refreshState().then(render).catch(render);
 }
 window.FID={mount,refresh:refreshState};
-finishLogin().then(()=>{render();if(st.msg&&window.SET&&SET.open)SET.open()});
+finishLogin().then(()=>{render();refreshState().then(render).catch(render);if(st.msg&&window.SET&&SET.open)SET.open()});
 })();
