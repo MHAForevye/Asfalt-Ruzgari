@@ -152,6 +152,7 @@ ambulanceMode=false,medMission=0,medGoal=0,medUnload=0,medLane=0,medHospital=0,m
 // Kayıtlar (tarayıcı belleği)
 try{best=+localStorage.getItem('ar_best')||0;cn=Math.max(0,Math.floor(+localStorage.getItem('ar_gold')||0));const sv=localStorage.getItem('ar_car');skin=sv!==null?clamp(+sv||0,0,Sprites.garageCars.length-1):0;muted=localStorage.getItem('ar_mute')=='1'}catch(e){}
 const saveGold=()=>{try{localStorage.setItem('ar_gold',cn)}catch(e){}};
+window.ARGold={get:()=>cn,add:n=>{n=Math.floor(+n)||0;if(n>0){cn+=n;saveGold()}}};
 const saveMute=()=>{try{localStorage.setItem('ar_mute',muted?1:0)}catch(e){}};
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 function applyCarSkin(o){const m=Sprites.garageCars[skin]||Sprites.garageCars[0];o.s=m.sprite;o.stats=m.stats||Sprites.garageCars[0].stats;o.sound=o.stats.sound;copMode=!!m.cop;ambulanceMode=false;o.w=m.sprite.width/2-8;o.h=m.sprite.height/2-8;calcGears()}

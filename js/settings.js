@@ -84,4 +84,5 @@ el.addEventListener('click',e=>{
 },{passive:false});
 addEventListener('keydown',e=>{if(!isOpen)return;if(e.code==='Escape'||e.code==='KeyO')close();e.stopImmediatePropagation();e.preventDefault()},true);
 document.body.appendChild(el);
+if(window.FID)FID.mount(el);
 })();
