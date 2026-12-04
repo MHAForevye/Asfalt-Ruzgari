@@ -871,3 +871,81 @@ x.fillStyle='#b3171c';rr(x,w*.05,h*.925,w*.13,h*.05,1.6);x.fill();rr(x,w*.82,h*.
 x.fillStyle='#ff6d5a';x.fillRect(w*.07,h*.932,w*.09,1.3);x.fillRect(w*.84,h*.932,w*.09,1.3);
 x.fillStyle='#8f969b';x.beginPath();x.arc(w*.38,h*.995,1.6,0,7);x.arc(w*.62,h*.995,1.6,0,7);x.fill()})}
 Sprites.testaRed=testarossa('#d41f1b');Sprites.testaWhite=testarossa('#f1f1ec');
+
+// ---- v3.10: Motosikletler (yukarıdan görünüm, ön = yukarı). Özgün çizim: marka/logo yok ----
+// motoSport: kırmızı gövdeli, beyaz-mavi şeritli spor motosiklet • motoCruiser: siyah gövdeli, kromlu chopper
+function motoSport(){const W=26,H=58;return mk(W,H,x=>{x.translate(W/2,H/2);
+const lg=(x0,x1,c0,c1,c2)=>{const g=x.createLinearGradient(x0,0,x1,0);g.addColorStop(0,c0);g.addColorStop(.5,c1);g.addColorStop(1,c2);return g};
+// zemin gölgesi
+x.fillStyle='rgba(0,0,0,.26)';x.beginPath();x.ellipse(1.6,2.2,9.5,25,0,0,7);x.fill();
+// lastikler
+x.fillStyle='#121417';rr(x,-2.7,-25,5.4,15,2.6);x.fill();rr(x,-3.6,9,7.2,17,3);x.fill();
+x.fillStyle='#3a3f45';x.fillRect(-.5,-23,1,11);x.fillRect(-.6,11,1.2,13);
+// egzoz (sağ), salıncak
+x.fillStyle=lg(4.3,7,'#b9c0c6','#f1f3f4','#7c848b');rr(x,4.4,8,2.7,17,1.3);x.fill();x.fillStyle='#2a2d31';x.fillRect(4.5,24.2,2.5,1.4);
+x.strokeStyle='#4a5057';x.lineWidth=1.6;x.beginPath();x.moveTo(-2.2,8);x.lineTo(-2.4,19);x.moveTo(2.2,8);x.lineTo(2.4,19);x.stroke();
+// ön çamurluk + çatal
+x.strokeStyle='#8e969d';x.lineWidth=1.3;x.beginPath();x.moveTo(-1.6,-12);x.lineTo(-1.6,-5);x.moveTo(1.6,-12);x.lineTo(1.6,-5);x.stroke();
+x.fillStyle=lg(-3.5,3.5,'#e63a40','#c8161d','#8c0e13');rr(x,-3.5,-22,7,11,3.2);x.fill();
+// kaporta (burun, cam, yanlarda beyaz-mavi şerit)
+x.save();x.beginPath();x.moveTo(0,-15);x.bezierCurveTo(4,-14.2,7.4,-9,7.8,-2.5);x.bezierCurveTo(8,1.5,7,5,5.4,8);x.lineTo(-5.4,8);x.bezierCurveTo(-7,5,-8,1.5,-7.8,-2.5);x.bezierCurveTo(-7.4,-9,-4,-14.2,0,-15);x.closePath();
+x.fillStyle=lg(-8,8,'#ee4a4e','#d3171e','#8e0d12');x.fill();x.clip();
+x.fillStyle='#f4f6f8';x.beginPath();x.moveTo(-8,-1.5);x.lineTo(-3.6,-8.5);x.lineTo(-2.2,-8.5);x.lineTo(-8,3.2);x.fill();x.beginPath();x.moveTo(8,-1.5);x.lineTo(3.6,-8.5);x.lineTo(2.2,-8.5);x.lineTo(8,3.2);x.fill();
+x.fillStyle='#1d3f9c';x.beginPath();x.moveTo(-8,3.2);x.lineTo(-2.2,-8.5);x.lineTo(-1,-8.5);x.lineTo(-8,6.6);x.fill();x.beginPath();x.moveTo(8,3.2);x.lineTo(2.2,-8.5);x.lineTo(1,-8.5);x.lineTo(8,6.6);x.fill();
+x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.ellipse(-3.2,-9,1.2,5,.25,0,7);x.fill();x.restore();
+// ön far ve cam
+x.fillStyle='#fff7c9';rr(x,-3.7,-13.2,2.6,1.5,.7);x.fill();rr(x,1.1,-13.2,2.6,1.5,.7);x.fill();
+x.fillStyle='rgba(30,56,96,.78)';x.beginPath();x.ellipse(0,-6.2,3.3,3.1,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.45)';x.beginPath();x.ellipse(-1,-7.3,1,1.4,.4,0,7);x.fill();
+// depo
+x.fillStyle=lg(-5,5,'#e8393f','#c8161d','#7f0b10');rr(x,-4.9,-1.5,9.8,13,4.4);x.fill();
+x.fillStyle='rgba(255,255,255,.4)';rr(x,-3.3,-.2,1.5,8,.8);x.fill();x.fillStyle='#1d3f9c';rr(x,-.7,-.4,1.4,11,.7);x.fill();
+// kuyruk
+x.fillStyle=lg(-4,4,'#e0343a','#bf141b','#7b0b0f');rr(x,-3.9,12,7.8,12,3.6);x.fill();x.fillStyle='#ff4a3d';rr(x,-1.9,23,3.8,1.6,.8);x.fill();
+// sürücü: dizler, kollar, sırt, kask
+x.fillStyle='#232830';x.beginPath();x.ellipse(-5.7,6.5,2.1,4,.12,0,7);x.fill();x.beginPath();x.ellipse(5.7,6.5,2.1,4,-.12,0,7);x.fill();
+x.strokeStyle='#2b313a';x.lineWidth=2.5;x.lineCap='round';x.beginPath();x.moveTo(-3.6,6.2);x.lineTo(-7.1,-1.8);x.moveTo(3.6,6.2);x.lineTo(7.1,-1.8);x.stroke();
+x.fillStyle='#1b1f26';x.beginPath();x.ellipse(0,10.6,4.9,6.6,0,0,7);x.fill();
+x.fillStyle='#f4f6f8';x.fillRect(-4.2,8.4,8.4,1.2);x.fillStyle='#c8161d';x.fillRect(-4.2,9.6,8.4,1);
+x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.ellipse(-1.6,9.2,1.6,3.6,.1,0,7);x.fill();
+const hg=x.createRadialGradient(-1.2,2.4,.6,0,3.6,4.8);hg.addColorStop(0,'#ffffff');hg.addColorStop(1,'#bfc6cd');x.fillStyle=hg;x.beginPath();x.ellipse(0,4.4,3.8,4.3,0,0,7);x.fill();
+x.fillStyle='#16306f';x.beginPath();x.ellipse(0,2.5,3,1.7,0,Math.PI,0,true);x.fill();x.fillStyle='#c8161d';x.fillRect(-.5,1.2,1,6.6);
+// gidon, el tutacağı, aynalar
+x.strokeStyle='#14171b';x.lineWidth=1.5;x.beginPath();x.moveTo(-8,-2);x.lineTo(8,-2);x.stroke();x.fillStyle='#0f1114';x.fillRect(-8.9,-3,1.8,2.6);x.fillRect(7.1,-3,1.8,2.6);
+x.strokeStyle='#31363c';x.lineWidth=.8;x.beginPath();x.moveTo(-6.8,-3.6);x.lineTo(-9,-6);x.moveTo(6.8,-3.6);x.lineTo(9,-6);x.stroke();x.fillStyle='#1a1d21';x.beginPath();x.ellipse(-9.2,-6.4,1.7,1.1,.5,0,7);x.fill();x.beginPath();x.ellipse(9.2,-6.4,1.7,1.1,-.5,0,7);x.fill()})}
+function motoCruiser(){const W=36,H=66;return mk(W,H,x=>{x.translate(W/2,H/2);
+const lg=(x0,x1,c0,c1,c2)=>{const g=x.createLinearGradient(x0,0,x1,0);g.addColorStop(0,c0);g.addColorStop(.5,c1);g.addColorStop(1,c2);return g};
+const chrome=(a,b,w,h,r)=>{x.fillStyle=lg(a,a+w,'#8d949a','#f5f7f8','#6f777d');rr(x,a,b,w,h,r);x.fill()};
+x.fillStyle='rgba(0,0,0,.27)';x.beginPath();x.ellipse(1.8,2.2,10,29,0,0,7);x.fill();
+// lastikler (arka kalın)
+x.fillStyle='#111316';rr(x,-2.3,-30,4.6,17,2.3);x.fill();rr(x,-5.2,13,10.4,19,4.2);x.fill();
+x.fillStyle='#3a3f45';x.fillRect(-.5,-28,1,13);
+// egzozlar (sağda iki, solda bir krom boru)
+chrome(7.2,2,2.6,28,1.3);chrome(4.6,6,2.4,26,1.2);chrome(-9.8,5,2.4,24,1.2);
+x.fillStyle='#22252a';x.fillRect(7.3,29.2,2.4,1.5);x.fillRect(4.7,30,2.2,1.4);x.fillRect(-9.7,28.2,2.2,1.4);
+// ön çamurluk (krom) ve çatal
+x.strokeStyle='#c4cacf';x.lineWidth=1.1;x.beginPath();x.moveTo(-2.1,-13);x.lineTo(-2.1,-4);x.moveTo(2.1,-13);x.lineTo(2.1,-4);x.stroke();
+chrome(-3.8,-27,7.6,13,3.8);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(-.35,-26,.7,11);
+// far kovanı
+const fg=x.createRadialGradient(-.8,-12.2,.4,0,-11,3.4);fg.addColorStop(0,'#fffbe0');fg.addColorStop(.5,'#e6d89a');fg.addColorStop(1,'#7c848a');x.fillStyle=fg;x.beginPath();x.arc(0,-11,3.2,0,7);x.fill();x.strokeStyle='#d8dde0';x.lineWidth=.8;x.stroke();
+// motor (V-twin): iki yana taşan kanatlı silindirler
+for(const s of[-1,1]){x.save();x.translate(s*7.2,5.5);x.rotate(s*.1);chrome(-2.5,-5.5,5,11,1.6);x.strokeStyle='rgba(30,34,38,.55)';x.lineWidth=.6;for(let i=0;i<6;i++){x.beginPath();x.moveTo(-2.5,-4.2+i*1.7);x.lineTo(2.5,-4.2+i*1.7);x.stroke()}x.restore()}
+// arka çamurluk (siyah, krom kenarlı)
+x.fillStyle=lg(-6.3,6.3,'#2c3036','#0e0f11','#050506');rr(x,-6.3,13,12.6,17,5.4);x.fill();x.strokeStyle='#cfd5d9';x.lineWidth=.8;x.beginPath();x.moveTo(-5.9,16);x.lineTo(-5.9,28);x.moveTo(5.9,16);x.lineTo(5.9,28);x.stroke();
+x.fillStyle='#d9232a';rr(x,-1.8,29.6,3.6,1.5,.7);x.fill();
+// depo (siyah damla) ve yansıma
+x.fillStyle=lg(-6.3,6.3,'#33383f','#0d0e10','#050506');x.beginPath();x.ellipse(0,1.2,5.9,9.6,0,0,7);x.fill();
+x.fillStyle='rgba(255,255,255,.34)';x.beginPath();x.ellipse(-2.5,-1.6,1.1,5,.1,0,7);x.fill();chrome(-2.2,-2.6,4.4,2,1);
+// koltuk
+x.fillStyle=lg(-5.8,5.8,'#2a2420','#16110f','#0a0807');x.beginPath();x.ellipse(0,12.4,5.8,6.2,0,0,7);x.fill();
+// sürücü: bacaklar, kollar (yukarı kalkık gidon), gövde, yarım kask
+x.fillStyle='#2e3643';x.beginPath();x.ellipse(-5.6,8.4,2.5,5,.2,0,7);x.fill();x.beginPath();x.ellipse(5.6,8.4,2.5,5,-.2,0,7);x.fill();
+x.fillStyle='#17181b';x.beginPath();x.ellipse(-8.6,1.2,1.8,2.7,.2,0,7);x.fill();x.beginPath();x.ellipse(8.6,1.2,1.8,2.7,-.2,0,7);x.fill();
+x.strokeStyle='#d0d6da';x.lineWidth=1.6;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(-14.5,-4.6);x.quadraticCurveTo(-8,-2.4,0,-6.2);x.quadraticCurveTo(8,-2.4,14.5,-4.6);x.stroke();
+x.strokeStyle='#1a1b1e';x.lineWidth=3;x.beginPath();x.moveTo(-14.4,-4.6);x.lineTo(-12.2,-4.2);x.moveTo(14.4,-4.6);x.lineTo(12.2,-4.2);x.stroke();
+x.strokeStyle='#2b2118';x.lineWidth=3.3;x.beginPath();x.moveTo(-4.6,9);x.lineTo(-12.2,-2.6);x.moveTo(4.6,9);x.lineTo(12.2,-2.6);x.stroke();
+x.fillStyle='#1b1613';x.beginPath();x.ellipse(0,9.6,6.4,5.3,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.1)';x.beginPath();x.ellipse(-2,8,2.2,3,.2,0,7);x.fill();
+x.fillStyle='#c6a15a';x.fillRect(-3,13,6,1);
+const hg=x.createRadialGradient(-1.4,6,.6,0,7.4,5.6);hg.addColorStop(0,'#4b4f55');hg.addColorStop(1,'#0c0d0f');x.fillStyle=hg;x.beginPath();x.arc(0,7.6,4.3,0,7);x.fill();x.fillStyle='rgba(255,255,255,.3)';x.beginPath();x.ellipse(-1.4,6,1.2,2,.3,0,7);x.fill();
+// aynalar
+x.fillStyle='#d6dbde';x.beginPath();x.ellipse(-14.6,-6.8,1.8,1.2,.4,0,7);x.fill();x.beginPath();x.ellipse(14.6,-6.8,1.8,1.2,-.4,0,7);x.fill()})}
+Sprites.motoSport=motoSport();Sprites.motoCruiser=motoCruiser();

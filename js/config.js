@@ -1,5 +1,5 @@
 // Asfalt Rüzgârı: tüm ayarlar ve renk şablonu burada
-const CFG={ver:'3.9.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
+const CFG={ver:'3.10.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
 // Çarpma eşikleri (km/h cinsinden çarpma hızı = çarpışma yönündeki göreli hız)
 // soft altı: hiçbir şey olmaz • soft-hard arası: polis tetiklenir • hard üstü: kaza (oyun biter)
 hit:{soft:30,hard:50},
@@ -13,10 +13,23 @@ assist:{start:60,follow:140},
 police:{hp:25,every:10,burst:5,interval:.14,aim:.9,bulletV:1250,gap:230,vMax:930,vChase:1060,align:24,range:760,giveUp:1900,slow:.28},
 // Virajlı yol (v3.3: çok daha yumuşak ve uzun dalgalı): a1/a2 genlik, w1/w2 dalga sıklığı (1/birim), follow: oyuncuyu virajın dışına sürükleme gücü (0 = kapalı), warn: viraj uyarısı eşiği
 curve:{on:true,start:900,ramp:3200,a1:110,a2:16,w1:1/1700,w2:1/2600,follow:.06,warn:36},
+// Viraj sıklığı seçenekleri (Ayarlar > VİRAJ SIKLIĞI; v3.10): 0 = Az (eski v3.9 yolu) • 1 = Normal • 2 = Çok
+// start/ramp: virajların başladığı mesafe ve yumuşak giriş • a1/a2: genlik • w1/w2: dalga sıklığı • ep: düz bölümlerin tekrar aralığı • fl: düz bölüm oranı (büyüdükçe düz bölüm azalır)
+curveLv:[
+ {start:900,ramp:3200,a1:110,a2:16,w1:1/1700,w2:1/2600,ep:5600,fl:.25},
+ {start:700,ramp:2400,a1:140,a2:22,w1:1/1400,w2:1/2000,ep:4800,fl:.5},
+ {start:520,ramp:1800,a1:175,a2:30,w1:1/1100,w2:1/1600,ep:4000,fl:.7}],
 // U dönüşü (v3.3): işaretli noktalarda sol şeritten girilen isteğe bağlı dönüş; karşı yönün 6 şeritli yoluna alır
 // on: açık/kapalı • first: ilk dönüşün mesafesi (m) [min,max] • every: sonrakiler arası (m) [min,max]
 // gap: iki yol arası boşluk (px) • v: dönüş sırasındaki hız (px/sn)
 uturn:{on:true,first:[2600,3600],every:[6500,9500],gap:300,v:300},
+// Motosikletler (v3.10): trafikte hızlı gider, şerit değiştirip arabaları sollar. Aynı anda en çok 2 tane (1 spor + 1 chopper).
+// vMin/vMax: seyir hızı (px/sn) • gap: biri gidince yenisi gelene kadar bekleme (sn) [min,max] • back: arkadan gelip oyuncuyu geçme olasılığı
+// weave: gereksiz yere de şerit değiştirme aralığı (sn) [min,max] • lane: şerit değiştirme hızı
+moto:{on:true,vMin:520,vMax:760,gap:[5,11],back:.45,weave:[2.4,5.2],lane:3.4},
+// Üst geçit / alt geçit (v3.10): yolun üstünden geçen köprü (araç yolu ya da yaya üst geçidi) ve altından geçilen tünel
+// first: ilk geçidin mesafesi (m) [min,max] • every: sonrakiler arası (m) [min,max] • tunnel: tünel uzunluğu (px) • under: alt geçit (tünel) olasılığı
+pass:{on:true,first:[900,1500],every:[1700,3000],tunnel:1500,under:.45},
 // Polis helikopteri (v3.0): polis peşindeyken gelir, yukarıdan nişan alıp şarjör boşaltır
 // delay: takip başladıktan kaç sn sonra gelsin • max: aynı anda en çok helikopter • mag: şarjör (mermi) • every: iki şarjör arası sn [min,max]
 // interval: mermi aralığı (sn) • lock: nişan alma uyarısı (sn) • bulletV: mermi hızı • spread: saçılma (px) • life: kalış süresi [min,max] sn • cool: ayrıldıktan sonra yeniden gelme bekleme (sn)

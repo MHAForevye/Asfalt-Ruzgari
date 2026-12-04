@@ -166,3 +166,9 @@ canvas{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-ind
 @media(max-width:380px){#setp .gesture-screen{min-height:108px;padding:7px 6px 27px;gap:4px}#setp .gesture-screen .zone small{font-size:7px}#setp .gesture-head span{font-size:8px}}
 /* Yeni kontrol modunda polis görevindeki ateş düğmesi de erişilebilir kalır. */
 .touch.gesture-controls.cop #ui #fire{display:flex;right:calc(16px + var(--sar));bottom:calc(22px + var(--sab));width:calc(var(--b)*.82);height:calc(var(--b)*.82)}
+
+/* v3.10: hız efektleri anahtarları ve viraj seçimi */
+#setp .fx-prefs{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin:9px 0 2px}
+#setp .fx-prefs .toggle-row{cursor:pointer;min-height:34px}
+#setp .fx-prefs .toggle-row span{line-height:1.2}
+@media (max-width:350px){#setp .fx-prefs{grid-template-columns:1fr}}

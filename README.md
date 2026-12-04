@@ -1,4 +1,11 @@
-# Asfalt Rüzgârı v3.9.0
+# Asfalt Rüzgârı v3.10.0
+
+## v3.10.0 (yama: efekt ayarları, virajlar, motosikletler, alt/üst geçitler, tır hatası)
+- **Hata düzeltmesi:** Bomba yüklü tır patlayınca hemen çarpılırsa ekran kararık/gri ve mesaj takılı kalıyordu. Patlama efektleri artık her durumda söner.
+- **Ayarlar > HIZ EFEKTLERİ:** Tam / Sakin / Kapalı ön ayarı ve tek tek anahtarlar: hız çizgileri, kenar karartma, hızla uzaklaşma, ekran sarsıntısı, flaş ve renk filtresi (mide bulantısı için).
+- **Ayarlar > VİRAJ SIKLIĞI:** Az / Normal / Çok (varsayılan Çok). Ayarlar config.js içindeki `curveLv` bölümündedir.
+- **Motosikletler:** Kırmızı spor ve siyah chopper; aynı anda en çok 2 tane, şerit değiştirip arabaları sollar. Çarparsanız motosiklet savrulur, oyun bitmez. Ayar: `CFG.moto`.
+- **Üst geçit ve alt geçit:** Araç yolu köprüsü, yaya üst geçidi ve içeride farların yandığı tünel (üstünden kesişen yol geçer). Ayar: `CFG.pass`.
 
 ## v3.9.0 (gerçekçi boya, yeni garaj, özgün araç adları)
 - **Araç boyası ve kaplamalar:** her araca modeline göre bir kaplama verildi: parlak, metalik, sedef (açıya göre renk kayar), yarı mat, mat ve düz ticari boya. Renkler daha canlı; kaput ve tavan boyunca uzun cilalı yansıma şeritleri, mat araçlarda ince boya tanesi var. Kaplama listesi `js/carfx.js` başındadır (`FIN_BY_NAME`, `FIN_BY_KEY`).

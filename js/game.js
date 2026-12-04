@@ -31,11 +31,13 @@ let Kcursor=0,lastGear=-1,shiftDrop=0;
 // ---------- Virajlı yol (v3.0) ----------
 // Dünya yol eksenine göre tutulur (şeritler, çarpışmalar, trafik hep yola göre). Viraj, çizimde satır satır yatay kaydırma
 // (bkz. composeWorld) ve oyuncuya uygulanan hafif yana sürüklenme ile verilir. CFG.curve.on=false ile kapanır.
-const CU=CFG.curve;let cuPh=[0,0,0,0],curveSide=0,cRef=0;
+const CU=CFG.curve;let cuPh=[0,0,0,0],curveSide=0,cRef=0,cvLv=-1;
+// v3.10: viraj sıklığı ayarlardan seçilir (Az / Normal / Çok); seçim değişince yol parametreleri güncellenir
+function applyCurve(){const k=SET.curve;if(cvLv===k)return;const lv=(CFG.curveLv||[])[k];if(!lv)return;cvLv=k;Object.assign(CU,lv)}
 function curveSeed(){cuPh=[rnd(0,6.283),rnd(0,6.283),rnd(0,6.283),rnd(0,6.283)];curveSide=0}
 // y: dünya konumu (ileri = küçük y). Dönüş: yol eksenin yanal kayması (birim). Zarf, bazı bölümlerde yolu düz bırakır.
 function roadC(y){const u=-y;if(!CU.on||u<=CU.start)return 0;
-const q=clamp((u-CU.start)/CU.ramp,0,1),ramp=q*q*(3-2*q),env=clamp((Math.sin(u/5600+cuPh[3])+.25)/.7,0,1),e=env*env*(3-2*env);
+const q=clamp((u-CU.start)/CU.ramp,0,1),ramp=q*q*(3-2*q),env=clamp((Math.sin(u/(CU.ep||5600)+cuPh[3])+(CU.fl==null?.25:CU.fl))/.7,0,1),e=env*env*(3-2*env);
 return ramp*e*uFlat(y)*(CU.a1*Math.sin(u*CU.w1+cuPh[0])+CU.a2*Math.sin(u*CU.w2+cuPh[1]))}
 
 // ---------- U dönüşü (v3.3) ----------
@@ -54,7 +56,7 @@ function scheduleUTurns(){
   if(!UC.on||copMode||ambulanceMode)return;
   if(!nextUDist)nextUDist=rnd(UC.first[0],UC.first[1]);
   while(dist>=nextUDist-300){let d=nextUDist;
-    for(let k=0;k<8;k++){let bad=Math.abs(nextBridgeDist-d)<450;for(const b of riverBridges)if(Math.abs(b.distance-d)<450)bad=true;if(!bad)break;d+=500}
+    for(let k=0;k<8;k++){let bad=Math.abs(nextBridgeDist-d)<450||ovClash(d);for(const b of riverBridges)if(Math.abs(b.distance-d)<450)bad=true;if(!bad)break;d+=500}
     uZones.push({cy:-d*10,dist:d,used:false,passed:false,hide:false,warned:false});nextUDist=d+rnd(UC.every[0],UC.every[1])}
   uZones=uZones.filter(z=>car.y>z.cy-2800||(uT&&uT.z===z));
   if(state==='play'&&!uT&&!pop)for(const z of uZones)if(!z.warned&&!z.used&&car.y>z.cy+300&&car.y<z.cy+1300){z.warned=true;say('U DÖNÜŞÜ YAKLAŞIYOR  •  İSTERSEN SOL ŞERİT',2.4)}
@@ -80,7 +82,7 @@ function finishUTurn(){
   const u=uT,v=u.v;u.z.hide=true;
   car.x=laneX(2);car.y=2*u.ys-car.y;car.ang=car.yaw=0;car.vx=0;car.v=v;uT=null;uRot=0;
   npcs=[];coins=[];cyclists=[];P.length=K.length=0;lk[0]=lk[1]=null;riverBridges.length=0;rings.length=0;bullets.length=0;rampJump=null;
-  curveSeed();nextBridgeDist=dist+rnd(1050,1450);nextUDist=dist+rnd(UC.every[0],UC.every[1]);spawnT=0;
+  curveSeed();ovReset();nextBridgeDist=dist+rnd(1050,1450);nextUDist=dist+rnd(UC.every[0],UC.every[1]);spawnT=0;
   camX=car.x*.35;camLA=0;camY=car.y;for(let i=0;i<6;i++)spawn(car.y-300-i*260,false);
   say('KARŞI YÖNDESİN',1.8)}
 // Çizim: karşı yol (ikinci 6 şerit), kavisli bağlantı, şerit boyası ve tabelalar
@@ -209,7 +211,7 @@ const mkV=(s,x,y,v)=>({k:s,s:Sprites[s],x,y,v,ang:0,yaw:0,vx:0,spin:0,w:Sprites[
 const TYPES=['red','white','dark','grey','white','truck','truckRed','npcBlue','npcSilver','npcGreen','npcSand','npcWine','npcSilver','npcBlue'];
 let car,npcs,spawnT;
 const pat={grass:g.createPattern(Sprites.grassTile,'repeat'),road:g.createPattern(Sprites.roadTile,'repeat')};
-function reset(){lastGear=-1;shiftDrop=0;cyclists=[];curveSeed();uReset();helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;hpRegen=0;heliAlert=0;lastShooter='cop';cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
+function reset(){lastGear=-1;shiftDrop=0;cyclists=[];applyCurve();curveSeed();uReset();ovReset();motoCd=rnd(2.5,4.5);helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;hpRegen=0;heliAlert=0;lastShooter='cop';cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
 state='play';lockGas=false;gasPrev=false;gasOn=false;assistBr=false;dist=bonus=score=0;shake=0;camX=camY=camLA=0;camZ=1;combo=comboT=0;pop=null;nos=1;steerSm=0;crashT=0;paused=false;newBest=false;Kcursor=0;clearInput();
 hp=PC.hp;cop=null;bombTruck=bombChaser=null;bombEventCd=0;bombGray=bombShock=bombRipple=0;rampJump=null;rampEventCd=0;rampSafeT=0;rampLandT=0;riverBridges.length=0;nextBridgeDist=rnd(1050,1450);riverBridgeSerial=0;copSt='chase';bullets.length=0;rings.length=0;hurt=flare=muzzle=0;exploded=false;overMsg='KAZA!';overNote='';tsNow=1;grayNow=0;focus=0;rockSlow=rockHold=rockHit=0;bombEta=-1;missionInit();friendsReset();
 for(let i=0;i<6;i++)spawn(-300-i*260,false)}
@@ -237,7 +239,7 @@ function pad(){const o={steer:0,gas:0,brake:0,nos:0,fire:0};try{const list=navig
 if(p){const ax=p.axes[0]||0,b=i=>!!(p.buttons[i]&&p.buttons[i].pressed);o.steer=Math.abs(ax)>.12?ax:0;o.gas=b(7)||b(0);o.brake=b(6)||b(1);o.nos=b(5)||b(2);o.fire=b(3)||b(4)}}catch(e){}return o}
 function crash(n){state='crash';crashT=0;shake=1;car.spin=(Math.random()<.5?-1:1)*(3+car.v/260);car.vx+=(n?(car.x>=n.x?1:-1):(Math.random()<.5?-1:1))*240;if(n){n.v*=.5;n.damage=3}
 debris(car.x,car.y);nb=.7;combo=0;comboT=0;clearInput();vib(220)}
-function finish(){state='over';overAt=performance.now();score=Math.max(0,dist+bonus);newBest=score>best;
+function finish(){state='over';overAt=performance.now();pop=null;shake=0;score=Math.max(0,dist+bonus);newBest=score>best;
 if(newBest){best=score;try{localStorage.setItem('ar_best',best)}catch(e){}}}
 function skidMarks(on){if(!on){lk[0]=lk[1]=null;return}
 const c=Math.cos(car.yaw),s=Math.sin(car.yaw),oy=car.h*.3;
@@ -340,7 +342,7 @@ const inGap=(y,m)=>{for(const b of riverBridges)if(Math.abs(y-b.centerY)<RV_G+(m
 const shipX=b=>b.x0+b.dir*b.spd*(tm-b.t0);
 function scheduleRiverBridges(){
   while(dist>=nextBridgeDist-260){
-    while(uClash(nextBridgeDist))nextBridgeDist+=500;
+    while(uClash(nextBridgeDist)||ovClash(nextBridgeDist))nextBridgeDist+=500;
     const d=nextBridgeDist,cy=-d*10,dir=Math.random()<.5?-1:1,spd=rnd(44,66),eta=clamp((car.y-cy)/Math.max(car.v,380),2,9);
     riverBridges.push({id:++riverBridgeSerial,distance:d,centerY:cy,dir,spd,type:(Math.random()*Sprites.ships.length)|0,t0:tm,x0:rnd(-80,80)-dir*spd*eta,playerUsed:false});
     nextBridgeDist+=rnd(4800,6400);
@@ -557,7 +559,7 @@ const dx=Math.abs(car.x-x),dy=Math.abs(car.y-y),near=Math.hypot(dx,dy*.72);if(ne
 for(const n of npcs){if(n===b||n===bombChaser)continue;const d=Math.hypot(n.x-x,(n.y-y)*.72);if(d<760){wreckVehicle(n,n.x<x?-1:1);n.vx+=(n.x-x<0?-1:1)*rnd(160,300);}}
 wreckVehicle(b,-1);b.vx-=180;if(bombChaser){wreckVehicle(bombChaser,1);bombChaser.vx+=260;}
 bombEventCd=38;bombTruck=null;bombChaser=null;}
-function updateBombConvoy(dt){bombEta=-1;if(bombTruck&&!bombTruck.detonated&&!npcs.includes(bombTruck)){bombTruck=null;bombChaser=null;bombEventCd=25}if(bombChaser&&!npcs.includes(bombChaser))bombChaser=null;bombShock=Math.max(0,bombShock-dt);bombGray=Math.max(0,bombGray-dt);bombRipple=Math.max(0,bombRipple-dt);bombEventCd=Math.max(0,bombEventCd-dt);
+function updateBombConvoy(dt){bombEta=-1;if(bombTruck&&!bombTruck.detonated&&!npcs.includes(bombTruck)){bombTruck=null;bombChaser=null;bombEventCd=25}if(bombChaser&&!npcs.includes(bombChaser))bombChaser=null;bombEventCd=Math.max(0,bombEventCd-dt);
 if(bombTruck&&!bombTruck.detonated){const b=bombTruck;const gap=car.y-b.y;if(!bombChaser&&!b.ambushed&&gap<2380&&gap>120)startBombAmbush();
 if(bombChaser&&!bombChaser.detonated){const f=bombChaser,dx=Math.abs(f.x-b.x),dy=f.y-b.y,rel=f.v-b.v;if(rel>8)bombEta=Math.max(0,(dy-(f.h+b.h)*.55)/rel);if(Math.abs(dx)<(f.w+b.w)*.45&&dy>0&&dy<(f.h+b.h)*.55){detonateBombHauler()}}
 if(gap>2600||gap< -900){bombTruck=null;bombChaser=null;bombEventCd=25}}
@@ -727,9 +729,12 @@ for(const b of hbul){g.strokeStyle='rgba(255,226,120,.95)';g.lineWidth=2.4;g.lin
 g.globalCompositeOperation='source-over';g.globalAlpha=1}
 
 // ---------- Oyun döngüsü (sabit zaman adımlı) ----------
-function update(dt,rdt){rdt=rdt||dt;
+function update(dt,rdt){rdt=rdt||dt;applyCurve();
 hurt=Math.max(0,hurt-dt*1.6);flare=Math.max(0,flare-dt*2.2);muzzle=Math.max(0,muzzle-rdt);rampEventCd=Math.max(0,rampEventCd-dt);rampSafeT=Math.max(0,rampSafeT-dt);
 for(let i=rings.length-1;i>=0;i--){rings[i].t+=dt;if(rings[i].t>.5)rings.splice(i,1)}
+// v3.10: patlama efektleri (gri filtre, sarsıntı, dalga) oyun durumu ne olursa olsun söner; önceden yalnızca 'play' durumunda azalıyordu ve
+// patlamadan hemen sonra çarpılınca ekran kararık/gri takılı kalıyordu.
+bombShock=Math.max(0,bombShock-dt);bombGray=Math.max(0,bombGray-dt);bombRipple=Math.max(0,bombRipple-dt);
 if(state==='over')return;
 if(shake>0)shake=Math.max(0,shake-dt*1.5);if(bombShock>0)shake=Math.max(shake,bombShock*1.05);
 for(let i=P.length-1;i>=0;i--){const p=P[i];p.l-=dt;if(p.l<=0){P[i]=P[P.length-1];P.pop();continue}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.gr)p.r+=p.gr*dt}
@@ -789,7 +794,7 @@ score=Math.max(0,dist+bonus);
 // Trafik üretimi ve güncellemesi
 spawnT-=dt;if(spawnT<=0){const lv=Math.min(1,dist/8000);spawnT=rnd(.5,1.1)*(1.25-.5*lv);{const ah=spawnAhead();Math.random()<.25?spawn(car.y+850,true):spawn(car.y-ah-Math.random()*300,false);if(Math.random()<.2)spawnCoins(car.y-ah-150)}}
 for(const a of npcs)for(const b of npcs)if(a!==b&&!a.bridgeAirborne&&!b.bridgeAirborne&&!(a.isBombChaser&&b.isBombHauler)&&Math.abs(a.x-b.x)<L*.55&&b.y<a.y&&a.y-b.y<(a.h+b.h)/2+60&&a.v>b.v){a.v=b.v;a.br=.25}
-for(const n of npcs){if(n.wrecked)continue;npcAI(n,dt);n.y-=n.v*dt}
+for(const n of npcs){if(n.wrecked)continue;if(n.isMoto)motoAI(n,dt);else npcAI(n,dt);n.y-=n.v*dt}
 updateBridgeTraffic(dt);
 let nw=0;for(let i=0;i<npcs.length;i++){const n=npcs[i];if(Math.abs(n.y-car.y)<2400)npcs[nw++]=n}npcs.length=nw;
 updateCyclists(dt);
@@ -797,7 +802,7 @@ if(ambulanceMode&&state==='play'){if(medUnload>0){medUnload=Math.max(0,medUnload
 let cw=0;for(let i=0;i<coins.length;i++){const c=coins[i];if(Math.abs(c.y-car.y)<2400)coins[cw++]=c}coins.length=cw;
 updateHelis(dt,rdt);updateHeliBullets(dt);
 if(state=='play'){
-  curveWarn();scheduleUTurns();updateBombConvoy(dt);
+  curveWarn();scheduleUTurns();scheduleOverheads();updateMotos(dt);updateBombConvoy(dt);
   rockCd=Math.max(0,rockCd-rdt);
   if(copMode){if(!fug){fugSpawnT-=dt;if(fugSpawnT<=0)spawnFug()}else updateFug(dt)}
   if(cop)updateCop(dt,rdt);
@@ -807,11 +812,131 @@ if(state=='play'){
   for(let i=coins.length-1;i>=0;i--){const c=coins[i];if(Math.abs(c.x-car.x)<car.w/2+14&&Math.abs(c.y-car.y)<car.h/2+14){coins.splice(i,1);cn++;bonus+=5;saveGold();blip()}}
   for(const n of npcs){if(n.wrecked||n.bridgeAirborne)continue;if(rampJump||rampSafeT>0)continue;
     const dx=Math.abs(n.x-car.x)-(n.w+car.w)/2*.9,dy=Math.abs(n.y-car.y)-(n.h+car.h)/2*.92;
-    if(dx<0&&dy<0){if(contact(n))break;continue}
+    if(dx<0&&dy<0){if(n.isMoto){motoHit(n);continue}if(contact(n))break;continue}
     if(!n.nm&&dy<0&&dx<22&&car.v>260){n.nm=1;combo=comboT>0?combo+1:1;comboT=3;const p=10*combo;bonus+=p;cn+=p;saveGold();pop={t:1.4,s:'YAKIN GEÇİŞ +'+p+' ALTIN'+(combo>1?'  x'+combo:'')};nb=Math.max(nb,.2)}}
   if(state=='play'&&fug&&!fug.bridgeAirborne)contact(fug);
   if(state=='play'&&cop&&!cop.bridgeAirborne)contact(cop)}
 }
+
+// ---------- Motosikletler (v3.10): trafikte hızlı gider, şerit değiştirip arabaları sollar ----------
+// Aynı anda en çok 2 tane (1 spor + 1 chopper). Yapay zekâ: önünde yavaş araç varsa boş bir yan şeride geçer, yoksa ara sıra
+// kendiliğinden de şerit değiştirir. Oyuncuya çarparsa motosiklet savrulur (oyun bitmez), oyuncu hafif savrulur.
+const MO=CFG.moto,MOTO_KINDS=['motoSport','motoCruiser'];let motoCd=3;
+const motoAlive=k=>npcs.some(n=>n.isMoto&&n.k===k&&!n.wrecked);
+// x şeridinde, motosikletin önünde (ahead) ya da arkasında (behind) o ana kadar yakın araç/bisikletli/oyuncu var mı?
+function motoBusy(m,x,ahead,behind){
+  for(const o of npcs){if(o===m||o.wrecked||o.bridgeAirborne)continue;
+    if(Math.min(Math.abs(o.x-x),Math.abs((o.tx==null?o.x:o.tx)-x))>=(o.w+m.w)/2+9)continue;
+    const dy=o.y-m.y;
+    if(dy<0?-dy<(o.h+m.h)/2+ahead+Math.max(0,m.v-o.v)*.25:dy<(o.h+m.h)/2+behind+Math.max(0,o.v-m.v)*.6)return true}
+  for(const c of cyclists){if(c.down)continue;if(Math.abs(c.x-x)<L*.5&&c.y<m.y+120&&c.y>m.y-ahead-120)return true}
+  if(state==='play'&&Math.abs(car.x-x)<(car.w+m.w)/2+10){const dy=car.y-m.y;
+    if(dy<0?-dy<(car.h+m.h)/2+ahead+Math.max(0,m.v-car.v)*.3:dy<(car.h+m.h)/2+behind+Math.max(0,car.v-m.v)*.6)return true}
+  return false}
+function motoAI(n,dt){
+  n.br=Math.max(0,n.br-dt);n.hc=Math.max(0,n.hc-dt);n.lcCd=Math.max(0,(n.lcCd||0)-dt);
+  // şu anki ve hedef şeritteki en yakın yavaş engel
+  let blk=null,bg=1e9;
+  for(const o of npcs){if(o===n||o.wrecked||o.bridgeAirborne||o.y>=n.y||o.v>=n.v-5)continue;
+    if(Math.min(Math.abs(o.x-n.x),Math.abs(o.x-n.tx),Math.abs((o.tx==null?o.x:o.tx)-n.tx))>=(o.w+n.w)/2+8)continue;
+    const gap=n.y-o.y-(o.h+n.h)/2;if(gap<bg){bg=gap;blk={v:o.v,gap}}}
+  for(const c of cyclists){if(c.down||c.y>=n.y||c.v>=n.v-5||Math.abs(c.x-n.tx)>=L*.46)continue;const gap=n.y-c.y-n.h/2-10;if(gap<bg){bg=gap;blk={v:c.v,gap}}}
+  if(state==='play'&&car.y<n.y&&car.v<n.v-5&&Math.abs(car.x-n.tx)<(car.w+n.w)/2+8){const gap=n.y-car.y-(car.h+n.h)/2;if(gap<bg){bg=gap;blk={v:car.v,gap}}}
+  const look=210+Math.max(0,n.v-(blk?blk.v:n.v))*.55,li=Math.round((n.tx+half)/L-.5);let moved=false;
+  const tryLane=l2=>{if(l2<0||l2>=CFG.lanes)return false;const x=laneX(l2);if(motoBusy(n,x,200,190))return false;n.tx=x;n.lcCd=.9;return true};
+  if(blk&&blk.gap<look&&n.lcCd<=0){const ds=Math.random()<.5?[-1,1]:[1,-1];for(const d of ds)if(tryLane(li+d)){moved=true;break}}
+  else if(!blk&&n.lcCd<=0){n.lt-=dt;if(n.lt<=0){n.lt=rnd(MO.weave[0],MO.weave[1]);moved=tryLane(li+(Math.random()<.5?-1:1))}}
+  if(blk&&!moved&&blk.gap<look*.75){n.v+=clamp(Math.max(110,blk.v-6)-n.v,-1000*dt,120*dt);n.br=Math.max(n.br,.2)}
+  else n.v+=clamp(n.cruise-n.v,-260*dt,230*dt);
+  n.x+=(n.tx-n.x)*Math.min(1,dt*MO.lane);n.ang=clamp((n.tx-n.x)*.022,-.34,.34);n.sig=Math.abs(n.tx-n.x)>4?Math.sign(n.tx-n.x):0}
+function spawnMoto(k){
+  const back=Math.random()<(car.v>560?Math.min(.85,MO.back+.3):MO.back),y=back?car.y+rnd(760,1100):car.y-spawnAhead()-rnd(0,260),x=laneX((Math.random()*CFG.lanes)|0);
+  if(nearBridge(y,420)||inGap(y,420))return false;
+  if(npcs.some(o=>!o.wrecked&&Math.abs(o.x-x)<L*.62&&Math.abs(o.y-y)<460)||(Math.abs(car.x-x)<L*.62&&Math.abs(car.y-y)<600))return false;
+  const v=back?Math.min(1150,Math.max(MO.vMin,car.v+rnd(150,240))):rnd(MO.vMin,MO.vMax),m=mkV(k,x,y,v);
+  m.isMoto=true;m.cruise=v;m.lt=rnd(1,3);m.lcCd=0;m.w=k==='motoSport'?16:19;m.h=k==='motoSport'?46:54;npcs.push(m);return true}
+function updateMotos(dt){
+  if(!MO.on)return;motoCd-=dt;if(motoCd>0)return;
+  const ks=MOTO_KINDS.filter(k=>!motoAlive(k));if(!ks.length){motoCd=1;return}
+  motoCd=spawnMoto(ks[(Math.random()*ks.length)|0])?rnd(MO.gap[0],MO.gap[1]):.4}
+function motoHit(n){if(n.hc>0)return;n.hc=1;
+  const d=Math.abs(car.x-n.x)>3?Math.sign(car.x-n.x):(car.x>0?-1:1),k=clamp(Math.abs(car.v-n.v)/300,.45,1.2);
+  car.fd=d;car.fl=CFG.rear.time*(.6+.35*k);car.vx+=d*CFG.rear.push*k;car.v*=1-.1*k;shake=Math.max(shake,.45*k);vib(90);nb=Math.max(nb,.3);sparks(car.x,car.y,d);car.damage=Math.min(2,car.damage+1);
+  wreckVehicle(n,-d);n.damage=0;n.vx=-d*rnd(170,260);n.v=Math.max(n.v*.55,160);combo=0;comboT=0;
+  for(let i=0;i<8;i++)pt({x:n.x+rnd(-6,6),y:n.y+rnd(-10,10),vx:rnd(-160,160),vy:rnd(-200,60),l:rnd(.35,.8),k:3,c:i%2?'#c8161d':'#1b1f26'});
+  say('MOTOSİKLETE ÇARPTIN!  SAVRULDUN',1.8)}
+
+// ---------- Üst geçit ve alt geçit (v3.10) ----------
+// Üst geçit: otoyolun üstünden geçen köprü (araç yolu ya da yaya üst geçidi); araçlar altından geçer, köprü araçların üstüne çizilir.
+// Alt geçit: yolun altından geçtiği tünel; çatı yarı saydamdır, içeride farlar yanar, üstünden kesişen bir yol geçer.
+const OV=CFG.pass,CROSS=['npcBlue','npcSilver','npcGreen','npcSand','red','dark','taxi'];let ovZones=[],nextOvDist=0;
+const ovClash=d=>{for(const z of ovZones)if(Math.abs(z.dist-d)<520)return true;return false};
+function ovReset(){ovZones=[];nextOvDist=0}
+// Tünelin çevresinde (kenar payı dahil) ağaç ve sokak lambası çizilmez
+const ovCover=y=>{for(const z of ovZones)if(z.type==='under'&&y>z.cy-z.len/2-130&&y<z.cy+z.len/2+130)return true;return false};
+// Tünelin içi: 0 = dışarıda, .9 = tam içeride (araç farları yanar)
+function ovIn(y){for(const z of ovZones){if(z.type!=='under')continue;const a=z.cy-z.len/2,b=z.cy+z.len/2;if(y>a-30&&y<b+30)return clamp(Math.min(y-a+30,b+30-y)/80,0,1)*.9}return 0}
+function scheduleOverheads(){
+  if(!OV.on||uT)return;
+  if(!nextOvDist)nextOvDist=dist+rnd(OV.first[0],OV.first[1]);
+  while(dist>=nextOvDist-320){let d=nextOvDist;
+    for(let k=0;k<10;k++){let bad=uClash(d)||Math.abs(nextBridgeDist-d)<520;for(const b of riverBridges)if(Math.abs(b.distance-d)<520)bad=true;if(!bad)break;d+=520}
+    const last=ovZones[ovZones.length-1],under=Math.random()<(last&&last.type==='under'?OV.under*.5:OV.under+.15),vr=under?0:(Math.random()<.4?1:0);
+    ovZones.push({type:under?'under':'over',variant:vr,cy:-d*10,dist:d,len:under?OV.tunnel:(vr?44:84),seed:Math.random()*1000,sounded:false});
+    nextOvDist=d+rnd(OV.every[0],OV.every[1])}
+  ovZones=ovZones.filter(z=>car.y>z.cy-3000);
+  for(const z of ovZones)if(!z.sounded&&car.y<z.cy+z.len*.2){z.sounded=true;nb=Math.max(nb,z.type==='under'?.16:.24);if(z.type==='under')tone('triangle',150,90,.35,.04)}}
+// Yere ait kısım: üst geçidin gölgesi, tünelin toprak dolgusu ve istinat duvarları (araçların altına çizilir)
+function drawOvUnder(lx,rx,top,bot){
+  for(const z of ovZones){const a=z.cy-z.len/2,b=z.cy+z.len/2;if(b+200<top||a-200>bot)continue;
+    if(z.type==='over'){g.fillStyle='rgba(0,0,0,.27)';g.fillRect(-lim-30,a+16,(lim+30)*2,z.len+8);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(lx,a+16,-lim-30-lx,z.len+8);g.fillRect(lim+30,a+16,rx-lim-30,z.len+8);continue}
+    const fd=130,tot=b-a+fd*2;
+    for(const s of[-1,1]){const x0=s<0?lx:lim+14,w=s<0?-lim-14-lx:rx-lim-14;
+      const gr=g.createLinearGradient(0,a-fd,0,b+fd);gr.addColorStop(0,'rgba(108,101,82,0)');gr.addColorStop(fd/tot,'rgba(108,101,82,1)');gr.addColorStop(1-fd/tot,'rgba(108,101,82,1)');gr.addColorStop(1,'rgba(108,101,82,0)');
+      g.fillStyle=gr;g.fillRect(x0,a-fd,w,tot);
+      g.fillStyle='rgba(70,76,52,.28)';for(let y=Math.ceil(a/110)*110;y<b;y+=110)g.fillRect(x0,y,w,46);
+      g.fillStyle='#9ba1a7';g.fillRect(s<0?-lim-22:lim+14,a-40,8,b-a+80);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(s<0?-lim-14:lim+14,a-40,2,b-a+80)}}}
+// Çatı ve köprü gövdeleri: araçların, parçacıkların ve ağaçların üstüne çizilir
+function drawCrossCars(cy,D,lx,rx,seed){
+  const span=rx-lx+420;for(let i=0;i<3;i++){const dir=i%2?-1:1,sp=90+((seed*7+i*37)%70),t=(((tm*sp+seed*53+i*span/3.1)%span)+span)%span,x=dir>0?lx-210+t:rx+210-t,s0=Sprites[CROSS[((seed|0)+i*2)%CROSS.length]];
+    if(!s0)continue;g.save();g.translate(x,cy+(dir>0?D*.18:-D*.18));g.rotate(dir>0?Math.PI/2:-Math.PI/2);g.scale(.74,.74);g.drawImage(s0,-s0.width/4,-s0.height/4,s0.width/2,s0.height/2);g.restore()}}
+function drawOvOver(lx,rx,top,bot){
+  for(const z of ovZones){const a=z.cy-z.len/2,b=z.cy+z.len/2;if(b+260<top||a-260>bot)continue;
+    if(z.type==='under'){drawTunnel(z,a,b,lx,rx,top,bot);continue}
+    const cy=z.cy,D=z.len,w=lim+14;
+    if(z.variant){ // yaya üst geçidi: mavi çelik korkuluklu, iki ucunda basamaklı rampalar
+      const X=lim+118;g.fillStyle='#b5bbc1';g.fillRect(-X,a,X*2,D);
+      for(const s of[-1,1])for(let i=0;i<8;i++){const xx=s>0?X+i*13:-X-(i+1)*13;g.fillStyle=i%2?'#a4abb2':'#bcc2c8';g.fillRect(xx,a+4,13,D-8)}
+      g.fillStyle='rgba(255,255,255,.3)';g.fillRect(-X,a,X*2,2);
+      for(const e of[a+2,b-2]){g.strokeStyle='#2b5f94';g.lineWidth=3;g.beginPath();g.moveTo(-X-104,e);g.lineTo(X+104,e);g.stroke();
+        g.strokeStyle='rgba(43,95,148,.55)';g.lineWidth=1;g.beginPath();for(let x=-X-100;x<X+104;x+=9){g.moveTo(x,e);g.lineTo(x,e+(e<cy?6:-6))}g.stroke()}
+      for(const s of[-1,1]){const px=s*(lim+28);g.fillStyle='rgba(0,0,0,.32)';g.fillRect(px-9+6,a+6,18,D);g.fillStyle='#7c838b';g.fillRect(px-9,a+1,18,D-2);g.fillStyle='#a2a9b0';g.fillRect(px-9,a+1,18,4)}
+      for(let i=0;i<2;i++){const px=-X+(((tm*(26+i*9)+z.seed*40+i*210)%(X*2))+X*2)%(X*2);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(px+2,cy+4,4,3,0,0,7);g.fill();g.fillStyle=i?'#2f6fb5':'#c64545';g.beginPath();g.ellipse(px,cy,4.4,3.4,0,0,7);g.fill();g.fillStyle='#e2b690';g.beginPath();g.arc(px,cy,2.3,0,7);g.fill()}
+    }else{ // araç yolu köprüsü
+      g.fillStyle='#8b9198';g.fillRect(lx,a,rx-lx,D);g.fillStyle='#41464c';g.fillRect(lx,a+9,rx-lx,D-18);
+      g.fillStyle='#c4c9ce';g.fillRect(lx,a+1,rx-lx,5);g.fillRect(lx,b-6,rx-lx,5);g.fillStyle='rgba(0,0,0,.32)';g.fillRect(lx,b-1,rx-lx,2);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(lx,a,rx-lx,2);
+      g.fillStyle='#e6e8ea';g.fillRect(lx,a+13,rx-lx,2);g.fillRect(lx,b-15,rx-lx,2);g.fillStyle='#e8c53a';for(let x=Math.ceil(lx/48)*48;x<rx;x+=48)g.fillRect(x,cy-1,26,2);
+      for(const s of[-1,1]){const px=s*(lim+30);g.fillStyle='rgba(0,0,0,.34)';g.fillRect(px-18+8,a+8,36,D);g.fillStyle='#7a8088';g.fillRect(px-18,a+2,36,D-4);g.fillStyle='#9ca3aa';g.fillRect(px-18,a+2,36,6);g.fillStyle='#5b6168';g.fillRect(px-18,b-9,36,6)}
+      drawCrossCars(cy,D,lx,rx,z.seed)}}}
+function drawTunnel(z,a,b,lx,rx,top,bot){
+  const w=lim+14,cy=z.cy,D=96;
+  // yarı saydam beton çatı (altındaki araçlar seçilir) ve derz çizgileri
+  g.fillStyle='rgba(52,57,63,.52)';g.fillRect(-w,a,w*2,b-a);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(-w,a,w*2,b-a);
+  g.fillStyle='rgba(18,20,24,.32)';for(let y=Math.ceil(a/150)*150;y<b;y+=150)if(y>top-6&&y<bot+6)g.fillRect(-w,y,w*2,3);
+  // tavan lambaları (üç sıra)
+  g.globalCompositeOperation='lighter';
+  for(let y=a+80;y<b-40;y+=140){if(y<top-80||y>bot+80)continue;for(const x of[-L*2,0,L*2]){gl(Sprites.glowY,x,y,150,.34);g.globalAlpha=.9;g.fillStyle='#fff3c6';g.fillRect(x-1.6,y-9,3.2,18)}}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  // yan kirişler ve iki ucunda portal kirişleri
+  g.fillStyle='#4d535a';g.fillRect(-w-4,a,8,b-a);g.fillRect(w-4,a,8,b-a);
+  for(const e of[a,b]){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-w-12,e-6,w*2+24,22);g.fillStyle='#a1a7ad';g.fillRect(-w-12,e-10,w*2+24,16);g.fillStyle='#caced2';g.fillRect(-w-12,e-10,w*2+24,3);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-w,e+4,w*2,4)}
+  // üstten geçen kesişen yol (otoyolun üstünde yarı saydam, dışında dolu)
+  g.fillStyle='#3d4247';g.fillRect(lx,cy-D/2,-w-lx,D);g.fillRect(w,cy-D/2,rx-w,D);g.fillStyle='rgba(61,66,71,.5)';g.fillRect(-w,cy-D/2,w*2,D);
+  g.fillStyle='#d9dcdf';g.fillRect(lx,cy-D/2+6,rx-lx,2);g.fillRect(lx,cy+D/2-8,rx-lx,2);g.fillStyle='#e8c53a';for(let x=Math.ceil(lx/48)*48;x<rx;x+=48)g.fillRect(x,cy-1,26,2);
+  g.fillStyle='#c3c8cd';g.fillRect(lx,cy-D/2-2,rx-lx,4);g.fillRect(lx,cy+D/2-2,rx-lx,4);
+  drawCrossCars(cy,D,lx,rx,z.seed);
+  // tünel girişi tabelası (sağ banket)
+  if(b+270>top-40&&b+270<bot+40)uSign(lim+52,b+270,'ALT GEÇİT','TÜNEL')}
 
 // ---------- Arayüz senkronu ----------
 function syncUI(){const k=(muted?1:0)+''+(copMode?1:0)+(state=='title'?1:0)+(state=='over'?1:0)+SET.gas+(lockGas?1:0)+(paused?1:0)+(cn>=FC.cost?1:0)+(frActive?1:0);if(k===lastUI)return;lastUI=k;root.classList.toggle('paused',paused);root.classList.toggle('over',state=='over');root.classList.toggle('ag',SET.gas==1);if(gasEl)gasEl.classList.toggle('lock',SET.gas==2&&lockGas);muBtn.classList.toggle('off',muted);if(frEl){frEl.classList.toggle('ready',cn>=FC.cost&&!frActive);frEl.classList.toggle('busy',frActive)}root.classList.toggle('cop',copMode);root.classList.toggle('title',state=='title');body.classList.toggle('over',state=='over'||state=='title')}
@@ -831,7 +956,7 @@ function gl(img,x,y,sz,a){g.globalAlpha=a;g.drawImage(img,x-sz/2,y-sz/2,sz,sz)}
 // Yol kenarı bitkileri ve kayalar (nehir bölgesinde çizilmez)
 function decor(pass,top,bot){for(let k=Math.floor(top/110);k<=Math.floor(bot/110);k++)for(const s of[-1,1]){
 const h=n=>hs(k*13.7+s*5.3+n),r=h(1),t=r<.38?'palm':r<.52?'rock':r<.64?'agave':null;
-if(!t||(t=='palm')!=(pass==1)||nearBridge(k*110+h(3)*110,60)||(s<0&&uCover(k*110+h(3)*110)))continue;
+if(!t||(t=='palm')!=(pass==1)||nearBridge(k*110+h(3)*110,60)||ovCover(k*110+h(3)*110)||(s<0&&uCover(k*110+h(3)*110)))continue;
 const c=Sprites[t],sc=.8+h(4)*.6;g.save();g.translate(s*(lim+70+h(2)*240),k*110+h(3)*110);g.rotate(h(5)*6.28);g.scale(sc,sc);
 g.drawImage(c,-c.width/4,-c.height/4,c.width/2,c.height/2);g.restore()}}
 // ---------- Nehir çizimi: akarsu, kıyılar, açılır köprü ve gemi (v2.9.7) ----------
@@ -972,7 +1097,7 @@ function sprAir(o){const k=bjLift(o);if(k>0)airShadow(o,k);spr(o,o.x,o.y-k*86/zz
 
 // Aydınlatma direkleri: iki yanda dönüşümlü, geceleri yolu aydınlatır
 const LAMP=388; // şerit 68 px = 3,5 m  =>  20 m ≈ 388 px
-function eachLamp(top,bot,fn){for(let k=Math.floor(top/LAMP)-1;k<=Math.floor(bot/LAMP)+1;k++)for(const s of[-1,1]){const y=k*LAMP;if(y<top-60||y>bot+60||nearBridge(y,24))continue;fn(s,y,s*(lim+34),s*(lim+34)-s*44)}}
+function eachLamp(top,bot,fn){for(let k=Math.floor(top/LAMP)-1;k<=Math.floor(bot/LAMP)+1;k++)for(const s of[-1,1]){const y=k*LAMP;if(y<top-60||y>bot+60||nearBridge(y,24)||ovCover(y))continue;fn(s,y,s*(lim+34),s*(lim+34)-s*44)}}
 function drawLamps(top,bot){g.lineCap='round';eachLamp(top,bot,(s,y,px,hx)=>{
 g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=4;g.beginPath();g.moveTo(px+3,y+4);g.lineTo(hx+3,y+4);g.stroke();
 g.strokeStyle='#50565c';g.lineWidth=4;g.beginPath();g.moveTo(px,y);g.lineTo(hx,y);g.stroke();
@@ -1123,9 +1248,9 @@ g.globalAlpha=1;g.fillStyle='#fff';g.font='700 13px system-ui,sans-serif';g.fill
 function drawMedOverlay(){g.save();g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='rgba(5,12,20,.48)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font='900 18px system-ui';g.fillText('HASTANE • ACİL SERVİS',W/2,H*.36);g.font='700 13px system-ui';g.fillText('Hasta sedyeyle ambulansa alınıyor...',W/2,H*.36+28);g.fillStyle='#e8f4ff';g.fillRect(W/2-46,H*.36+48,92,24);g.fillStyle='#d92732';g.fillRect(W/2-5,H*.36+51,10,18);g.fillRect(W/2-14,H*.36+55,28,10);g.restore()}
 function draw(dt){
 camLA+=((uT?0:clamp(car.v*.15,0,170)*(1-focus)-focus*50)-camLA)*Math.min(1,dt*(uT?6:3));
-camZ+=(((1-.2*Math.min(1,car.v/car.stats.topSpeed)-(nosOn?.05:0))*(1-.14*focus))-camZ)*Math.min(1,dt*2.5);
+camZ+=((((SET.fx.zoom?1-.2*Math.min(1,car.v/car.stats.topSpeed)-(nosOn?.05:0):.9))*(1-.14*focus))-camZ)*Math.min(1,dt*2.5);
 camX+=((uT?car.x:car.x*.35)-camX)*Math.min(1,dt*(uT?9:6));camY=car.y-camLA;
-zz=Math.max(.12,S*camZ);shx=(Math.random()-.5)*shake*16;shy=(Math.random()-.5)*shake*16;
+zz=Math.max(.12,S*camZ);{const shk=SET.fx.shake?shake:0;shx=(Math.random()-.5)*shk*16;shy=(Math.random()-.5)*shk*16}
 cRef=roadC(car.y);if(CU.on&&state!=='title'){const v0=H*.7/zz+140;for(let i=0;i<=8;i++){if(Math.abs(roadC(camY-v0+2*v0*i/8)-cRef)*zz>.3){beginWorld();break}}}
 g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);wt();
 let vh=H*.7/zz+140,top=camY-vh,bot=camY+vh,lx=camX-W/zz/2-140,rx=camX+W/zz/2+140;
@@ -1134,7 +1259,7 @@ g.fillStyle=pat.grass;g.fillRect(lx,top,rx-lx,bot-top);
 decor(0,top,bot);drawKmSigns(top,bot);drawRiverWater(lx,rx,top,bot);
 drawUZones(top,bot);
 g.fillStyle=pat.road;g.fillRect(-lim-6,top,(lim+6)*2,bot-top);
-drawRoadMarks(top,bot);drawUMarks(top,bot);
+drawRoadMarks(top,bot);drawUMarks(top,bot);drawOvUnder(lx,rx,top,bot);
 drawRiverBridgeDecks(top,bot,lx,rx);
 g.strokeStyle='rgba(12,12,12,.42)';g.lineWidth=4;g.lineCap='round';g.beginPath();for(const k of K)if(k&&k[1]>top&&k[1]<bot){g.moveTo(k[0],k[1]);g.lineTo(k[2],k[3])}g.stroke();
 for(const sg of railSegs(top,bot))for(const s of[-1,1])for(const sub of uCut(sg[0],sg[1],s)){const ta=sub[0],bo=sub[1],x=s*(lim+10);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-4+s*5,ta,10,bo-ta);
@@ -1143,7 +1268,7 @@ g.fillStyle=CFG.pal.railPost;for(let y=Math.ceil(ta/60)*60;y<bo;y+=60)g.fillRect
 for(const c of coins){const k=Math.abs(Math.cos(tm*4+c.t));g.save();g.translate(c.x,c.y);g.scale(.25+.75*k,1);g.drawImage(Sprites.coin,-12,-12,24,24);g.restore()}
 for(const n of npcs){const nk=bjLift(n);sprAir(n);
  if(n.isBombHauler){const blink=(Math.sin(performance.now()/105)>0)?1:.18,yy=n.y+n.h*.43,xx=n.w*.28;g.save();g.globalCompositeOperation='lighter';for(const side of[-1,1]){g.fillStyle='rgba(255,24,20,'+blink+')';g.beginPath();g.arc(n.x+side*xx,yy,5.5,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,70,55,'+(blink*.48)+')';g.beginPath();g.arc(n.x+side*xx,yy,11,0,Math.PI*2);g.fill()}g.restore()}
- if(n.damage>0)drawVehicleDamage(n,n.damage,nk*86/zz)}
+ if(n.damage>0&&!n.isMoto)drawVehicleDamage(n,n.damage,nk*86/zz)}
 for(const rider of cyclists){drawCyclist(rider);if(rider.down&&rider.injured)drawInjured(rider)}
 if(fug)sprAir(fug);if(cop)sprAir(cop);
 for(const f of friends)sprAir(f);
@@ -1161,6 +1286,7 @@ else if(p.k==4){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,'+(11
 else if(p.k==5){g.fillStyle='rgba(236,243,250,'+p.a*q+')';g.beginPath();g.arc(p.x,p.y,Math.max(.5,p.r),0,7);g.fill()}
 else{g.fillStyle=p.c;g.globalAlpha=q;g.fillRect(p.x-2,p.y-2,4,4);g.globalAlpha=1}}
 for(const h of helis)drawHeli(h);
+drawOvOver(lx,rx,top,bot);
 // gece: karartma + farlar, stop lambaları, sinyaller, sokak lambaları (toplamsal ışık)
 g.setTransform(DPR,0,0,DPR,0,0);if(night>.01){g.fillStyle='rgba(135,178,226,'+(.12*night)+')';g.fillRect(0,0,W,H);}
 {const mg=g.createLinearGradient(0,0,0,H*.5);mg.addColorStop(0,'rgba(222,233,244,.2)');mg.addColorStop(1,'rgba(222,233,244,0)');g.globalAlpha=night*.72;g.fillStyle=mg;g.fillRect(0,0,W,H*.5);g.globalAlpha=1}wt();
@@ -1168,29 +1294,29 @@ if(night>.01){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='rgba(4,8,30,'+.66*nig
 g.globalCompositeOperation='lighter';
 if(night>.05)eachLamp(top,bot,(s,y,px,hx)=>{gl(Sprites.glowY,hx,y,310,.62*night);gl(Sprites.glowY,hx-s*70,y,180,.30*night)});
 const dnk=keys.ArrowDown||keys.KeyS||keys.Space||TC.brake;
-for(const n of npcs){lights(n,n.ang,night,n.br>0,false);if(n.k==='ambulance')siren(n)}
+for(const n of npcs){lights(n,n.ang,Math.max(night,ovIn(n.y)),n.br>0,false);if(n.k==='ambulance')siren(n)}
 drawRiverLights();
 if(night>.12)for(const c of cyclists){if(c.down)continue;gl(Sprites.glowW,c.x,c.y-30,30,.8*night);gl(Sprites.glowR,c.x,c.y+27,22,(.45+.4*(Math.floor(tm*3)%2))*night)}
 for(const f of friends)lights(f,f.ang,night,f.br>0,false);
 if(fug)lights(fug,fug.ang,night,fug.br>0,false);if(cop){lights(cop,cop.ang,night,cop.br>0,false);siren(cop)}if(copMode&&state!='title')siren(car);
-lights(car,car.yaw,night,state=='play'&&(dnk||assistBr)&&car.v>0,true);
+lights(car,car.yaw,Math.max(night,ovIn(car.y)),state=='play'&&(dnk||assistBr)&&car.v>0,true);
 for(const h of helis)heliGlow(h);
 g.globalCompositeOperation='source-over';g.globalAlpha=1;
 // polis ateş ederken oyun grileşir (doygunluk karışımı), ardından nişan hattı ve mermiler renkli çizilir
-if(Math.max(grayNow,bombGray)>.01){grayNow=Math.max(grayNow,bombGray*.72);g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='saturation';const okSat=QL<2&&g.globalCompositeOperation==='saturation';if(!okSat)g.globalCompositeOperation='source-over';g.globalAlpha=okSat?grayNow:grayNow*.3;g.fillStyle='#808080';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=grayNow*.22;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}
+if(SET.fx.flash&&Math.max(grayNow,bombGray)>.01){grayNow=Math.min(1,Math.max(grayNow,bombGray*.72));g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='saturation';const okSat=QL<2&&g.globalCompositeOperation==='saturation';if(!okSat)g.globalCompositeOperation='source-over';g.globalAlpha=okSat?grayNow:grayNow*.3;g.fillStyle='#808080';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=grayNow*.22;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}
 wt();drawFx();if(swap){endWorld();composeWorld()}
 if(ambulanceMode&&medUnload>0)drawMedOverlay();
-if(bombRipple>0){g.setTransform(DPR,0,0,DPR,0,0);const q=bombRipple/1.4;g.globalAlpha=.22*q;for(let i=0;i<7;i++){const yy=(H*.22+i*H*.105+Math.sin(rtm*18+i)*10);g.fillStyle=i%2?'#d5d9dc':'#30343a';g.fillRect(0,yy,W,2+q*3)}g.globalAlpha=1}
+if(SET.fx.flash&&bombRipple>0){g.setTransform(DPR,0,0,DPR,0,0);const q=bombRipple/1.4;g.globalAlpha=.22*q;for(let i=0;i<7;i++){const yy=(H*.22+i*H*.105+Math.sin(rtm*18+i)*10);g.fillStyle=i%2?'#d5d9dc':'#30343a';g.fillRect(0,yy,W,2+q*3)}g.globalAlpha=1}
 // ekran efektleri: hız çizgileri, vinyet, nitro
 g.setTransform(DPR,0,0,DPR,0,0);
 const sp=car.v/car.stats.topSpeed;
-if(sp>.45&&QL<3){g.strokeStyle='rgba(255,255,255,'+Math.min(.3,(sp-.45)*.5+(nosOn?.12:0))+')';g.lineWidth=2;g.beginPath();
+if(SET.fx.lines&&sp>.45&&QL<3){g.strokeStyle='rgba(255,255,255,'+Math.min(.3,(sp-.45)*.5+(nosOn?.12:0))+')';g.lineWidth=2;g.beginPath();
 for(let i=0;i<16;i++){const xx=W/2+(i%2?1:-1)*(W*.28+hs(i*3.1)*W*.28),len=60+sp*160,yy=((hs(i*7.7)*H*1.4+tm*car.v*1.6)%(H+200))-100;g.moveTo(xx,yy);g.lineTo(xx,yy+len)}g.stroke()}
-g.globalAlpha=nosOn?.5:.3+.15*night;g.fillStyle=nosOn?vigB:vigN;g.fillRect(0,0,W,H);g.globalAlpha=1;
-if(cop&&state=='play'){g.globalAlpha=.3;g.fillStyle=copGr[Math.floor(rtm*6)%2];g.fillRect(0,H*.78,W,H*.22);g.globalAlpha=1}
-if(heliAlert>0&&state=='play'){const hp2=.5+.5*Math.sin(rtm*18);g.fillStyle='rgba(255,40,30,'+((.09+.08*hp2)*Math.min(1,heliAlert*3))+')';g.fillRect(0,0,W,H)}
-if(hurt>0){g.fillStyle='rgba(255,30,20,'+Math.min(.35,hurt)+')';g.fillRect(0,0,W,H)}
-if(flare>0){g.fillStyle='rgba(255,235,200,'+Math.min(.6,flare)+')';g.fillRect(0,0,W,H)}
+if(SET.fx.vig){g.globalAlpha=nosOn?.5:.3+.15*night;g.fillStyle=nosOn?vigB:vigN;g.fillRect(0,0,W,H);g.globalAlpha=1}
+if(SET.fx.flash&&cop&&state=='play'){g.globalAlpha=.3;g.fillStyle=copGr[Math.floor(rtm*6)%2];g.fillRect(0,H*.78,W,H*.22);g.globalAlpha=1}
+if(SET.fx.flash&&heliAlert>0&&state=='play'){const hp2=.5+.5*Math.sin(rtm*18);g.fillStyle='rgba(255,40,30,'+((.09+.08*hp2)*Math.min(1,heliAlert*3))+')';g.fillRect(0,0,W,H)}
+if(SET.fx.flash&&hurt>0){g.fillStyle='rgba(255,30,20,'+Math.min(.35,hurt)+')';g.fillRect(0,0,W,H)}
+if(SET.fx.flash&&flare>0){g.fillStyle='rgba(255,235,200,'+Math.min(.6,flare)+')';g.fillRect(0,0,W,H)}
 if(uFade>.01){g.fillStyle='rgba(8,10,14,'+uFade+')';g.fillRect(0,0,W,H)}
 // Küçük HUD: sürüş alanını kapatmadan hız, vites ve görev bilgisini gösterir.
 const tu=touchUI(),hx=10+safe.l,hy=10+safe.t,kmh=Math.round(car.v*.2),hpShow=!!cop||hp<PC.hp,
