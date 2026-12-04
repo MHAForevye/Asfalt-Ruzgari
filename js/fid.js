@@ -127,8 +127,9 @@ function mount(el){
   else if(a==='dec'){st.amount=Math.max(50,st.amount-(st.amount>1000?500:50));ls.set(K.amount,st.amount);render()}
  });
  if(observer)observer.disconnect();
- observer=new MutationObserver(()=>{if(el.classList.contains('open')){refreshState().then(render)}});
+ observer=new MutationObserver(()=>{if(el.classList.contains('open')){refreshState().then(render).catch(render)}});
  observer.observe(el,{attributes:true,attributeFilter:['class']});
+ refreshState().then(render).catch(render);
 }
 window.FID={mount,refresh:refreshState};
 finishLogin().then(()=>{render();if(st.msg&&window.SET&&SET.open)SET.open()});
