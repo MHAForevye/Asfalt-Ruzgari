@@ -10,8 +10,8 @@ const ls={
  del(k){try{localStorage.removeItem(k);return true}catch(e){return false}}
 };
 const savedAmount=Number(ls.get(K.amount));
-const st={fn:null,amount:Number.isInteger(savedAmount)&&savedAmount>=50&&savedAmount<=10000?savedAmount:200,busy:false,msg:'',err:false,user:null,needsLogin:false};
-let box=null,observer=null;
+const st={fn:null,amount:Number.isInteger(savedAmount)&&savedAmount>=50&&savedAmount<=10000?savedAmount:200,busy:false,msg:'',err:false,user:null,needsLogin:false,loading:false};
+let box=null,observer=null,rfFlight=null;
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
 const here=()=>location.origin+location.pathname;
@@ -47,13 +47,19 @@ async function finishLogin(){
 function logout(){ls.del(K.tok);st.fn=null;st.needsLogin=false;st.msg='ID bağlantısı kaldırıldı.';st.err=false;render()}
 async function api(path,body){
  let t=ls.get(K.tok);if(!t||!t.accessToken)return {s:401,j:{}};
- let r=await http(path,body,t.accessToken);
+ let r;
+ try{r=await http(path,body,t.accessToken)}catch(e){throw e}
  if(r.s!==401)return r;
+ if(rfFlight){await rfFlight.catch(()=>{});const t2=ls.get(K.tok);if(t2&&t2.accessToken&&t2.accessToken!==t.accessToken)return http(path,body,t2.accessToken);return r}
+ let done;rfFlight=new Promise(res=>{done=res});
+ try{return await api2(path,body,t,r)}finally{rfFlight=null;done()}
+}
+async function api2(path,body,t,r){
  // Eski erişim belirteci ise yenilemeyi dene. Ağ/5xx hatasında kayıtlı bağlantıyı silme.
  if(st.needsLogin)return r;
  if(!t.refreshToken){st.needsLogin=true;st.msg='FOREVYE ID erişim süresi dolmuş. Bağlantı kaydın korunuyor; devam etmek için yeniden bağlan.';st.err=true;return r}
  let rf=null;
- try{rf=await http('/identity/token/refresh',{refreshToken:t.refreshToken})}catch(e){
+ try{rf=await http('/identity/app/refresh',{refreshToken:t.refreshToken})}catch(e){
   st.msg='Kimlik sunucusuna geçici olarak ulaşılamadı. Bağlantın korunuyor; tekrar dene.';st.err=true;return r;
  }
  const n=rf&&rf.s===200?pick(rf.j):null;
@@ -70,13 +76,20 @@ async function api(path,body){
  return r;
 }
 const err=j=>(j&&(j.message||j.error&&(j.error.message||j.error)))||'İşlem tamamlanamadı.';
-async function refreshState(){
- if(st.needsLogin||!ls.get(K.tok))return;
+async function refreshState(force){
+ if(!ls.get(K.tok)||st.loading)return;
+ if(st.needsLogin&&!force)return;
+ st.loading=true;st.msg='';st.err=false;render();
  try{
   const {s,j}=await api('/api/npass/id/game/state');
-  if(s===200&&j.ok){st.fn=Number(j.fn)||0;st.msg='';st.err=false}
-  else if(s!==401){st.msg=err(j);st.err=true}
- }catch(e){st.msg='Banka bağlantısına ulaşılamadı. ID bağlantın korunuyor.';st.err=true}
+  if(s===200&&j&&j.ok){st.fn=Number(j.fn)||0;st.msg='';st.err=false}
+  else if(!st.msg){
+   st.err=true;
+   st.msg=s===401?'Banka kimliği doğrulamadı (401). YENİLE’ye bas; olmazsa bağlantıyı kesip yeniden bağlan.'
+    :(j&&(j.message||j.error)?err(j):'Banka bakiyesi alınamadı')+' (HTTP '+s+'). YENİLE’ye basıp tekrar dene.';
+  }
+ }catch(e){st.msg='Banka bağlantısına ulaşılamadı. ID bağlantın korunuyor; YENİLE’ye basıp tekrar dene.';st.err=true}
+ st.loading=false;
 }
 function credit(ref,gold){
  const d=ls.get(K.done)||[];if(d.includes(ref))return false;
@@ -103,7 +116,7 @@ function render(){
  if(!box)return;
  const t=ls.get(K.tok),on=!!(t&&t.accessToken);
  box.innerHTML='<b>FOREVYE ID · FN → ALTIN</b>'+
- (on?(st.needsLogin?'<small class="fid-status">FOREVYE ID kaydı bulundu · Yeniden doğrulama gerekli</small><div class="fid-line"><button type="button" data-fid="login">FOREVYE ID İLE YENİDEN BAĞLAN</button><button type="button" data-fid="out" class="fid-sec">BAĞLANTIYI KES</button></div><small>Kimlik kaydın silinmedi. Yeniden bağlanınca FN bakiyen tekrar yüklenir.</small>' :'<small class="fid-status">'+(t.user?'Bağlı: '+esc(t.user):'FOREVYE ID bağlı')+' · Bankada: '+(st.fn==null?'yükleniyor…':st.fn+' FN')+'</small>'+
+ (on?(st.needsLogin?'<small class="fid-status">FOREVYE ID kaydı bulundu · Yeniden doğrulama gerekli</small><div class="fid-line"><button type="button" data-fid="login">FOREVYE ID İLE YENİDEN BAĞLAN</button><button type="button" data-fid="out" class="fid-sec">BAĞLANTIYI KES</button></div><small>Kimlik kaydın silinmedi. Yeniden bağlanınca FN bakiyen tekrar yüklenir.</small>' :'<small class="fid-status">'+(t.user?'Bağlı: '+esc(t.user):'FOREVYE ID bağlı')+' · Bankada: '+(st.fn==null?(st.loading?'yükleniyor…':'alınamadı'):st.fn+' FN')+'</small>'+(st.fn==null&&!st.loading?'<div class="fid-line"><button type="button" data-fid="refresh">BANKAYI YENİLE</button></div>':'')+
   '<div class="fid-line"><button type="button" data-fid="dec" aria-label="Miktarı azalt">−</button><strong>'+st.amount+' FN → '+st.amount+' ALTIN</strong><button type="button" data-fid="inc" aria-label="Miktarı artır">+</button></div>'+
   '<div class="fid-line"><button type="button" data-fid="go"'+(st.busy?' disabled':'')+'>ALTINA ÇEVİR</button><button type="button" data-fid="out" class="fid-sec">BAĞLANTIYI KES</button></div>'+
   '<small>Tek yönlüdür: altın FN’ye geri çevrilemez. Seçtiğin miktar ve ID bağlantısı bu cihazda saklanır.</small>')
@@ -117,13 +130,15 @@ function mount(el){
   const b=e.target.closest&&e.target.closest('[data-fid]');if(!b)return;e.stopPropagation();
   const a=b.dataset.fid;
   if(a==='login')login();else if(a==='out')logout();else if(a==='go')convert();
+  else if(a==='refresh')refreshState(true).then(render).catch(render);
   else if(a==='inc'){st.amount=Math.min(10000,st.amount+(st.amount>=1000?500:50));ls.set(K.amount,st.amount);render()}
   else if(a==='dec'){st.amount=Math.max(50,st.amount-(st.amount>1000?500:50));ls.set(K.amount,st.amount);render()}
  });
  if(observer)observer.disconnect();
- observer=new MutationObserver(()=>{if(el.classList.contains('open')){refreshState().then(render)}});
+ observer=new MutationObserver(()=>{if(el.classList.contains('open')){refreshState().then(render).catch(render)}});
  observer.observe(el,{attributes:true,attributeFilter:['class']});
+ refreshState().then(render).catch(render);
 }
 window.FID={mount,refresh:refreshState};
-finishLogin().then(()=>{render();if(st.msg&&window.SET&&SET.open)SET.open()});
+finishLogin().then(()=>{render();refreshState().then(render).catch(render);if(st.msg&&window.SET&&SET.open)SET.open()});
 })();
