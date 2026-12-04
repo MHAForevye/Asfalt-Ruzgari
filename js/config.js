@@ -1,5 +1,5 @@
 // Asfalt Rüzgârı: tüm ayarlar ve renk şablonu burada
-const CFG={ver:'3.12.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
+const CFG={ver:'3.12.7',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
 // Çarpma eşikleri (km/h cinsinden çarpma hızı = çarpışma yönündeki göreli hız)
 // soft altı: hiçbir şey olmaz • soft-hard arası: polis tetiklenir • hard üstü: kaza (oyun biter)
 hit:{soft:30,hard:50},
@@ -42,7 +42,7 @@ mission:{time:60,rocketV:1500,rocketCd:2.2,v0:560,dv:18,vMax:820,reward:500,pena
 // show: füzelerden sonra gösteri (drift, ters sürüş, donut) süresi (sn) • hunt: gösteri sırasında kalan polis/helikopterlere füze aralığı (sn)
 // leaveV/leaveAcc: gidiş hızı/ivmesi • leaveMax: en çok gidiş süresi (sn)
 // FOREVYE ID + banka (FN -> ALTIN, tek yönlü): api = kimlik/banka köprüsü Worker, id = ID sitesi, app = ID uygulama kimliği
-fid:{api:'https://mikroklimakontrolmerkezi.forevye.workers.dev',id:'https://mhaforevye.github.io/forevye-id',app:'asfalt-ruzgari'},
+fid:{api:'https://mikroklimakontrolmerkezi.forevye.workers.dev',bank:['https://forevye-nexus.forevyenexus.workers.dev'],id:'https://mhaforevye.github.io/forevye-id',app:'asfalt-ruzgari'},
 friends:{cost:200,stay:40,arriveV:760,arriveMax:7,ready:.7,gap:.75,missileV:2400,turn:11,life:2.6,show:5.8,hunt:.45,leaveV:2600,leaveAcc:1700,leaveMax:6},
 // Araç kalite katmanı (v3.8.0, js/carfx.js): açılışta her araç sprite'ı bir kez piksel düzeyinde işlenir.
 // on: false → katmanı kapatır (düz eski görünüm; telefon çok eskiyse açılışı hızlandırır)

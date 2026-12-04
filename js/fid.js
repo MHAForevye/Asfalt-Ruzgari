@@ -3,6 +3,7 @@
 (()=>{
 'use strict';
 const C=(window.CFG&&CFG.fid)||{api:'https://mikroklimakontrolmerkezi.forevye.workers.dev',id:'https://mhaforevye.github.io/forevye-id',app:'asfalt-ruzgari'};
+const BANKS=[...new Set([].concat(C.bank||[],C.api))].map(x=>String(x).replace(/\/+$/,''));
 const K={tok:'ar_fid_tok',pk:'ar_fid_pk',pend:'ar_fid_pend',done:'ar_fid_done',amount:'ar_fid_amount'};
 const ls={
  get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},
@@ -16,9 +17,9 @@ const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-')
 const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
 const here=()=>location.origin+location.pathname;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function http(path,body,tok){
- const r=await fetch(C.api+path,{method:'POST',headers:Object.assign({'content-type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body||{}),cache:'no-store',signal:AbortSignal.timeout(12000)});
- const j=await r.json().catch(()=>({}));return {s:r.status,j};
+async function http(path,body,tok,base){
+ const r=await fetch((base||C.api)+path,{method:'POST',headers:Object.assign({'content-type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body||{}),cache:'no-store',signal:AbortSignal.timeout(12000)});
+ const raw=await r.text().catch(()=>'');let j={};try{j=JSON.parse(raw)||{}}catch(e){}return {s:r.status,j,raw:raw.slice(0,140),base:base||C.api};
 }
 function pick(j){const t=j.tokens||j;return {accessToken:t.accessToken||t.access_token||null,refreshToken:t.refreshToken||t.refresh_token||null}}
 async function login(){
@@ -45,16 +46,16 @@ async function finishLogin(){
  }catch(e){ls.del(K.pk);st.msg='ID sunucusuna ulaşılamadı. Bağlantı kurulmadı; yeniden deneyebilirsin.';st.err=true}
 }
 function logout(){ls.del(K.tok);st.fn=null;st.needsLogin=false;st.msg='ID bağlantısı kaldırıldı.';st.err=false;render()}
-async function api(path,body){
+async function api(path,body,base){
  let t=ls.get(K.tok);if(!t||!t.accessToken)return {s:401,j:{}};
  let r;
- try{r=await http(path,body,t.accessToken)}catch(e){throw e}
+ try{r=await http(path,body,t.accessToken,base)}catch(e){throw e}
  if(r.s!==401)return r;
- if(rfFlight){await rfFlight.catch(()=>{});const t2=ls.get(K.tok);if(t2&&t2.accessToken&&t2.accessToken!==t.accessToken)return http(path,body,t2.accessToken);return r}
+ if(rfFlight){await rfFlight.catch(()=>{});const t2=ls.get(K.tok);if(t2&&t2.accessToken&&t2.accessToken!==t.accessToken)return http(path,body,t2.accessToken,base);return r}
  let done;rfFlight=new Promise(res=>{done=res});
- try{return await api2(path,body,t,r)}finally{rfFlight=null;done()}
+ try{return await api2(path,body,t,r,base)}finally{rfFlight=null;done()}
 }
-async function api2(path,body,t,r){
+async function api2(path,body,t,r,base){
  // Eski erişim belirteci ise yenilemeyi dene. Ağ/5xx hatasında kayıtlı bağlantıyı silme.
  if(st.needsLogin)return r;
  if(!t.refreshToken){st.needsLogin=true;st.msg='FOREVYE ID erişim süresi dolmuş. Bağlantı kaydın korunuyor; devam etmek için yeniden bağlan.';st.err=true;return r}
@@ -66,7 +67,7 @@ async function api2(path,body,t,r){
  if(n&&n.accessToken){
   t=Object.assign({},t,{accessToken:n.accessToken,refreshToken:n.refreshToken||t.refreshToken});
   if(!ls.set(K.tok,t)){st.msg='Oturum yenilendi ancak cihazda saklanamadı.';st.err=true;return r}
-  return http(path,body,t.accessToken);
+  return http(path,body,t.accessToken,base);
  }
  if(rf&&(rf.s===400||rf.s===401||rf.s===403)){
   st.needsLogin=true;st.msg='FOREVYE ID yenileme oturumu sona ermiş. Bağlantı kaydın korunuyor; yeniden bağlan.';st.err=true;
@@ -75,18 +76,32 @@ async function api2(path,body,t,r){
  }
  return r;
 }
+const host=u=>String(u||'').replace(/^https?:\/\//,'').split('/')[0];
+async function bank(path,body){
+ const order=st.bank?[st.bank].concat(BANKS.filter(b=>b!==st.bank)):BANKS;
+ let last=null,tried=[];
+ for(const b of order){
+  let r;
+  try{r=await api(path,body,b)}catch(e){tried.push(host(b)+': ağ hatası');last=last||{s:0,j:{},raw:'',base:b,net:true};continue}
+  if(r.s===200&&r.j&&r.j.ok){st.bank=b;r.tried=tried;return r}
+  tried.push(host(b)+': HTTP '+r.s+(r.raw?' '+r.raw.replace(/\s+/g,' ').slice(0,80):''));
+  last=r;
+  if(r.s===429||r.s>=500&&r.s<600)break;
+ }
+ if(last){last.tried=tried}
+ return last||{s:0,j:{},raw:'',tried}
+}
 const err=j=>(j&&(j.message||j.error&&(j.error.message||j.error)))||'İşlem tamamlanamadı.';
 async function refreshState(force){
  if(!ls.get(K.tok)||st.loading)return;
  if(st.needsLogin&&!force)return;
  st.loading=true;st.msg='';st.err=false;render();
  try{
-  const {s,j}=await api('/api/npass/id/game/state');
+  const {s,j,tried}=await bank('/api/npass/id/game/state');
   if(s===200&&j&&j.ok){st.fn=Number(j.fn)||0;st.msg='';st.err=false}
   else if(!st.msg){
    st.err=true;
-   st.msg=s===401?'Banka kimliği doğrulamadı (401). YENİLE’ye bas; olmazsa bağlantıyı kesip yeniden bağlan.'
-    :(j&&(j.message||j.error)?err(j):'Banka bakiyesi alınamadı')+' (HTTP '+s+'). YENİLE’ye basıp tekrar dene.';
+   st.msg=(s===401?'Banka kimliği doğrulamadı. ':'Banka bakiyesi alınamadı. ')+'Denenen: '+((tried&&tried.length)?tried.join(' | '):'—');
   }
  }catch(e){st.msg='Banka bağlantısına ulaşılamadı. ID bağlantın korunuyor; YENİLE’ye basıp tekrar dene.';st.err=true}
  st.loading=false;
@@ -103,12 +118,12 @@ async function convert(){
  st.busy=true;st.msg='Dönüştürülüyor…';st.err=false;render();
  let p=ls.get(K.pend);if(!p||p.fn!==fn){p={fn,idem:'g'+rnd(16)};ls.set(K.pend,p)}
  try{
-  const {s,j}=await api('/api/npass/id/game/convert',{fn,idem:p.idem});
+  const {s,j,tried}=await bank('/api/npass/id/game/convert',{fn,idem:p.idem});
   if(s===200&&j.ok){
    ls.del(K.pend);const added=credit(j.ref,j.gold);st.fn=Number(j.fnBalance!=null?j.fnBalance:j.fn)||0;
    st.msg=added?(j.fn+' FN → '+j.gold+' ALTIN aktarıldı.'):'Bu işlem zaten aktarılmış.';st.err=false;
   }else if(s===401){if(!ls.get(K.tok)){st.msg='Oturum süresi doldu. ID ile yeniden bağlan.'}else if(!st.msg){st.msg='İşlem doğrulanamadı. Bağlantı korunuyor; tekrar dene.'}st.err=true}
-  else{if(s>=400&&s<500&&s!==429)ls.del(K.pend);st.msg=err(j);st.err=true}
+  else{if(s>=400&&s<500&&s!==429&&s!==401&&s!==404)ls.del(K.pend);st.msg=err(j)+((tried&&tried.length)?' ['+tried.join(' | ')+']':'');st.err=true}
  }catch(e){st.msg='Bağlantı koptu. Aynı tutarla tekrar dene; çift düşüm olmaz.';st.err=true}
  st.busy=false;render();
 }
