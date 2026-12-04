@@ -1,5 +1,9 @@
 # Asfalt Rüzgârı v3.12.0
 
+## v3.12.7 yaması (banka adresi)
+- Banka istekleri artık önce `CFG.fid.bank` listesindeki FOREVYE NEXUS Worker'ına, olmazsa eski adrese gider; çalışan adres hatırlanır. Kimlik giriş/yenileme eski adreste kalır.
+- Hata durumunda her adresin döndürdüğü HTTP kodu ve cevap başı ekranda görünür.
+
 ## v3.12.6 yaması (Bankada: yükleniyor… takılması)
 - Giriş tamamlanınca banka bakiyesi artık otomatik çekilir; panel zaten açıksa da takılı kalmaz.
 - 401 ve diğer sunucu hataları artık sessiz geçilmez: kodla birlikte açık hata mesajı ve **BANKAYI YENİLE** düğmesi çıkar.
