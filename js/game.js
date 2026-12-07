@@ -44,7 +44,7 @@ return ramp*e*uFlat(y)*(CU.a1*Math.sin(u*CU.w1+cuPh[0])+CU.a2*Math.sin(u*CU.w2+c
 // İşaretli noktada (kapı çizgisi) sol şeritteyken geçersen araç sol tarafa açılan kavisli yola girer ve karşı yönün
 // 6 şeritli yoluna iner. Dönüş sırasında dünya araç etrafında 180° döner; sonunda yeni yol (ters yön) ana yol olur.
 // Yol, bölge çevresinde düz tutulur (viraj yok). Dönüş yalnızca bu noktalarda gerçekleşir.
-const UC=CFG.uturn;let uZones=[],nextUDist=0,uT=null,uRot=0,uFade=0;
+const UC=CFG.uturn;let uZones=[],nextUDist=0,uT=null,uRot=0,uFade=0,counterFlow=false;
 const U_XB=-(2*(CFG.lane*CFG.lanes/2+10)+UC.gap);
 function uReset(){uZones=[];nextUDist=0;uT=null;uRot=0;uFade=0}
 const uFlat=y=>{let f=1;for(const z of uZones){const d=Math.abs(y-z.cy);if(d<5200){const q=Math.min(1,Math.max(0,(d-1700)/3500));f=Math.min(f,q*q*(3-2*q))}}return f};
@@ -70,6 +70,11 @@ function startUTurn(z){
   uT={z,xs,ys:car.y,xe,R:(xs-xe)/2,phi:0,v:Math.max(car.v,UC.v),phase:0,t:0,settle:0};
   cop=null;bullets.length=0;helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;heliAlert=0;bombTruck=bombChaser=null;friendsReset();steerSm=0;
   say('U DÖNÜŞÜ!',1.8);tone('triangle',420,200,.35,.07)}
+function requestUTurn(){
+  if(state!=='play'||uT||rampJump||!UC.on||copMode||ambulanceMode||car.v<90)return;
+  // Kullanıcı istediği anda güvenli bir U dönüşü başlatabilir; yolun sol dışından karşı şeride bağlanır.
+  startUTurn({cy:car.y,dist,used:false,hide:false,manual:true});
+}
 function runUTurn(dt){const u=uT;u.t+=dt;rampSafeT=Math.max(rampSafeT,.3);steerSm=0;
   if(u.phase===0){u.v+=(UC.v-u.v)*Math.min(1,dt*1.7);u.phi=Math.min(Math.PI,u.phi+u.v/u.R*dt);if(u.phi>=Math.PI){u.phase=1;u.settle=0}}else u.settle+=dt;
   const f=u.phase?Math.PI:u.phi;
@@ -84,7 +89,7 @@ function finishUTurn(){
   npcs=[];coins=[];cyclists=[];P.length=K.length=0;lk[0]=lk[1]=null;riverBridges.length=0;rings.length=0;bullets.length=0;rampJump=null;
   curveSeed();ovReset();nextBridgeDist=dist+rnd(1050,1450);nextUDist=dist+rnd(UC.every[0],UC.every[1]);spawnT=0;
   camX=car.x*.35;camLA=0;camY=car.y;for(let i=0;i<6;i++)spawn(car.y-300-i*260,false);
-  say('KARŞI YÖNDESİN',1.8)}
+  say(counterFlow?'KARŞI YÖNDESİN  •  TERS YÖN TRAFİĞİ':'NORMAL YÖNE DÖNDÜN',2.1)}
 // Çizim: karşı yol (ikinci 6 şerit), kavisli bağlantı, şerit boyası ve tabelalar
 function uArrow(x,y){g.beginPath();g.moveTo(x+9,y+26);g.lineTo(x+9,y-4);g.arc(x,y-4,9,0,-Math.PI,true);g.lineTo(x-9,y+12);g.stroke();
   g.beginPath();g.moveTo(x-16,y+10);g.lineTo(x-9,y+24);g.lineTo(x-2,y+10);g.closePath();g.fill()}
@@ -212,7 +217,7 @@ const mkV=(s,x,y,v)=>({k:s,s:Sprites[s],x,y,v,ang:0,yaw:0,vx:0,spin:0,w:Sprites[
 const TYPES=['red','white','dark','grey','white','truck','truckRed','npcBlue','npcSilver','npcGreen','npcSand','npcWine','npcSilver','npcBlue'];
 let car,npcs,spawnT;
 const pat={grass:g.createPattern(Sprites.grassTile,'repeat'),road:g.createPattern(Sprites.roadTile,'repeat')};
-function reset(){lastGear=-1;shiftDrop=0;cyclists=[];applyCurve();curveSeed();uReset();ovReset();motoCd=rnd(2.5,4.5);helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;hpRegen=0;heliAlert=0;lastShooter='cop';cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
+function reset(){counterFlow=false;lastGear=-1;shiftDrop=0;cyclists=[];applyCurve();curveSeed();uReset();ovReset();motoCd=rnd(2.5,4.5);helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;hpRegen=0;heliAlert=0;lastShooter='cop';cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
 state='play';lockGas=false;gasPrev=false;gasOn=false;assistBr=false;dist=bonus=score=0;shake=0;camX=camY=camLA=0;camZ=1;combo=comboT=0;pop=null;nos=1;steerSm=0;crashT=0;paused=false;newBest=false;Kcursor=0;clearInput();
 hp=PC.hp;cop=null;bombTruck=bombChaser=null;bombEventCd=0;bombGray=bombShock=bombRipple=0;rampJump=null;rampEventCd=0;rampSafeT=0;rampLandT=0;riverBridges.length=0;nextBridgeDist=rnd(1050,1450);riverBridgeSerial=0;copSt='chase';bullets.length=0;rings.length=0;hurt=flare=muzzle=0;exploded=false;overMsg='KAZA!';overNote='';tsNow=1;grayNow=0;focus=0;rockSlow=rockHold=rockHit=0;bombEta=-1;missionInit();friendsReset();
 for(let i=0;i<6;i++)spawn(-300-i*260,false)}
@@ -793,9 +798,9 @@ if(!uT&&uFade>0)uFade=Math.max(0,uFade-dt*2.2);
 if(state=='play'&&dist>=(mile+1)*1000){mile++;bonus+=50;pop={t:1.6,s:'MESAFE '+mile*1000+' m  +50'}}
 score=Math.max(0,dist+bonus);
 // Trafik üretimi ve güncellemesi
-spawnT-=dt;if(spawnT<=0){const lv=Math.min(1,dist/8000);spawnT=rnd(.5,1.1)*(1.25-.5*lv);{const ah=spawnAhead();Math.random()<.25?spawn(car.y+850,true):spawn(car.y-ah-Math.random()*300,false);if(Math.random()<.2)spawnCoins(car.y-ah-150)}}
+spawnT-=dt;if(spawnT<=0){const lv=Math.min(1,dist/8000);spawnT=rnd(.5,1.1)*(1.25-.5*lv);{const ah=spawnAhead();(!counterFlow&&Math.random()<.25)?spawn(car.y+850,true):spawn(car.y-ah-Math.random()*300,false);if(Math.random()<.2)spawnCoins(car.y-ah-150)}}
 for(const a of npcs)for(const b of npcs)if(a!==b&&!a.bridgeAirborne&&!b.bridgeAirborne&&!(a.isBombChaser&&b.isBombHauler)&&Math.abs(a.x-b.x)<L*.55&&b.y<a.y&&a.y-b.y<(a.h+b.h)/2+60&&a.v>b.v){a.v=b.v;a.br=.25}
-for(const n of npcs){if(n.wrecked)continue;if(n.isMoto)motoAI(n,dt);else npcAI(n,dt);n.y-=n.v*dt}
+for(const n of npcs){if(n.wrecked)continue;if(n.isMoto)motoAI(n,dt);else npcAI(n,dt);n.y+=counterFlow?n.v*dt:-n.v*dt}
 updateBridgeTraffic(dt);
 let nw=0;for(let i=0;i<npcs.length;i++){const n=npcs[i];if(Math.abs(n.y-car.y)<2400)npcs[nw++]=n}npcs.length=nw;
 updateCyclists(dt);
@@ -851,7 +856,7 @@ function motoAI(n,dt){
   else n.v+=clamp(n.cruise-n.v,-260*dt,230*dt);
   n.x+=(n.tx-n.x)*Math.min(1,dt*MO.lane);n.ang=clamp((n.tx-n.x)*.022,-.34,.34);n.sig=Math.abs(n.tx-n.x)>4?Math.sign(n.tx-n.x):0}
 function spawnMoto(k){
-  const back=Math.random()<(car.v>560?Math.min(.85,MO.back+.3):MO.back),y=back?car.y+rnd(760,1100):car.y-spawnAhead()-rnd(0,260),x=laneX((Math.random()*CFG.lanes)|0);
+  const back=!counterFlow&&Math.random()<(car.v>560?Math.min(.85,MO.back+.3):MO.back),y=back?car.y+rnd(760,1100):car.y-spawnAhead()-rnd(0,260),x=laneX((Math.random()*CFG.lanes)|0);
   if(nearBridge(y,420)||inGap(y,420))return false;
   if(npcs.some(o=>!o.wrecked&&Math.abs(o.x-x)<L*.62&&Math.abs(o.y-y)<460)||(Math.abs(car.x-x)<L*.62&&Math.abs(car.y-y)<600))return false;
   const v=back?Math.min(1150,Math.max(MO.vMin,car.v+rnd(150,240))):rnd(MO.vMin,MO.vMax),m=mkV(k,x,y,v);
@@ -1094,7 +1099,7 @@ function drawRiverLights(){
 function railSegs(top,bot){let segs=[[top,bot]];for(const b of riverBridges){const a=b.centerY-RV_G-6,z=b.centerY+RV_G+6,out=[];for(const s of segs){if(z<=s[0]||a>=s[1]){out.push(s);continue}if(a>s[0])out.push([s[0],a]);if(z<s[1])out.push([z,s[1]])}segs=out}return segs}
 // Havadaki araç/bisikletli için gölge
 function airShadow(o,k,sc){g.save();g.globalAlpha=.34-.18*k;g.fillStyle='#000';g.beginPath();g.ellipse(o.x,o.y+(o.h||40)*.34,(o.w||40)*.55*(1+k*.5)*(sc||1),(o.h||40)*.21*(1+k*.5)*(sc||1),0,0,7);g.fill();g.restore()}
-function sprAir(o){const k=bjLift(o);if(k>0)airShadow(o,k);spr(o,o.x,o.y-k*86/zz,o.ang)}
+function sprAir(o){const k=bjLift(o);if(k>0)airShadow(o,k);spr(o,o.x,o.y-k*86/zz,(o.ang||0)+(counterFlow?Math.PI:0))}
 
 // Aydınlatma direkleri: iki yanda dönüşümlü, geceleri yolu aydınlatır
 const LAMP=388; // şerit 68 px = 3,5 m  =>  20 m ≈ 388 px
@@ -1351,7 +1356,7 @@ if(state=='play'){
   if(fug){const sy=(fug.y-camY)*zz+H*.66+shy,sx=W/2+(fug.x-camX)*zz+shx+shiftOf(fug.y);if(sy<24)pill(clamp(sx,72,W-72),hy+ph+60,'▲ KAÇAK  '+Math.max(0,Math.round((car.y-fug.y)/10))+' m','#b8ff3a')}
   if(bombOn){const b=bombTruck,sy=(b.y-camY)*zz+H*.66+shy,sx=W/2+(b.x-camX)*zz+shx+shiftOf(b.y);if(sy<24)pill(clamp(sx,72,W-72),hy+ph+(fug?92:60),'▲ BOMBALI TIR  '+Math.max(0,Math.round((car.y-b.y)/10))+' m','#ff7a5a')}
   if(cop){const sy=(cop.y-camY)*zz+H*.66+shy;if(sy>H+8)pill(W/2,H-30-safe.b,'POLİS  '+Math.max(0,Math.round((cop.y-car.y)/10))+' m',Math.floor(rtm*6)%2?'#ff7070':'#79a8ff')}}
-if(state=='play'&&dist<40){const hint=tu?(copMode?'Kaydır: direksiyon  •  Dokun: bazuka':'Kaydır: direksiyon'):'W / ↑ gaz  •  A D / ← → direksiyon  •  Shift nitro  •  H arkadaş desteği  •  '+(copMode?'F bazuka  •  ':'')+'P duraklat',hintY=tu?hy+ph+34:H-30-safe.b;
+if(state=='play'&&dist<40){const hint=tu?(copMode?'Kaydır: direksiyon  •  Dokun: bazuka':'Kaydır: direksiyon  •  U: geri dön'):'W / ↑ gaz  •  A D / ← → direksiyon  •  Shift nitro  •  H arkadaş desteği  •  '+(copMode?'F bazuka  •  ':'')+'U geri dön  •  P duraklat',hintY=tu?hy+ph+34:H-30-safe.b;
 g.font='600 14px system-ui,sans-serif';const w=Math.min(W-16,g.measureText(hint).width+24);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.roundRect(W/2-w/2,hintY-19,w,28,14);g.fill();g.fillStyle='#fff';g.fillText(hint,W/2,hintY,w-16)}
 if(state=='title')drawTitle();
 if(state=='over')drawOver();
@@ -1368,6 +1373,7 @@ if((e.code=='KeyF'||e.code=='KeyE')&&!e.repeat)fireRocket();
 if(e.code=='KeyH'&&!e.repeat)buyFriends();
 if(e.code=='KeyM'&&!e.repeat){muted=!muted;saveMute()}
 if(e.code=='KeyO'&&!e.repeat)openSettings();
+ if(e.code=='KeyU'&&!e.repeat)requestUTurn();
 if((e.code=='Space'||e.code=='Enter')&&state=='over'&&!e.repeat&&performance.now()-overAt>500)reset();
 if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=0);
@@ -1384,7 +1390,7 @@ if(state=='title'&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)setSkin(skin+(
 addEventListener('pointercancel',()=>{tSwipe=null});
 // Ses kilidi: iOS/Android yalnızca dokunma bırakma/tıklama ile sesi açar; kesintiden (arama, uygulama değişimi) sonra da yeniden başlatır
 ['touchend','pointerup','click'].forEach(ev=>addEventListener(ev,audioInit,{passive:true}));
-TC.onTap=k=>{if(k=='ps'&&(state=='play'||state=='crash'))togglePause();else if(k=='mu'){muted=!muted;saveMute()}else if(k=='fire')fireRocket();else if(k=='fr')buyFriends();else if(k=='st')openSettings()};
+TC.onTap=k=>{if(k==='uturn')requestUTurn();else if(k=='ps'&&(state=='play'||state=='crash'))togglePause();else if(k=='mu'){muted=!muted;saveMute()}else if(k=='fire')fireRocket();else if(k=='fr')buyFriends();else if(k=='st')openSettings()};
 const autoPause=()=>{clearInput();if(state=='play'||state=='crash')setPause(true)};addEventListener('pagehide',autoPause);
 addEventListener('blur',autoPause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause();last=performance.now()});

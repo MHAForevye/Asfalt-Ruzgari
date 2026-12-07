@@ -1,7 +1,7 @@
 // Ayarlar paneli: üç kontrol modu, ekran tuşu boyutu ve yerleşimi cihazda saklanır.
 (()=>{
 const KEY='ar_set',LV=[.8,1,1.3,1.6,2];
-const POSITION_IDS=['left','right','gas','brake','nos','fire','fr','ps','st','mu','fs'];
+const POSITION_IDS=['left','right','uturn','gas','brake','nos','fire','fr','ps','st','mu','fs'];
 let isOpen=false;
 const buttonRows=[['left','SOL'],['right','SAĞ'],['gas','GAZ PEDALI'],['brake','FREN'],['nos','NİTRO'],['fire','FÜZE / ATEŞ']];
 // v3.10: hıza bağlı ekran efektleri tek tek kapatılabilir (hareket hastalığı / mide bulantısı için)
