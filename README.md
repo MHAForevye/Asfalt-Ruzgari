@@ -1,13 +1,22 @@
-# Asfalt Rüzgârı v3.12.0
+# Asfalt Rüzgârı v3.12.8
 
 ## v3.12.7 yaması (banka adresi)
-- Banka istekleri artık önce `CFG.fid.bank` listesindeki FOREVYE NEXUS Worker'ına, olmazsa eski adrese gider; çalışan adres hatırlanır. Kimlik giriş/yenileme eski adreste kalır.
+- FOREVYE ID oturumu ve FN bakiyesi aynı Mikro-Klima Worker'ı üzerinden yürür. Tarayıcı doğrudan Nexus Worker'ına bağlanmaz; Mikro-Klima, doğrulanmış ID oturumunu kontrol edip Nexus Banka'ya HMAC imzalı sunucu isteği gönderir.
 - Hata durumunda her adresin döndürdüğü HTTP kodu ve cevap başı ekranda görünür.
 
 ## v3.12.6 yaması (Bankada: yükleniyor… takılması)
 - Giriş tamamlanınca banka bakiyesi artık otomatik çekilir; panel zaten açıksa da takılı kalmaz.
 - 401 ve diğer sunucu hataları artık sessiz geçilmez: kodla birlikte açık hata mesajı ve **BANKAYI YENİLE** düğmesi çıkar.
 - Eşzamanlı çift istek engellendi.
+
+
+## v3.12.8 yaması (FOREVYE ID / banka bağlantı zinciri)
+
+- Asfalt Rüzgârı artık yanlış `/api/npass/id/game/*` uçlarını çağırmaz; kendi uygulama kimliği `asfalt-ruzgari` ile `/api/asfalt-ruzgari/id/game/*` köprüsünü kullanır.
+- Tarayıcı yalnızca `https://mikroklimakontrolmerkezi.forevye.workers.dev` adresine bağlanır. Nexus Banka'ya erişim Mikro-Klima Worker'ından `NEXUS_SECRET` / `GIFTCARD_API_SECRET` eşleşen HMAC imzasıyla yapılır.
+- FN bakiyesi ve FN → ALTIN dönüşümü Nexus Banka'nın `/api/ext/game/account` ve `/api/ext/game/convert` uçlarında kalır. İstemciye Nexus gizli anahtarı verilmez.
+- Dönüşüm isteği kullanıcı + işlem anahtarından sabit banka referansı üretir; aynı isteğin yeniden denenmesi ikinci kez FN düşürmez.
+- Çevrimdışı Service Worker önbelleği `v3.12.8` olarak yenilendi.
 
 ## v3.12.0 yaması (FOREVYE ID kalıcılığı ve FN → ALTIN paneli)
 - **FOREVYE ID bağlantısı:** Oturum yenileme isteği geçici ağ hatası verirse kayıtlı bağlantı artık silinmez. Bağlantı yalnızca yenileme belirtecinin geçersiz olduğu kesinleşirse kaldırılır.

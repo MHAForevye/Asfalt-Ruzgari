@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const C=(window.CFG&&CFG.fid)||{api:'https://mikroklimakontrolmerkezi.forevye.workers.dev',id:'https://mhaforevye.github.io/forevye-id',app:'asfalt-ruzgari'};
-const BANKS=[...new Set([].concat(C.bank||[],C.api))].map(x=>String(x).replace(/\/+$/,''));
+const BANKS=[String(C.api||'').replace(/\/+$/,'')].filter(Boolean); // Tarayıcıdan yalnızca Mikro-Klima ID/bridge Worker'ı çağrılır.
 const K={tok:'ar_fid_tok',pk:'ar_fid_pk',pend:'ar_fid_pend',done:'ar_fid_done',amount:'ar_fid_amount'};
 const ls={
  get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},
@@ -78,12 +78,12 @@ async function api2(path,body,t,r,base){
 }
 const host=u=>String(u||'').replace(/^https?:\/\//,'').split('/')[0];
 async function bank(path,body){
- const order=st.bank?[st.bank].concat(BANKS.filter(b=>b!==st.bank)):BANKS;
+ const order=BANKS;
  let last=null,tried=[];
  for(const b of order){
   let r;
   try{r=await api(path,body,b)}catch(e){tried.push(host(b)+': ağ hatası');last=last||{s:0,j:{},raw:'',base:b,net:true};continue}
-  if(r.s===200&&r.j&&r.j.ok){st.bank=b;r.tried=tried;return r}
+  if(r.s===200&&r.j&&r.j.ok){r.tried=tried;return r}
   tried.push(host(b)+': HTTP '+r.s+(r.raw?' '+r.raw.replace(/\s+/g,' ').slice(0,80):''));
   last=r;
   if(r.s===429||r.s>=500&&r.s<600)break;
@@ -91,13 +91,13 @@ async function bank(path,body){
  if(last){last.tried=tried}
  return last||{s:0,j:{},raw:'',tried}
 }
-const err=j=>(j&&(j.message||j.error&&(j.error.message||j.error)))||'İşlem tamamlanamadı.';
+const err=j=>(j&&(j.message||j.err||j.error&&(j.error.message||j.error)))||'İşlem tamamlanamadı.';
 async function refreshState(force){
  if(!ls.get(K.tok)||st.loading)return;
  if(st.needsLogin&&!force)return;
  st.loading=true;st.msg='';st.err=false;render();
  try{
-  const {s,j,tried}=await bank('/api/npass/id/game/state');
+  const {s,j,tried}=await bank('/api/asfalt-ruzgari/id/game/state');
   if(s===200&&j&&j.ok){st.fn=Number(j.fn)||0;st.msg='';st.err=false}
   else if(!st.msg){
    st.err=true;
@@ -118,7 +118,7 @@ async function convert(){
  st.busy=true;st.msg='Dönüştürülüyor…';st.err=false;render();
  let p=ls.get(K.pend);if(!p||p.fn!==fn){p={fn,idem:'g'+rnd(16)};ls.set(K.pend,p)}
  try{
-  const {s,j,tried}=await bank('/api/npass/id/game/convert',{fn,idem:p.idem});
+  const {s,j,tried}=await bank('/api/asfalt-ruzgari/id/game/convert',{fn,idem:p.idem});
   if(s===200&&j.ok){
    ls.del(K.pend);const added=credit(j.ref,j.gold);st.fn=Number(j.fnBalance!=null?j.fnBalance:j.fn)||0;
    st.msg=added?(j.fn+' FN → '+j.gold+' ALTIN aktarıldı.'):'Bu işlem zaten aktarılmış.';st.err=false;
