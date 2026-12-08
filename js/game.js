@@ -51,7 +51,10 @@ const uFlat=y=>{let f=1;for(const z of uZones){const d=Math.abs(y-z.cy);if(d<520
 const uClash=d=>{for(const z of uZones)if(Math.abs(z.dist-d)<450)return true;return false};
 const uCover=y=>{for(const z of uZones)if(!z.hide&&y>z.cy-2050&&y<z.cy+2150)return true;return false};
 // Sol korkuluktaki açıklık: yalnızca sol tarafta [cy-330, cy+80] arası korkuluk yok
-function uCut(a,b,s){if(s>0)return[[a,b]];let o=[[a,b]];for(const z of uZones){if(z.hide)continue;const u0=z.cy-330,u1=z.cy+80,n=[];for(const q of o){if(u1<=q[0]||u0>=q[1]){n.push(q);continue}if(u0>q[0])n.push([q[0],u0]);if(u1<q[1])n.push([u1,q[1]])}o=n}return o}
+function uCut(a,b,s){let o=[[a,b]];const cuts=[];
+  if(s<0){for(const z of uZones)if(!z.hide)cuts.push([z.cy-330,z.cy+80])}
+  else for(const z of ovZones)if(z.exit)cuts.push([z.cy+20,z.cy+XC.r-60]);
+  for(const c of cuts){const u0=c[0],u1=c[1],n=[];for(const q of o){if(u1<=q[0]||u0>=q[1]){n.push(q);continue}if(u0>q[0])n.push([q[0],u0]);if(u1<q[1])n.push([u1,q[1]])}o=n}return o}
 function scheduleUTurns(){
   if(!UC.on||copMode||ambulanceMode)return;
   if(!nextUDist)nextUDist=rnd(UC.first[0],UC.first[1]);
@@ -158,12 +161,38 @@ ambulanceMode=false,medMission=0,medGoal=0,medUnload=0,medLane=0,medHospital=0,m
 try{best=+localStorage.getItem('ar_best')||0;cn=Math.max(0,Math.floor(+localStorage.getItem('ar_gold')||0));const sv=localStorage.getItem('ar_car');skin=sv!==null?clamp(+sv||0,0,Sprites.garageCars.length-1):0;muted=localStorage.getItem('ar_mute')=='1'}catch(e){}
 const saveGold=()=>{try{localStorage.setItem('ar_gold',cn)}catch(e){}};
 window.ARGold={get:()=>cn,add:n=>{n=Math.floor(+n)||0;if(n>0){cn+=n;saveGold()}}};
+// ---------- Altın harcama noktaları (v3.13): garaj kilitleri ve DEVAM ET ----------
+const SH=CFG.shop||{on:false,price:{}},RV=CFG.revive||{on:false};let owned={},reviveN=0,garMsg='',garMsgT=0;
+try{const o=JSON.parse(localStorage.getItem('ar_own')||'[]');if(Array.isArray(o))o.forEach(n=>{owned[n]=1})}catch(e){}
+const carPrice=i=>{const c=Sprites.garageCars[i];return SH.on&&c&&SH.price[c.name]||0};
+const isLocked=i=>{const p=carPrice(i);return p>0&&!owned[Sprites.garageCars[i].name]};
+if(isLocked(skin)){let k=0;while(k<Sprites.garageCars.length-1&&isLocked(k))k++;skin=k}
+function tryBuyCar(){
+  const i=skin,p=carPrice(i);if(!isLocked(i))return true;
+  if(cn<p){garMsg='ALTIN YETERSİZ  '+cn+' / '+p+'  •  FN ile altın al';garMsgT=performance.now();SET.open();return false}
+  cn-=p;saveGold();owned[Sprites.garageCars[i].name]=1;try{localStorage.setItem('ar_own',JSON.stringify(Object.keys(owned)))}catch(e){}
+  garMsg='KİLİT AÇILDI!  -'+p+' ALTIN';garMsgT=performance.now();vib(30);tone('triangle',520,900,.25,.07);return true}
+const reviveCost=()=>RV.cost+RV.step*reviveN;
+const canRevive=()=>!!RV.on&&state==='over'&&reviveN<RV.max&&overMsg!=='GÖREV TAMAMLANDI!';
+function doRevive(){
+  if(!canRevive())return false;const c=reviveCost();
+  if(cn<c){SET.open();return false}
+  cn-=c;saveGold();reviveN++;
+  state='play';crashT=0;exploded=false;overMsg='KAZA!';overNote='';newBest=false;
+  car.spin=0;car.ang=car.yaw=0;car.vx=0;car.fl=0;car.damage=0;car.v=Math.max(300,car.stats.topSpeed*.35);
+  hp=PC.hp;hurt=0;cop=null;heat=0;chaseT=0;heliCd=0;heliAlert=0;helis.length=0;hbul.length=0;bullets.length=0;rings.length=0;
+  bombTruck=bombChaser=null;rampJump=null;tsNow=1;grayNow=0;shake=0;friendsReset();
+  npcs=npcs.filter(n=>!n.isBombHauler&&!n.isBombChaser&&Math.abs(n.y-car.y)>900);
+  car.x=laneX(clamp(Math.round((car.x+half)/L-.5),0,CFG.lanes-1));
+  rampSafeT=RV.safe;clearInput();resumeT=1.5;say('DEVAM!  -'+c+' ALTIN',2.2);tone('triangle',380,880,.3,.07);return true}
+function lockIcon(x,y,s){g.save();g.translate(x,y);g.fillStyle='#ffd84a';g.strokeStyle='#ffd84a';g.lineWidth=Math.max(2,s*.16);g.beginPath();g.roundRect(-s*.55,-s*.1,s*1.1,s*.85,s*.14);g.fill();g.beginPath();g.arc(0,-s*.1,s*.34,Math.PI,0);g.stroke();g.fillStyle='#1a1a1a';g.beginPath();g.arc(0,s*.3,s*.1,0,7);g.fill();g.restore()}
+
 const saveMute=()=>{try{localStorage.setItem('ar_mute',muted?1:0)}catch(e){}};
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 function applyCarSkin(o){const m=Sprites.garageCars[skin]||Sprites.garageCars[0];o.s=m.sprite;o.stats=m.stats||Sprites.garageCars[0].stats;o.sound=o.stats.sound;copMode=!!m.cop;ambulanceMode=false;o.w=m.sprite.width/2-8;o.h=m.sprite.height/2-8;calcGears()}
 function setSkin(i){const old=skin;skin=(i+Sprites.garageCars.length)%Sprites.garageCars.length;if(skin!==old){swapDir=i>=old?1:-1;swapAt=performance.now()}if(car)applyCarSkin(car);try{localStorage.setItem('ar_car',skin)}catch(e){}}
 function calcGears(){if(!car||!car.stats)return;const vmax=car.stats.topSpeed,prev=gear;gear=0;while(gear<4&&car.v>=vmax*GEAR_R[gear+1])gear++;rpm=clamp((car.v-vmax*GEAR_R[gear])/(vmax*(GEAR_R[gear+1]-GEAR_R[gear])),0,1);if(state==='play'&&lastGear>=0&&gear!==lastGear&&car.v>170){shiftDrop=.16;shiftSnd(gear>lastGear,car.sound||{})}lastGear=gear}
-function startGame(){state='play';lastGear=-1;shiftDrop=0;lockGas=false;gasPrev=false;car.v=260;clearInput();missionInit();if(copMode)say('GÖREV: KAÇAK ARACI YAKALA!',3);else if(ambulanceMode){medMission=1;medTrips=0;medGoal=1800;medUnload=0;medLane=2;say('112 GÖREVİ: HASTAYI HASTANEYE YETİŞTİR!',4)}}
+function startGame(){if(isLocked(skin)){tryBuyCar();return}state='play';lastGear=-1;shiftDrop=0;lockGas=false;gasPrev=false;car.v=260;clearInput();missionInit();if(copMode)say('GÖREV: KAÇAK ARACI YAKALA!',3);else if(ambulanceMode){medMission=1;medTrips=0;medGoal=1800;medUnload=0;medLane=2;say('112 GÖREVİ: HASTAYI HASTANEYE YETİŞTİR!',4)}}
 // Menü/duraklatma durumu, otomatik kalite ve yardımcılar
 let resumeT=0,pressId=null,pressAt=0,swapAt=0,swapDir=1,titleAt=performance.now(),pauseAt=0,ovHit=[],pauseHit=[],arrowHit=[],tSwipe=null,perfN=0,perfSum=0,perfWait=1.5,lastDraw=0,booted=false,lastUI='';
 const press=id=>{pressId=id;pressAt=performance.now();vib(8)},pressed=id=>pressId===id&&performance.now()-pressAt<150;
@@ -217,7 +246,7 @@ const mkV=(s,x,y,v)=>({k:s,s:Sprites[s],x,y,v,ang:0,yaw:0,vx:0,spin:0,w:Sprites[
 const TYPES=['red','white','dark','grey','white','truck','truckRed','npcBlue','npcSilver','npcGreen','npcSand','npcWine','npcSilver','npcBlue'];
 let car,npcs,spawnT;
 const pat={grass:g.createPattern(Sprites.grassTile,'repeat'),road:g.createPattern(Sprites.roadTile,'repeat')};
-function reset(){counterFlow=false;lastGear=-1;shiftDrop=0;cyclists=[];applyCurve();curveSeed();uReset();ovReset();motoCd=rnd(2.5,4.5);helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;hpRegen=0;heliAlert=0;lastShooter='cop';cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
+function reset(){reviveN=0;counterFlow=false;lastGear=-1;shiftDrop=0;cyclists=[];applyCurve();curveSeed();uReset();ovReset();motoCd=rnd(2.5,4.5);helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;hpRegen=0;heliAlert=0;lastShooter='cop';cyclistWaveCd=rnd(8,14);medMission=0;medGoal=0;medUnload=0;medTrips=0;car=mkV('player',laneX(2),0,260);applyCarSkin(car);npcs=[];coins=[];topV=mile=0;P.length=K.length=0;lk[0]=lk[1]=null;spawnT=0;
 state='play';lockGas=false;gasPrev=false;gasOn=false;assistBr=false;dist=bonus=score=0;shake=0;camX=camY=camLA=0;camZ=1;combo=comboT=0;pop=null;nos=1;steerSm=0;crashT=0;paused=false;newBest=false;Kcursor=0;clearInput();
 hp=PC.hp;cop=null;bombTruck=bombChaser=null;bombEventCd=0;bombGray=bombShock=bombRipple=0;rampJump=null;rampEventCd=0;rampSafeT=0;rampLandT=0;riverBridges.length=0;nextBridgeDist=rnd(1050,1450);riverBridgeSerial=0;copSt='chase';bullets.length=0;rings.length=0;hurt=flare=muzzle=0;exploded=false;overMsg='KAZA!';overNote='';tsNow=1;grayNow=0;focus=0;rockSlow=rockHold=rockHit=0;bombEta=-1;missionInit();friendsReset();
 for(let i=0;i<6;i++)spawn(-300-i*260,false)}
@@ -780,7 +809,7 @@ else{
   car.vx+=(tv-car.vx)*Math.min(1,dt*(slide?CFG.drift*car.stats.drift:CFG.grip*car.stats.grip));car.x+=car.vx*dt;
   car.yaw=car.ang+clamp((tv-car.vx)*.0011,-.4,.4)*(slide?1:.4);
   const mx=lim-car.w/2;
-  if(Math.abs(car.x)>mx){const s=Math.sign(car.x);if(Math.abs(car.vx)>30&&car.v>150)sparks(car.x+s*car.w/2,car.y,s);
+  if(!uT&&Math.abs(car.x)>mx){const s=Math.sign(car.x);if(Math.abs(car.vx)>30&&car.v>150)sparks(car.x+s*car.w/2,car.y,s);
     car.x=s*mx;car.vx*=-.25;car.ang*=-.3;car.v*=1-Math.min(.9,dt*1.4);shake=Math.max(shake,.22)}
   car.y-=car.v*dt;dist=Math.max(dist,(-car.y/10)|0);scheduleRiverBridges();
   if(!rampJump){for(const b of riverBridges){const y1=bjLand(b,car.h/2);if(!b.playerUsed&&car.y-car.h/2<=b.centerY+RV_G+RV_J&&car.y>y1){b.playerUsed=true;car.v=Math.max(car.v,360);const bridgeX=clamp(car.x,-half+car.w/2,half-car.w/2);rampJump={t:0,duration:99,truck:null,bridge:b,x:bridgeX,hold:0,landed:false,height:1.15,y0:car.y,y1,prog:0};car.x=bridgeX;car.vx=0;steerSm=0;shake=Math.max(shake,.2);tone('triangle',180,560,.3,.09);say('AÇILIR KÖPRÜ! GEMİ GEÇİYOR',2.1);break}}}
@@ -790,7 +819,7 @@ else{
   skid=!rampJump&&((dn&&car.v>380)||(TC.drift&&car.v>280)||Math.abs(tv-car.vx)>150);skidMarks(skid);if(skid&&Math.random()<dt*40)smoke(car.x,car.y+car.h*.3,.35,5);
   if(up&&car.v<500&&Math.random()<dt*14)smoke(car.x+rnd(-8,8),car.y+car.h*.5,.22,3);
   if(nosOn)for(let i=0;i<2;i++)pt({x:car.x+rnd(-5,5),y:car.y+car.h*.5,vx:rnd(-20,20),vy:rnd(40,160),l:.2,r:7,gr:-22,a:.9,k:2});
-  if(state==='play'){if(uT)runUTurn(dt);else uTurnCheck()}
+  if(state==='play'){if(uT){if(uT.exit)runExit(dt);else runUTurn(dt)}else{uTurnCheck();exitCheck()}}
   calcGears();
 }
 if(uT&&state!=='play'){uT=null;uRot=0}
@@ -819,7 +848,7 @@ if(state=='play'){
   for(const n of npcs){if(n.wrecked||n.bridgeAirborne)continue;if(rampJump||rampSafeT>0)continue;
     const dx=Math.abs(n.x-car.x)-(n.w+car.w)/2*.9,dy=Math.abs(n.y-car.y)-(n.h+car.h)/2*.92;
     if(dx<0&&dy<0){if(n.isMoto){motoHit(n);continue}if(contact(n))break;continue}
-    if(!n.nm&&dy<0&&dx<22&&car.v>260){n.nm=1;combo=comboT>0?combo+1:1;comboT=3;const p=10*combo;bonus+=p;cn+=p;saveGold();pop={t:1.4,s:'YAKIN GEÇİŞ +'+p+' ALTIN'+(combo>1?'  x'+combo:'')};nb=Math.max(nb,.2)}}
+    if(!n.nm&&dy<0&&dx<22&&car.v>260){n.nm=1;combo=comboT>0?combo+1:1;comboT=3;const p=10*combo,gp=Math.max(1,Math.round(p*(SH.goldMul==null?1:SH.goldMul)));bonus+=p;cn+=gp;saveGold();pop={t:1.4,s:'YAKIN GEÇİŞ +'+gp+' ALTIN'+(combo>1?'  x'+combo:'')};nb=Math.max(nb,.2)}}
   if(state=='play'&&fug&&!fug.bridgeAirborne)contact(fug);
   if(state=='play'&&cop&&!cop.bridgeAirborne)contact(cop)}
 }
@@ -875,11 +904,11 @@ function motoHit(n){if(n.hc>0)return;n.hc=1;
 // ---------- Üst geçit ve alt geçit (v3.10) ----------
 // Üst geçit: otoyolun üstünden geçen köprü (araç yolu ya da yaya üst geçidi); araçlar altından geçer, köprü araçların üstüne çizilir.
 // Alt geçit: yolun altından geçtiği tünel; çatı yarı saydamdır, içeride farlar yanar, üstünden kesişen bir yol geçer.
-const OV=CFG.pass,CROSS=['npcBlue','npcSilver','npcGreen','npcSand','red','dark','taxi'];let ovZones=[],nextOvDist=0;
+const OV=CFG.pass,XC=OV.exit||{on:false},CROSS=['npcBlue','npcSilver','npcGreen','npcSand','red','dark','taxi'];let ovZones=[],nextOvDist=0;
 const ovClash=d=>{for(const z of ovZones)if(Math.abs(z.dist-d)<520)return true;return false};
 function ovReset(){ovZones=[];nextOvDist=0}
 // Tünelin çevresinde (kenar payı dahil) ağaç ve sokak lambası çizilmez
-const ovCover=y=>{for(const z of ovZones)if(z.type==='under'&&y>z.cy-z.len/2-130&&y<z.cy+z.len/2+130)return true;return false};
+const ovCover=y=>{for(const z of ovZones){if(z.type==='under'&&y>z.cy-z.len/2-130&&y<z.cy+z.len/2+130)return true;if(z.exit&&y>z.cy-90&&y<z.cy+XC.r+560)return true}return false};
 // Tünelin içi: 0 = dışarıda, .9 = tam içeride (araç farları yanar)
 function ovIn(y){for(const z of ovZones){if(z.type!=='under')continue;const a=z.cy-z.len/2,b=z.cy+z.len/2;if(y>a-30&&y<b+30)return clamp(Math.min(y-a+30,b+30-y)/80,0,1)*.9}return 0}
 function scheduleOverheads(){
@@ -888,7 +917,7 @@ function scheduleOverheads(){
   while(dist>=nextOvDist-320){let d=nextOvDist;
     for(let k=0;k<10;k++){let bad=uClash(d)||Math.abs(nextBridgeDist-d)<520;for(const b of riverBridges)if(Math.abs(b.distance-d)<520)bad=true;if(!bad)break;d+=520}
     const last=ovZones[ovZones.length-1],under=Math.random()<(last&&last.type==='under'?OV.under*.5:OV.under+.15),vr=under?0:(Math.random()<.4?1:0);
-    ovZones.push({type:under?'under':'over',variant:vr,cy:-d*10,dist:d,len:under?OV.tunnel:(vr?44:84),seed:Math.random()*1000,sounded:false});
+    ovZones.push({type:under?'under':'over',variant:vr,cy:-d*10,dist:d,len:under?OV.tunnel:(vr?44:84),seed:Math.random()*1000,sounded:false,exit:!!(XC.on&&(under||!vr)&&Math.random()<XC.chance),exUsed:false,exPassed:false,exWarn:false});
     nextOvDist=d+rnd(OV.every[0],OV.every[1])}
   ovZones=ovZones.filter(z=>car.y>z.cy-3000);
   for(const z of ovZones)if(!z.sounded&&car.y<z.cy+z.len*.2){z.sounded=true;nb=Math.max(nb,z.type==='under'?.16:.24);if(z.type==='under')tone('triangle',150,90,.35,.04)}}
@@ -901,7 +930,7 @@ function drawOvUnder(lx,rx,top,bot){
       const gr=g.createLinearGradient(0,a-fd,0,b+fd);gr.addColorStop(0,'rgba(108,101,82,0)');gr.addColorStop(fd/tot,'rgba(108,101,82,1)');gr.addColorStop(1-fd/tot,'rgba(108,101,82,1)');gr.addColorStop(1,'rgba(108,101,82,0)');
       g.fillStyle=gr;g.fillRect(x0,a-fd,w,tot);
       g.fillStyle='rgba(70,76,52,.28)';for(let y=Math.ceil(a/110)*110;y<b;y+=110)g.fillRect(x0,y,w,46);
-      g.fillStyle='#9ba1a7';g.fillRect(s<0?-lim-22:lim+14,a-40,8,b-a+80);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(s<0?-lim-14:lim+14,a-40,2,b-a+80)}}}
+      for(const q of exSegs(a-40,b+40,z,s)){g.fillStyle='#9ba1a7';g.fillRect(s<0?-lim-22:lim+14,q[0],8,q[1]-q[0]);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(s<0?-lim-14:lim+14,q[0],2,q[1]-q[0])}}}}
 // Çatı ve köprü gövdeleri: araçların, parçacıkların ve ağaçların üstüne çizilir
 function drawCrossCars(cy,D,lx,rx,seed){
   const span=rx-lx+420;for(let i=0;i<3;i++){const dir=i%2?-1:1,sp=90+((seed*7+i*37)%70),t=(((tm*sp+seed*53+i*span/3.1)%span)+span)%span,x=dir>0?lx-210+t:rx+210-t,s0=Sprites[CROSS[((seed|0)+i*2)%CROSS.length]];
@@ -934,7 +963,7 @@ function drawTunnel(z,a,b,lx,rx,top,bot){
   for(let y=a+80;y<b-40;y+=140){if(y<top-80||y>bot+80)continue;for(const x of[-L*2,0,L*2]){gl(Sprites.glowY,x,y,150,.34);g.globalAlpha=.9;g.fillStyle='#fff3c6';g.fillRect(x-1.6,y-9,3.2,18)}}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;
   // yan kirişler ve iki ucunda portal kirişleri
-  g.fillStyle='#4d535a';g.fillRect(-w-4,a,8,b-a);g.fillRect(w-4,a,8,b-a);
+  g.fillStyle='#4d535a';g.fillRect(-w-4,a,8,b-a);for(const q of exSegs(a,b,z,1))g.fillRect(w-4,q[0],8,q[1]-q[0]);
   for(const e of[a,b]){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-w-12,e-6,w*2+24,22);g.fillStyle='#a1a7ad';g.fillRect(-w-12,e-10,w*2+24,16);g.fillStyle='#caced2';g.fillRect(-w-12,e-10,w*2+24,3);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-w,e+4,w*2,4)}
   // üstten geçen kesişen yol (otoyolun üstünde yarı saydam, dışında dolu)
   g.fillStyle='#3d4247';g.fillRect(lx,cy-D/2,-w-lx,D);g.fillRect(w,cy-D/2,rx-w,D);g.fillStyle='rgba(61,66,71,.5)';g.fillRect(-w,cy-D/2,w*2,D);
@@ -943,6 +972,58 @@ function drawTunnel(z,a,b,lx,rx,top,bot){
   drawCrossCars(cy,D,lx,rx,z.seed);
   // tünel girişi tabelası (sağ banket)
   if(b+270>top-40&&b+270<bot+40)uSign(lim+52,b+270,'ALT GEÇİT','TÜNEL')}
+
+// ---------- Geçit çıkışı (v3.13) ----------
+// Üst geçit (köprü) ve alt geçit (tünel) bölgelerinde sağ şeritten yeşil çıkış kapısını geçersen arabayla rampaya girersin:
+// dünya 90° döner, geçit yolundan yeni bir otobana inersin. Çıkışta polis ve helikopter peşini bırakır. Ayar: CFG.pass.exit
+const exSegs=(y0,y1,z,s)=>{if(s<0||!z.exit)return[[y0,y1]];const g0=z.cy+20,g1=z.cy+XC.r-60,o=[];if(g0>y0)o.push([y0,Math.min(g0,y1)]);if(g1<y1)o.push([Math.max(g1,y0),y1]);return o};
+function exitCheck(){
+  if(!XC.on||uT||rampJump||copMode||ambulanceMode||state!=='play')return;
+  for(const z of ovZones){if(!z.exit||z.exUsed)continue;const ys=z.cy+XC.r;
+    if(!z.exWarn&&!pop&&car.y<ys+1500&&car.y>ys+300){z.exWarn=true;say((z.type==='under'?'ALT GEÇİT':'ÜST GEÇİT')+' ÇIKIŞI YAKLAŞIYOR  •  İSTERSEN SAĞ ŞERİT',2.4)}
+    if(!z.exPassed&&car.y<=ys){z.exPassed=true;if(car.x>laneX(CFG.lanes-1)-L*.55&&car.v>100){startExit(z);return}}}}
+function startExit(z){
+  const R=XC.r,xs=laneX(CFG.lanes-1);z.exUsed=true;
+  uT={exit:true,z,xs,ys:z.cy+R,R,offs:clamp(car.x-xs,-L*.5,L*.5),phi:0,v:Math.max(car.v,XC.v),phase:0,t:0,settle:0};
+  cop=null;bullets.length=0;helis.length=0;hbul.length=0;heat=0;chaseT=0;heliCd=0;heliAlert=0;bombTruck=bombChaser=null;friendsReset();steerSm=0;
+  say(z.type==='under'?'ALT GEÇİDE GİRİYORSUN!':'ÜST GEÇİDE ÇIKIYORSUN!',1.8);tone('triangle',420,200,.35,.07)}
+function runExit(dt){const u=uT,Q=Math.PI/2;u.t+=dt;rampSafeT=Math.max(rampSafeT,.3);steerSm=0;
+  if(u.phase===0){u.v+=(XC.v-u.v)*Math.min(1,dt*1.5);u.phi=Math.min(Q,u.phi+u.v/u.R*dt);if(u.phi>=Q){u.phase=1;u.settle=0}}else u.settle+=dt;
+  const f=u.phase?Q:u.phi;
+  if(u.phase===0){car.x=u.xs+u.R*(1-Math.cos(f))+u.offs*Math.max(0,1-f/.9);car.y=u.ys-u.R*Math.sin(f)}
+  else{car.x=u.xs+u.R+u.v*u.settle;car.y=u.z.cy}
+  car.ang=car.yaw=f;car.vx=0;car.v=u.v;skid=false;skidMarks(false);
+  uRot+=((u.phase?-Q:-f)-uRot)*Math.min(1,dt*7);
+  if(u.phase){uFade=Math.min(1,u.settle/.28);if(u.settle>=.3)finishExit()}}
+function finishExit(){
+  const u=uT,v=u.v,z=u.z;
+  car.x=laneX(2);car.y=z.cy;car.ang=car.yaw=0;car.vx=0;car.v=v;uT=null;uRot=0;
+  npcs=[];coins=[];cyclists=[];P.length=K.length=0;lk[0]=lk[1]=null;riverBridges.length=0;rings.length=0;bullets.length=0;rampJump=null;
+  curveSeed();ovReset();nextBridgeDist=dist+rnd(1050,1450);spawnT=0;
+  camX=car.x*.35;camLA=0;camY=car.y;for(let i=0;i<6;i++)spawn(car.y-300-i*260,false);
+  bonus+=XC.bonus;say((z.type==='under'?'ALT GEÇİTTEN ÇIKTIN':'ÜST GEÇİTTEN İNDİN')+'  •  YENİ OTOBAN  •  +'+XC.bonus+' PUAN',2.4)}
+function xSign(x,y,t1,t2){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.roundRect(x-39,y-14,84,40,5);g.fill();
+  g.fillStyle='#0d7a45';g.beginPath();g.roundRect(x-42,y-17,84,40,5);g.fill();g.strokeStyle='#e8f6ee';g.lineWidth=1.5;g.beginPath();g.roundRect(x-39,y-14,78,34,3);g.stroke();
+  g.fillStyle='#fff';g.textAlign='center';g.font='800 12px system-ui,sans-serif';g.fillText(t1,x,y-1);g.font='700 10px system-ui,sans-serif';g.fillText(t2,x,y+13);g.textAlign='left'}
+// Zemin katmanı: sağ şeritte yeşil boya + oklar, kapı çizgisi, çeyrek daire rampa ve (tünelde) geçit yolu
+function drawExitRamps(top,bot,lx,rx){
+  for(const z of ovZones){if(!z.exit)continue;const R=XC.r,xs=laneX(CFG.lanes-1),ys=z.cy+R,cx=xs+R;
+    if(z.cy-420>bot||ys+620<top)continue;
+    g.fillStyle='rgba(40,170,100,.26)';g.fillRect(xs-L/2+2,ys,L-4,560);
+    g.fillStyle='rgba(235,255,240,.9)';g.fillRect(xs-L/2,ys-2,L,4);
+    for(let y=ys+60;y<ys+540;y+=95){g.beginPath();g.moveTo(xs,y-18);g.lineTo(xs+16,y+10);g.lineTo(xs+5,y+6);g.lineTo(xs+5,y+24);g.lineTo(xs-5,y+24);g.lineTo(xs-5,y+6);g.lineTo(xs-16,y+10);g.closePath();g.fill()}
+    g.save();g.lineCap='butt';
+    g.strokeStyle='#42474d';g.lineWidth=L;g.beginPath();g.arc(cx,ys,R,Math.PI,Math.PI*1.5);g.stroke();
+    if(z.type==='under'){g.fillStyle='#42474d';g.fillRect(cx-1,z.cy-L/2,rx-cx+30,L)}
+    g.strokeStyle='rgba(233,233,228,.85)';g.lineWidth=2;
+    for(const dr of[-1,1]){g.beginPath();g.arc(cx,ys,R+dr*(L/2-3),Math.PI,Math.PI*1.5);g.stroke();if(z.type==='under'){g.beginPath();g.moveTo(cx,z.cy+dr*(L/2-3));g.lineTo(rx+30,z.cy+dr*(L/2-3));g.stroke()}}
+    g.restore();
+    if(ys+300>top-40&&ys+300<bot+40)xSign(lim+52,ys+300,z.type==='under'?'ALT GEÇİT':'ÜST GEÇİT','SAĞ ŞERİT')}}
+// Çıkış sırasında oyuncu aracı köprü/çatı katmanının da üstünde görünür (köprüde yükselir, tünelde gölgede kalır)
+function drawExitCar(){
+  if(!uT||!uT.exit||state!=='play')return;const z=uT.z;
+  if(z.type==='over'){g.save();g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(car.x+7,car.y+car.h*.4+6,car.w*.5,car.h*.2,car.yaw,0,Math.PI*2);g.fill();g.restore()}
+  spr(car,car.x,car.y,car.yaw)}
 
 // ---------- Arayüz senkronu ----------
 function syncUI(){const k=(muted?1:0)+''+(copMode?1:0)+(state=='title'?1:0)+(state=='over'?1:0)+SET.gas+(lockGas?1:0)+(paused?1:0)+(cn>=FC.cost?1:0)+(frActive?1:0);if(k===lastUI)return;lastUI=k;root.classList.toggle('paused',paused);root.classList.toggle('over',state=='over');root.classList.toggle('ag',SET.gas==1);if(gasEl)gasEl.classList.toggle('lock',SET.gas==2&&lockGas);muBtn.classList.toggle('off',muted);if(frEl){frEl.classList.toggle('ready',cn>=FC.cost&&!frActive);frEl.classList.toggle('busy',frActive)}root.classList.toggle('cop',copMode);root.classList.toggle('title',state=='title');body.classList.toggle('over',state=='over'||state=='title')}
@@ -1188,18 +1269,18 @@ g.drawImage(garBg(L),0,0,W,H);g.textAlign='center';
 // başlık
 g.save();g.globalAlpha=te;g.translate(0,(1-te)*-16);
 g.fillStyle='#fff';fitFont('ASFALT RÜZGÂRI','900',40,W-32);g.fillText('ASFALT RÜZGÂRI',W/2,L.ty);
-g.fillStyle='#ffd84a';g.font='800 12px system-ui,sans-serif';g.fillText('GARAJ  •  '+(skin+1)+' / '+N,W/2,L.subY);g.restore();
+g.fillStyle='#ffd84a';g.font='800 12px system-ui,sans-serif';g.fillText('GARAJ  •  '+(skin+1)+' / '+N+(SH.on?'  •  ALTIN '+cn:''),W/2,L.subY);g.restore();
 // platform üstünde seçili araç
 const sq=ease((now-swapAt)/240);
 g.save();g.globalAlpha=te;
 let gl=g.createRadialGradient(L.cx,L.cy,0,L.cx,L.cy,L.R*1.02);gl.addColorStop(0,hexA(ac,.36*(.45+.55*sq)));gl.addColorStop(1,hexA(ac,0));g.fillStyle=gl;g.beginPath();g.arc(L.cx,L.cy,L.R,0,7);g.fill();
 g.save();g.translate(L.cx,L.cy);g.rotate(now*.00035+(1-sq)*swapDir*1.7);g.strokeStyle=hexA(ac,.62);g.lineWidth=2;g.lineCap='round';g.setLineDash([L.R*.17,L.R*.11]);g.beginPath();g.arc(0,0,L.R*.9,0,7);g.stroke();g.restore();
 const pc=previewOf(model),k=Math.min(L.R*1.62/pc.sh,1.85),dw=pc.width/2*k,dh=pc.height/2*k;
-g.globalAlpha=te*(.3+.7*sq);g.save();g.translate(L.cx+swapDir*70*(1-sq),L.cy);g.rotate(Math.sin(now/950)*.03*sq);g.drawImage(pc,-dw/2,-dh/2,dw,dh);g.restore();g.globalAlpha=te;
+const lkNow=isLocked(skin);g.globalAlpha=te*(.3+.7*sq)*(lkNow?.5:1);g.save();g.translate(L.cx+swapDir*70*(1-sq),L.cy);g.rotate(Math.sin(now/950)*.03*sq);g.drawImage(pc,-dw/2,-dh/2,dw,dh);g.restore();g.globalAlpha=te;if(lkNow)lockIcon(L.cx,L.cy-L.R*.06,Math.max(20,L.R*.34));
 // araç adı, açıklama, özellik çubukları
 const nameY=land?L.y1:L.nameY,descY=land?L.y1+17:L.descY,cx2=land?L.colX+L.colW/2:W/2,tw=land?L.colW:W-px-pr;
 g.fillStyle='#fff';fitFont(model.name,'900',land?24:Math.min(26,W/14),tw-8);g.fillText(model.name,cx2,nameY);
-g.fillStyle='rgba(255,255,255,.66)';g.font='600 '+(land?10:11)+'px system-ui,sans-serif';g.fillText(model.desc,cx2,descY,tw-8);
+g.fillStyle=lkNow?'#ffb84a':'rgba(255,255,255,.66)';g.font=(lkNow?'800 ':'600 ')+(land?10:11)+'px system-ui,sans-serif';g.fillText(lkNow?'KİLİTLİ  •  '+carPrice(skin)+' ALTIN':model.desc,cx2,descY,tw-8);
 const bars=[['HIZ '+Math.round(st.topSpeed*.2),(st.topSpeed-650)/450],['İVME',(st.accel-.7)/.55],['DİREKSİYON',(st.steer-.8)/.4],['YOL TUTUŞ',(st.grip-.8)/.4]];
 const gw=land?L.colW:Math.min(300,W-px-pr),gx0=land?L.colX:(W-gw)/2,two=!land,cw=two?(gw-14)/2:gw,by0=land?L.y1+36:L.barY+8;
 bars.forEach((q,i)=>{const cx=two?gx0+(i%2)*(cw+14):gx0,cy=two?by0+(i>>1)*18:by0+i*17,lw=two?62:70,tw2=cw-lw,v=clamp(q[1],.06,1)*(.3+.7*sq);
@@ -1216,11 +1297,12 @@ gl=g.createRadialGradient(W/2,cyC,0,W/2,cyC,L.th*.8);gl.addColorStop(0,'rgba(255
 const f0=Math.floor(gPos)-4,f1=Math.ceil(gPos)+4;
 for(let i=f0;i<=f1;i++){const o=i-gPos,ao=Math.abs(o);if(ao*sp>avail/2-4)continue;
  const idx=((i%N)+N)%N,v=Sprites.garageCars[idx],scl=1-Math.min(ao,3)*.16,al=ao<.5?1:clamp(1.1-ao*.3,.15,.78),xx=W/2+o*sp,sa=v.sprite.width/v.sprite.height,ih=L.th*.84*scl,iw=ih*sa;
- g.globalAlpha=te*al;g.drawImage(v.sprite,xx-iw/2,cyC-ih/2,iw,ih);if(ao>.5)garageHit.push([xx-sp/2,L.carY-6,sp,L.th+12,idx])}
+ const lki=isLocked(idx);g.globalAlpha=te*al*(lki?.45:1);g.drawImage(v.sprite,xx-iw/2,cyC-ih/2,iw,ih);if(lki){g.globalAlpha=te*al;lockIcon(xx,cyC,Math.max(9,ih*.2))}if(ao>.5)garageHit.push([xx-sp/2,L.carY-6,sp,L.th+12,idx])}
 g.globalAlpha=te;g.fillStyle='#ffd84a';g.beginPath();g.roundRect(W/2-11,L.carY+L.th+1,22,3,2);g.fill();
 // başla düğmesi ve alt yazı
 const bw=land?Math.min(L.colW,260):Math.min(260,W-64),bx=land?L.colX+(L.colW-bw)/2:(W-bw)/2;
-mbtn('start',bx,L.by,bw,L.bh,'#ffd84a',null,'SÜRÜŞE BAŞLA','900 15px system-ui,sans-serif','#171717',1+.018*Math.sin(now/260));garageStartHit=[bx,L.by,bw,L.bh];
+const sp0=carPrice(skin),canBuy=cn>=sp0;mbtn('start',bx,L.by,bw,L.bh,lkNow?(canBuy?'#38c172':'#d35a3f'):'#ffd84a',null,lkNow?(canBuy?'KİLİDİ AÇ  •  '+sp0+' ALTIN':'ALTIN AL (FN)  •  '+sp0):'SÜRÜŞE BAŞLA','900 15px system-ui,sans-serif',lkNow&&canBuy?'#06210f':lkNow?'#fff':'#171717',1+.018*Math.sin(now/260));garageStartHit=[bx,L.by,bw,L.bh];
+if(garMsg&&now-garMsgT<2400){g.fillStyle='#ffd84a';g.font='800 12px system-ui,sans-serif';g.fillText(garMsg,W/2,L.by-7,W-24)}
 g.fillStyle='rgba(255,255,255,.5)';g.font='600 10px system-ui,sans-serif';
 if(!tu)g.fillText('← / → araç seç  •  ENTER başla',W/2,L.revY-14);
 g.fillStyle='rgba(255,255,255,.4)';g.font='10px system-ui,sans-serif';g.fillText('Rekor '+best+'  •  v'+CFG.ver,W/2,L.revY);
@@ -1233,10 +1315,11 @@ g.fillStyle='#fff';fitFont(overMsg,'800',Math.min(56,W/7),W-24);g.fillText(overM
 g.font='700 20px system-ui,sans-serif';g.fillStyle=newBest?'#ffd84a':'#fff';g.fillText(newBest?'YENİ REKOR!  Skor '+score:'Skor '+score+'  •  Rekor '+best,W/2,cy+36,W-24);
 g.fillStyle='rgba(255,255,255,.7)';g.font='14px system-ui,sans-serif';g.fillText('Altın '+cn+'  •  En yüksek hız '+Math.round(topV*.2)+' km/h',W/2,cy+64,W-24);
 let oy=cy+90;if(copMode){g.fillText('Yakalanan kaçak: '+caught,W/2,oy);oy+=24}if(overNote){g.fillStyle='rgba(255,200,160,.9)';g.fillText(overNote,W/2,oy,W-24);oy+=24}
-const bh=land?42:48,bw=Math.min(158,(W-48)/2),gx=10,by=Math.min(oy+14,H-sb-bh-34),bx=W/2-bw-gx/2;ovHit=[];
+const bh=land?42:48,bw=Math.min(158,(W-48)/2),gx=10,rv=canRevive();let by=Math.min(oy+14,H-sb-bh-34-(rv?bh+10:0));const bx=W/2-bw-gx/2;ovHit=[];
+if(rv){const c=reviveCost(),ok=cn>=c,fw=bw*2+gx;mbtn('orev',bx,by,fw,bh,ok?'#38c172':'rgba(56,193,114,.22)',ok?null:'rgba(56,193,114,.75)',ok?'DEVAM ET  •  '+c+' ALTIN':'ALTIN AL  •  '+c+' GEREK','900 14px system-ui,sans-serif',ok?'#06210f':'#d6f5e1');ovHit.push([bx,by,fw,bh,'revive']);by+=bh+10}
 mbtn('oretry',bx,by,bw,bh,'#ffd84a',null,'TEKRAR DENE','900 14px system-ui,sans-serif','#171717');ovHit.push([bx,by,bw,bh,'retry']);
 mbtn('ogarage',bx+bw+gx,by,bw,bh,'rgba(255,255,255,.10)','rgba(255,255,255,.4)','GARAJ','800 14px system-ui,sans-serif','#fff');ovHit.push([bx+bw+gx,by,bw,bh,'garage']);
-if(!tu){g.fillStyle='rgba(255,255,255,.55)';g.font='600 11px system-ui,sans-serif';g.fillText('Boşluk: tekrar dene  •  G: garaj',W/2,by+bh+22)}
+if(!tu){g.fillStyle='rgba(255,255,255,.55)';g.font='600 11px system-ui,sans-serif';g.fillText((rv?'C: devam et  •  ':'')+'Boşluk: tekrar dene  •  G: garaj',W/2,by+bh+22)}
 g.restore();g.textAlign='left'}
 function drawPause(){
 const now=performance.now(),pa=ease((now-pauseAt)/220),land=W>H,sb=safe.b,tu=touchUI();
@@ -1265,7 +1348,7 @@ g.fillStyle=pat.grass;g.fillRect(lx,top,rx-lx,bot-top);
 decor(0,top,bot);drawKmSigns(top,bot);drawRiverWater(lx,rx,top,bot);
 drawUZones(top,bot);
 g.fillStyle=pat.road;g.fillRect(-lim-6,top,(lim+6)*2,bot-top);
-drawRoadMarks(top,bot);drawUMarks(top,bot);drawOvUnder(lx,rx,top,bot);
+drawRoadMarks(top,bot);drawUMarks(top,bot);drawOvUnder(lx,rx,top,bot);drawExitRamps(top,bot,lx,rx);
 drawRiverBridgeDecks(top,bot,lx,rx);
 g.strokeStyle='rgba(12,12,12,.42)';g.lineWidth=4;g.lineCap='round';g.beginPath();for(const k of K)if(k&&k[1]>top&&k[1]<bot){g.moveTo(k[0],k[1]);g.lineTo(k[2],k[3])}g.stroke();
 for(const sg of railSegs(top,bot))for(const s of[-1,1])for(const sub of uCut(sg[0],sg[1],s)){const ta=sub[0],bo=sub[1],x=s*(lim+10);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-4+s*5,ta,10,bo-ta);
@@ -1292,7 +1375,7 @@ else if(p.k==4){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,'+(11
 else if(p.k==5){g.fillStyle='rgba(236,243,250,'+p.a*q+')';g.beginPath();g.arc(p.x,p.y,Math.max(.5,p.r),0,7);g.fill()}
 else{g.fillStyle=p.c;g.globalAlpha=q;g.fillRect(p.x-2,p.y-2,4,4);g.globalAlpha=1}}
 for(const h of helis)drawHeli(h);
-drawOvOver(lx,rx,top,bot);
+drawOvOver(lx,rx,top,bot);drawExitCar();
 // gece: karartma + farlar, stop lambaları, sinyaller, sokak lambaları (toplamsal ışık)
 g.setTransform(DPR,0,0,DPR,0,0);if(night>.01){g.fillStyle='rgba(135,178,226,'+(.12*night)+')';g.fillRect(0,0,W,H);}
 {const mg=g.createLinearGradient(0,0,0,H*.5);mg.addColorStop(0,'rgba(222,233,244,.2)');mg.addColorStop(1,'rgba(222,233,244,0)');g.globalAlpha=night*.72;g.fillStyle=mg;g.fillRect(0,0,W,H*.5);g.globalAlpha=1}wt();
@@ -1368,12 +1451,12 @@ addEventListener('keydown',e=>{audioInit();keys[e.code]=1;
 if(state=='title'){if(e.code=='ArrowLeft')setSkin(skin-1);else if(e.code=='ArrowRight')setSkin(skin+1);else if((e.code=='Space'||e.code=='Enter')&&!e.repeat)startGame()}
 if((e.code=='KeyP'||e.code=='Escape')&&!e.repeat&&state!='over'&&state!='title')togglePause();
 if(e.code=='KeyG'&&!e.repeat&&(state=='over'||paused))toTitle();
+if(e.code=='KeyC'&&!e.repeat&&state=='over'&&performance.now()-overAt>500)doRevive();
 if(e.code=='Escape'&&!e.repeat&&state=='over')toTitle();
 if((e.code=='KeyF'||e.code=='KeyE')&&!e.repeat)fireRocket();
 if(e.code=='KeyH'&&!e.repeat)buyFriends();
 if(e.code=='KeyM'&&!e.repeat){muted=!muted;saveMute()}
 if(e.code=='KeyO'&&!e.repeat)openSettings();
- if(e.code=='KeyU'&&!e.repeat)requestUTurn();
 if((e.code=='Space'||e.code=='Enter')&&state=='over'&&!e.repeat&&performance.now()-overAt>500)reset();
 if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=0);
@@ -1383,14 +1466,14 @@ if(state=='title'){const ar=arrowHit.find(h=>inRect(e,h)),hit=garageHit.find(h=>
   if(ar){press('arr'+ar[4]);setSkin(skin+ar[4])}else if(hit)setSkin(hit[4]);else if(inRect(e,garageStartHit)){press('start');startGame()}else tSwipe={x:e.clientX,y:e.clientY,id:e.pointerId};return}
 if(paused){const b=pauseHit.find(h=>inRect(e,h));if(b){press('p'+b[4]);pauseAct(b[4])}else setPause(false);return}
 if(resumeT>0)return;
-if(state=='over'&&performance.now()-overAt>450){const b=ovHit.find(h=>inRect(e,h));if(b){press('o'+b[4]);if(b[4]=='retry')reset();else toTitle()}else if(performance.now()-overAt>700)reset()}});
+if(state=='over'&&performance.now()-overAt>450){const b=ovHit.find(h=>inRect(e,h));if(b){press('o'+b[4]);if(b[4]=='revive')doRevive();else if(b[4]=='retry')reset();else toTitle()}else if(performance.now()-overAt>700)reset()}});
 // Garajda yana kaydırarak araç değiştirme
 addEventListener('pointerup',e=>{if(!tSwipe||tSwipe.id!==e.pointerId)return;const dx=e.clientX-tSwipe.x,dy=e.clientY-tSwipe.y;tSwipe=null;
 if(state=='title'&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)setSkin(skin+(dx<0?1:-1))});
 addEventListener('pointercancel',()=>{tSwipe=null});
 // Ses kilidi: iOS/Android yalnızca dokunma bırakma/tıklama ile sesi açar; kesintiden (arama, uygulama değişimi) sonra da yeniden başlatır
 ['touchend','pointerup','click'].forEach(ev=>addEventListener(ev,audioInit,{passive:true}));
-TC.onTap=k=>{if(k==='uturn')requestUTurn();else if(k=='ps'&&(state=='play'||state=='crash'))togglePause();else if(k=='mu'){muted=!muted;saveMute()}else if(k=='fire')fireRocket();else if(k=='fr')buyFriends();else if(k=='st')openSettings()};
+TC.onTap=k=>{if(k=='ps'&&(state=='play'||state=='crash'))togglePause();else if(k=='mu'){muted=!muted;saveMute()}else if(k=='fire')fireRocket();else if(k=='fr')buyFriends();else if(k=='st')openSettings()};
 const autoPause=()=>{clearInput();if(state=='play'||state=='crash')setPause(true)};addEventListener('pagehide',autoPause);
 addEventListener('blur',autoPause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause();last=performance.now()});

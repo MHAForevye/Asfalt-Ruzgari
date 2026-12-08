@@ -1,4 +1,17 @@
-# Asfalt Rüzgârı v3.12.8
+# Asfalt Rüzgârı v3.13.0
+
+## v3.13.0 yaması (FN yakan sürüm: geçit çıkışları, devam et, garaj kilitleri, U dönüşü kaldırıldı)
+
+Her yeni özellik `js/config.js` içinden tek tek kapatılabilir; sevmediğin bir şeyi `on:false` yapman yeter.
+
+- **U dönüşü kaldırıldı:** mobil U DÖNÜŞÜ tuşu, `U` klavye tuşu ve yoldaki U dönüşü noktaları gitti (`uturn.on:false`). Kod duruyor, istersen geri açılır.
+- **Üst geçit / alt geçit artık sürülebilir:** köprülü geçitlerde ve tünellerde (çoğunda) sağ şeritte yeşil çıkış kapısı çıkar. `ÜST GEÇİT ÇIKIŞI` / `ALT GEÇİT ÇIKIŞI` tabelasını gör, **sağ şeritte** kapı çizgisini geç: araba rampaya girer, dünya 90° döner, geçit yolundan yeni bir otobana inersin. Üst geçitte araba köprünün üstünde görünür; alt geçitte farlar yanar. Çıkınca **polis ve helikopter peşini bırakır** ve +150 puan alırsın. Ayar: `CFG.pass.exit` (`on`, `chance`, `r`, `v`, `bonus`). Polis görev modunda çıkış yoktur.
+- **DEVAM ET (altın yakar):** kazadan sonra oyun sonu ekranında **DEVAM ET** düğmesi çıkar (klavyede `C`). 150 altınla aynı yerden, tam canla, 3 sn çarpışmasız devam edersin. Her devamda bedel 150 artar (150 → 300 → 450), bir oyunda en çok 3 kez. Altın yetmezse düğme **ALTIN AL** olur ve FN → ALTIN panelini açar. Ayar: `CFG.revive`.
+- **Garaj kilitleri (altın yakar):** 18 araç artık kilitli ve altınla açılır (250 – 2500 altın). Ücretsiz kalanlar: Spor Mavi, Vektor S1, Kuzey GT, Anadolu 4x4, Mira S, Asil Majestik, Polis Aracı, Minik Sprint. Kilit bir kez açılınca cihazda kalıcıdır. Kilitli araçta **SÜRÜŞE BAŞLA** düğmesi **KİLİDİ AÇ** olur; altın yetmezse FN paneli açılır. Fiyatlar `CFG.shop.price` içindedir (listede olmayan araç ücretsizdir).
+- **Altın enflasyonu:** yakın geçiş altını yarıya indi (`CFG.shop.goldMul`, 1 yaparsan eski hâli). Böylece altın için FN çevirmek daha cazip olur.
+- **Garaj başlığında** artık `ALTIN` bakiyesi görünür.
+- Çevrimdışı önbellek `v3.13.0` oldu.
+
 
 ## v3.12.7 yaması (banka adresi)
 - FOREVYE ID oturumu ve FN bakiyesi aynı Mikro-Klima Worker'ı üzerinden yürür. Tarayıcı doğrudan Nexus Worker'ına bağlanmaz; Mikro-Klima, doğrulanmış ID oturumunu kontrol edip Nexus Banka'ya HMAC imzalı sunucu isteği gönderir.

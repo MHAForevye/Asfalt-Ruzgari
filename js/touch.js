@@ -1,7 +1,7 @@
 // Asfalt Rüzgârı v3.6: üç kontrol modu, dokunmatik hareketler ve tuş yerleşim editörü.
 (()=>{
 const root=document.documentElement,ptr=new Map(),gesturePointers=new Map();
-const POSITION_IDS=['left','right','uturn','gas','brake','nos','fire','fr','ps','st','mu','fs'];
+const POSITION_IDS=['left','right','gas','brake','nos','fire','fr','ps','st','mu','fs'];
 let active=null,lastTapAt=0,lastTapTarget='',nosUntil=0;
 let layoutDrag=null,layoutBackup=null,layoutBar=null,lastPositions=null,lastScale=null,lastMode=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
