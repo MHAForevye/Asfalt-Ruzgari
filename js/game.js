@@ -1060,8 +1060,8 @@ function enter3D(dt){
   W=p.Wf;H=p.Hf;DPR=p.dpr;WM=p.WM;zz=p.zf;FOCv=p.FOC;tcv=C3.fcv;gM=C3.fg;g=gM;shx*=.35;shy*=.35;camY=car.y;c3q.length=0}
 // Düz dünya çizimi sırasında bir araç 3B olarak çizilecekse sıraya alınır (yer gölgesi yine düz çizilir). true: 3B çizilecek
 function v3(o,lift,ang){
-  if(Math.abs(ang)>.5||!o.s)return false;
-  lift=lift||0;g.save();g.globalAlpha=.3*(1-Math.min(.6,lift/200));g.fillStyle='#000';g.beginPath();g.roundRect(o.x-o.w*.5+3,o.y-o.h*.5+5,o.w,o.h,9);g.fill();g.restore();
+  const gl3=window.Car3D&&Car3D.ready();if(!o.s||(!gl3&&Math.abs(ang)>.5))return false;
+  lift=lift||0;g.save();g.globalAlpha=.3*(1-Math.min(.6,lift/200));g.fillStyle='#000';g.translate(o.x+3,o.y+5);g.rotate(gl3?ang:0);g.beginPath();g.roundRect(-o.w*.5,-o.h*.5,o.w,o.h,9);g.fill();g.restore();
   if(CM===2&&o===car)return true;
   c3q.push({o,lift,ang});return true}
 function exit3D(dt){
@@ -1088,7 +1088,8 @@ function exit3D(dt){
       items.push({y:(a+b2)/2-1000,f:()=>C3.rail(g,Xr(x,a),Yr(b2),Yr(a),night),yy:(a+b2)/2});items[items.length-1].y=(a+b2)/2}}
   eachLamp(yTop,yBot,(sd,y,px,hx)=>{items.push({y:y,f:()=>C3.lamp(g,Xr(px,y),Xr(hx,y),Yr(y),night)})});
   // araçlar
-  for(const q of c3q){const o=q.o,ry=o.y+o.h/2;items.push({y:o.y,f:()=>C3.drawVehicle(g,o,Xr(o.x,ry),Yr(ry),q.lift,q.ang)})}
+  let vmax=-1e9;for(const q of c3q){const o=q.o,ry=o.y+o.h/2;items.push({y:o.y,f:()=>C3.drawVehicle(g,o,Xr(o.x,ry),Yr(ry),q.lift,q.ang)});if(o.y>vmax)vmax=o.y}
+  if(window.Car3D&&vmax>-1e9)items.push({y:vmax+.01,f:()=>Car3D.flush(g,{p,W,H,DPR,night,fog,time:rtm,ql:QL})});
   items.sort((a,b)=>a.y-b.y);
   for(const it of items)it.f();
   c3q.length=0;

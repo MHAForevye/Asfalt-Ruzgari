@@ -120,6 +120,7 @@ function chase(T,key,deg){let a=cache.get(T);if(!a){a={};cache.set(T,a)}
 
 // Bir aracı ekrana çiz: o.x/o.y dünya, lift yükseklik (birim), ang yatış (rad)
 function drawVehicle(g,o,X,Y,lift,ang){
+ if(window.Car3D&&Car3D.add(o,X,Y,lift,ang))return;
  const T=o.s||o,rear=o.y+(o.h||80)/2;void rear;
  const P=proj(X,Y,lift||0);if(!P)return;
  const p=C3.p,P2=proj(X,Y+1,0),P0=proj(X,Y,0);if(!P2||!P0)return;

@@ -1,4 +1,14 @@
-# Asfalt Rüzgârı v3.15.0
+# Asfalt Rüzgârı v3.16.0
+
+## v3.16.0 yaması (gerçek 3B araçlar)
+- **Gerçek 3B motor:** yeni `js/car3d.js` (WebGL, harici kütüphane yok). Araçlar artık üstten sprite'tan türetilen kutu değil, gerçek 3B ağlardır: gövde, cam, tavan, sütunlar, ayna, tampon, far, stop, plaka, egzoz, tekerlek (lastik + dönen jant deseni), tekerlek yuvası.
+- **Işık ve malzeme:** piksel başına aydınlatma, lake parlaması, fresnel gökyüzü/ufuk yansıması, cam yansıması, gövde altı kararması, uzakta sis. Gece farlar yanar, fren yapan aracın stopları parlar, polis ve ambulans çakarları yanıp söner.
+- **Gerçek derinlik:** araçlar birbirini doğru örter; yön (yaw) artık gerçektir, savrulan ve dönen araçlar da 3B kalır (eskiden 0,5 rad üstünde düz sprite'a düşerdi).
+- **Araç tipleri:** sedan, klasik köşeli sedan, coupe, süper otomobil (Testa), SUV, minibüs, ambulans, polis (çakar çubuğu), taksi (tavan lambası), kamyon (kabin + dorse, 3 dingil), motosiklet (sürücülü). Boya rengi mevcut sprite'tan okunur, yani garajdaki renkler aynen korunur.
+- **Güvenli geri dönüş:** WebGL yoksa ya da bağlam kaybolursa eski çizim otomatik çalışır. Fizik ve çarpışma değişmedi.
+- Dosyalar: yeni `js/car3d.js`; değişen `js/cam3d.js`, `js/game.js`, `index.html`, `sw.js`.
+
+# Önceki sürüm: v3.15.0
 
 ## v3.15.0 yaması (3B kamera, kokpit, direksiyon, Testa süper otomobilleri)
 - **Kamera:** Ayarlar > KAMERA, klavyede `V` ya da ekrandaki kamera düğmesi. 3 görünüm: **Üstten** (eski), **Arkadan 3B** (eğik perspektif, araçlar arkadan görünür) ve **Kokpit** (araç içi: dönen direksiyon, gösterge paneli, dikiz aynası; arkandaki polis aynada yanıp söner). Seçim cihazda saklanır.
