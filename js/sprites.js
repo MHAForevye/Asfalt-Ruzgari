@@ -949,3 +949,47 @@ const hg=x.createRadialGradient(-1.4,6,.6,0,7.4,5.6);hg.addColorStop(0,'#4b4f55'
 // aynalar
 x.fillStyle='#d6dbde';x.beginPath();x.ellipse(-14.6,-6.8,1.8,1.2,.4,0,7);x.fill();x.beginPath();x.ellipse(14.6,-6.8,1.8,1.2,-.4,0,7);x.fill()})}
 Sprites.motoSport=motoSport();Sprites.motoCruiser=motoCruiser();
+
+// ---- v3.14: Standart gövde. Tüm binek araçlar aynı boyda (44x94), Testarossa kalitesinde ----
+(()=>{const W=44,H=94;
+function gt(col,o={}){return mk(W+8,H+8,x=>{x.translate(4,4);const w=W,h=H;
+const fill=(c,a,b,cw,ch,r)=>{x.fillStyle=c;rr(x,a,b,cw,ch,r);x.fill()};
+const poly=(c,p)=>{x.fillStyle=c;x.beginPath();p.forEach((q,i)=>x[i?'lineTo':'moveTo'](w*q[0],h*q[1]));x.closePath();x.fill()};
+fill('rgba(0,0,0,.3)',3,5,w,h,12);
+for(const a of[-2,w-3]){fill('#0b0c0e',a,h*.13,5,h*.17,2.2);fill('#0b0c0e',a,h*.68,5,h*.18,2.2)}
+const body=()=>{x.beginPath();x.moveTo(w*.22,1);x.quadraticCurveTo(w*.5,-1.5,w*.78,1);x.bezierCurveTo(w*.94,h*.03,w*.98,h*.12,w*.97,h*.24);
+x.bezierCurveTo(w*.93,h*.42,w*.93,h*.52,w,h*.66);x.lineTo(w,h*.91);x.quadraticCurveTo(w,h,w*.88,h);x.lineTo(w*.12,h);x.quadraticCurveTo(0,h,0,h*.91);
+x.lineTo(0,h*.66);x.bezierCurveTo(w*.07,h*.52,w*.07,h*.42,w*.03,h*.24);x.bezierCurveTo(w*.02,h*.12,w*.06,h*.03,w*.22,1);x.closePath()};
+const gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,shade(col,-38));gr.addColorStop(.22,shade(col,30));gr.addColorStop(.5,col);gr.addColorStop(.78,shade(col,8));gr.addColorStop(1,shade(col,-55));
+body();x.fillStyle=gr;x.fill();x.strokeStyle=shade(col,-95);x.lineWidth=.9;x.stroke();
+fill('rgba(255,255,255,.12)',w*.25,h*.055,w*.5,h*.22,6);
+if(o.stripe)for(const a of[.40,.54]){x.fillStyle=o.stripe;x.fillRect(w*a,2,w*.06,h*.28);x.fillRect(w*a,h*.66,w*.06,h*.32)}
+for(const a of[.08,.7])fill('#15171b',w*a,h*.045,w*.22,3.4,1.6);
+x.fillStyle='#fff3c4';x.fillRect(w*.11,h*.052,w*.12,1.4);x.fillRect(w*.77,h*.052,w*.12,1.4);
+const glass='#16222d';
+poly(glass,[[.15,.305],[.85,.305],[.76,.43],[.24,.43]]);poly('rgba(255,255,255,.22)',[[.2,.315],[.42,.315],[.31,.415],[.23,.415]]);
+fill(shade(col,14),w*.21,h*.43,w*.58,h*.15,3);
+fill(glass,w*.11,h*.43,w*.08,h*.16,2);fill(glass,w*.81,h*.43,w*.08,h*.16,2);
+poly(glass,[[.23,.58],[.77,.58],[.7,.655],[.3,.655]]);
+if(o.rear!=='trunk'){fill('rgba(0,0,0,.3)',w*.2,h*.67,w*.6,h*.21,3);x.fillStyle='rgba(8,8,10,.8)';for(let i=0;i<7;i++)x.fillRect(w*.25,h*.682+i*h*.028,w*.5,1.6)}
+else fill('rgba(255,255,255,.1)',w*.18,h*.68,w*.64,h*.19,4);
+if(o.strakes){x.strokeStyle='rgba(8,8,10,.85)';x.lineWidth=1.5;for(let k=0;k<5;k++){const y=h*.47+k*h*.038;x.beginPath();x.moveTo(1,y+4);x.lineTo(w*.1,y);x.moveTo(w-1,y+4);x.lineTo(w*.9,y);x.stroke()}}
+fill(shade(col,-30),-3,h*.36,5,5,2);fill(shade(col,-30),w-2,h*.36,5,5,2);
+if(o.wing){fill('rgba(0,0,0,.35)',w*.04,h*.885,w*.92,6,2);fill(shade(col,-25),w*.03,h*.865,w*.94,5,2)}
+fill('#101113',w*.2,h*.93,w*.6,h*.05,2);
+for(const a of[.05,.78])fill('#c4191f',w*a,h*.935,w*.17,h*.038,1.5);
+if(o.taxi){x.fillStyle='#14161a';for(let i=0;i<7;i++)x.fillRect(w*(.1+i*.12),h*.6+(i%2)*2,w*.08,2);fill('#fff6d2',w*.3,h*.47,w*.4,7,2)}
+if(o.police){fill('#1747b5',w*.14,h*.14,w*.72,10,2);x.fillStyle='#fff';x.font='900 8px sans-serif';x.textAlign='center';x.fillText('POLİS',w/2,h*.14+8);
+fill('#e0242c',w*.18,h*.47,w*.32,6,2);fill('#1e63ff',w*.5,h*.47,w*.32,6,2)}})}
+const OPT=[{strakes:1},{wing:1},{rear:'trunk'},{stripe:'rgba(255,255,255,.85)'},{stripe:'rgba(15,17,20,.85)',wing:1}];
+Sprites.garageCars.forEach((m,i)=>{if(m.cop)return;const c=m.color||Sprites.skinCols[i%5];m.sprite=gt(c,OPT[i%OPT.length])});
+Sprites.skins=Sprites.skinCols.map((c,i)=>gt(c,OPT[i%OPT.length]));Sprites.player=Sprites.skins[0];
+const C=CFG.pal.cars;
+Sprites.red=gt(C.red,{strakes:1});Sprites.dark=gt(C.dark,{rear:'trunk'});Sprites.grey=gt(C.grey,{wing:1});Sprites.taxi=gt(C.taxi,{rear:'trunk',taxi:1});
+Sprites.npcBlue=gt('#2f5f9e',{rear:'trunk'});Sprites.npcSilver=gt('#b9bec3');Sprites.npcGreen=gt('#3f7d58',{rear:'trunk'});Sprites.npcSand=gt('#cdbf9c',{rear:'trunk'});Sprites.npcWine=gt('#7a2433',{strakes:1});
+Sprites.police=gt('#eef1f4',{police:1,rear:'trunk'});Sprites.garageCars.forEach(m=>{if(m.cop)m.sprite=Sprites.police});
+Sprites.fugitive=gt('#8fd321',{stripe:'#111',wing:1});
+Sprites.testaRed=gt('#d41f1b',{strakes:1});Sprites.testaWhite=gt('#f1f1ec',{strakes:1});
+const fit2=s=>mk(W+8,H+8,x=>x.drawImage(s,0,0,W+8,H+8));
+Sprites.white=fit2(Sprites.white);Sprites.ambulance=fit2(Sprites.ambulance);
+})();

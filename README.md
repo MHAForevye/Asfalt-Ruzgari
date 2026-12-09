@@ -1,4 +1,12 @@
-# Asfalt Rüzgârı v3.13.0
+# Asfalt Rüzgârı v3.14.1
+
+## v3.14.1 yaması
+- Oyun arka plana alınınca ses artık durdurulur.
+- Kaldırılmış U dönüşünü anlatan başlangıç ipucu düzeltildi.
+- Oyun kolu: ayarlar açıkken menü tuşları yok sayılır; X ile DEVAM ET.
+- Güncellemeler ilk açılışta gelir (önce ağ, çevrimdışıyken önbellek).
+- Kökteki kullanılmayan `config.js`, `settings.js`, `fid.js` kopyaları silindi.
+
 
 ## v3.13.0 yaması (FN yakan sürüm: geçit çıkışları, devam et, garaj kilitleri, U dönüşü kaldırıldı)
 

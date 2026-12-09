@@ -31,7 +31,7 @@ const FIN_BY_NAME={'Spor Mavi':'metal','Spor Kırmızı':'gloss','Spor Sarı':'g
 const FIN_BY_KEY={player:'metal',red:'gloss',dark:'metal',grey:'metal',white:'solid',taxi:'solid',npcBlue:'metal',npcSilver:'metal',npcGreen:'satin',npcSand:'satin',npcWine:'pearl',
  truck:'solid',truckRed:'solid',bombTruck:'solid',rampTruck:'solid',rampTruckLow:'solid',rampTruckHigh:'solid',police:'solid',fugitive:'gloss',ambulance:'solid',testaRed:'gloss',testaWhite:'pearl'};
 // Kamyon ve ambulansta kaput/bagaj panel çizgisi çizilmez
-const NO_PANEL={truck:1,truckRed:1,bombTruck:1,rampTruck:1,rampTruckLow:1,rampTruckHigh:1,ambulance:1,white:1};
+const NO_PANEL={player:1,red:1,dark:1,grey:1,taxi:1,npcBlue:1,npcSilver:1,npcGreen:1,npcSand:1,npcWine:1,police:1,fugitive:1,testaRed:1,testaWhite:1,truck:1,truckRed:1,bombTruck:1,rampTruck:1,rampTruckLow:1,rampTruckHigh:1,ambulance:1,white:1};
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -244,9 +244,9 @@ Sprites.polish=polish;
 const jobs=[];
 const GC=Sprites.garageCars;let first=0;try{first=(+localStorage.getItem('ar_car')||0)%Math.max(1,GC.length)}catch(e){}
 const order=GC.map((_,i)=>i).sort((a,b)=>(a===first?-1:b===first?1:0));
-for(const i of order){const m=GC[i];m.fin=FIN_BY_NAME[m.name]||'gloss';jobs.push(()=>{m.sprite=polish(m.sprite,m.fin)})}
+for(const i of order){const m=GC[i];m.fin=FIN_BY_NAME[m.name]||'gloss';jobs.push(()=>{m.sprite=polish(m.sprite,m.fin,false)})}
 for(const k of Object.keys(FIN_BY_KEY))jobs.push(()=>{if(Sprites[k])Sprites[k]=polish(Sprites[k],FIN_BY_KEY[k],!NO_PANEL[k])});
-jobs.push(()=>{if(Sprites.skins)Sprites.skins=Sprites.skins.map((sp,i)=>polish(sp,FIN_BY_NAME[GC[i]&&GC[i].name]||'gloss'))});
+jobs.push(()=>{if(Sprites.skins)Sprites.skins=Sprites.skins.map((sp,i)=>polish(sp,FIN_BY_NAME[GC[i]&&GC[i].name]||'gloss',false))});
 Sprites.fxDone=false;Sprites.fxLeft=jobs.length;
 function tick(){
   const t=performance.now();
