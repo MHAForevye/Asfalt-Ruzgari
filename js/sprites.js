@@ -993,3 +993,12 @@ Sprites.testaRed=gt('#d41f1b',{strakes:1});Sprites.testaWhite=gt('#f1f1ec',{stra
 const fit2=s=>mk(W+8,H+8,x=>x.drawImage(s,0,0,W+8,H+8));
 Sprites.white=fit2(Sprites.white);Sprites.ambulance=fit2(Sprites.ambulance);
 })();
+
+// ---- v3.15: Arkadaş desteğindeki iki Testa süper otomobili artık garajdan satın alınıp sürülebilir ----
+(()=>{const t=Sprites.garageCars.find(m=>m.stats&&m.stats.topSpeed>=1090)||Sprites.garageCars[0];
+const base=(t&&t.stats)||{topSpeed:1090,accel:1.23,steer:1.13,grip:1.13,drift:.9};
+const mk2=(sp,over)=>({...base,...over,sound:{...(base.sound||{}),pitch:1.34,idle:58,range:168,octave:2.2,sub:.1}});
+Sprites.garageCars.push(
+ {name:'Testa Kırmızı',short:'TESTA KIRM.',desc:'Arkadaş süper otomobili • orta motorlu V12 klasik',color:'#d41f1b',sprite:Sprites.testaRed,stats:mk2(0,{topSpeed:1110,accel:1.26,steer:1.14,grip:1.14})},
+ {name:'Testa Beyaz',short:'TESTA BEYAZ',desc:'Arkadaş süper otomobili • beyaz sedef, aynı V12',color:'#f1f1ec',sprite:Sprites.testaWhite,stats:mk2(0,{topSpeed:1100,accel:1.25,steer:1.15,grip:1.15})});
+})();

@@ -9,8 +9,10 @@ const clonePositions=o=>{const z={};if(o)Object.keys(o).forEach(k=>{const p=o[k]
 const mode=()=>window.SET&&Number.isInteger(SET.controlMode)?SET.controlMode:2;
 const classic=()=>mode()===1;
 const gestureMode=()=>mode()===2;
-const TC=window.TC={steer:0,gas:false,brake:false,nos:false,drift:false,nosUntil:0,autoDrive:true,onTap:null,layoutEdit:false,
- reset(){ptr.clear();gesturePointers.clear();active=null;layoutDrag=null;TC.steer=0;TC.gas=false;TC.brake=false;TC.nos=false;TC.drift=false;TC.nosUntil=0;nosUntil=0;document.querySelectorAll('[data-hold]').forEach(x=>x.classList.remove('on'))},
+const wheelMode=()=>mode()===3;
+let wheelPtr=null;
+const TC=window.TC={wheel:null,wheelAng:0,wheelHeld:false,steer:0,gas:false,brake:false,nos:false,drift:false,nosUntil:0,autoDrive:true,onTap:null,layoutEdit:false,
+ reset(){wheelPtr=null;TC.wheelAng=0;TC.wheelHeld=false;ptr.clear();gesturePointers.clear();active=null;layoutDrag=null;TC.steer=0;TC.gas=false;TC.brake=false;TC.nos=false;TC.drift=false;TC.nosUntil=0;nosUntil=0;document.querySelectorAll('[data-hold]').forEach(x=>x.classList.remove('on'))},
  refreshLayout(){syncMode();applyScale(true);applyPositions(true)},
  setLayoutEdit,
  savePositions(){const S=window.SET;if(S&&S.persist)S.persist()}
@@ -39,6 +41,7 @@ function syncMode(){
  const S=window.SET,prefs=S&&S.buttons||{},m=mode(),isClassic=m===1,isGesture=m===2;
  root.classList.toggle('classic-controls',isClassic);
  root.classList.toggle('gesture-controls',isGesture);
+ root.classList.toggle('wheel-controls',m===3);
  ['left','right','gas','brake','nos','fire'].forEach(k=>root.classList.toggle('hide-'+k,isClassic&&prefs[k]===false));
  TC.autoDrive=!isClassic||prefs.gas===false;
  applyScale(false);applyPositions(false);
@@ -56,7 +59,7 @@ function tap(k,fromBtn){
  }
  if(TC.onTap)TC.onTap(k)
 }
-function apply(){const vals=[...ptr.values()];TC.steer=(vals.includes('right')?1:0)-(vals.includes('left')?1:0);TC.gas=vals.includes('gas');TC.brake=vals.includes('brake');TC.nos=vals.includes('nos')||performance.now()<nosUntil;TC.drift=false;
+function apply(){const vals=[...ptr.values()];if(!wheelMode())TC.steer=(vals.includes('right')?1:0)-(vals.includes('left')?1:0);TC.gas=vals.includes('gas');TC.brake=vals.includes('brake');TC.nos=vals.includes('nos')||performance.now()<nosUntil;TC.drift=false;
  document.querySelectorAll('[data-hold]').forEach(el=>el.classList.toggle('on',vals.includes(el.dataset.hold)))}
 function updateGestureState(){
  let steer=0,brake=false,drift=false;
@@ -154,6 +157,10 @@ addEventListener('pointerdown',e=>{
  syncMode();
  if(e.pointerType==='mouse'&&e.button!==0)return;
  if(root.classList.contains('title')||root.classList.contains('over')||root.classList.contains('paused'))return;
+ if(wheelMode()){
+  const h=tg&&tg.closest('[data-hold]');if(h){ptr.set(e.pointerId,h.dataset.hold);apply();e.preventDefault();return}
+  const w=TC.wheel;if(w&&!wheelPtr&&Math.hypot(e.clientX-w.x,e.clientY-w.y)<w.r*1.45){wheelPtr={id:e.pointerId,a0:Math.atan2(e.clientY-w.y,e.clientX-w.x),base:TC.wheelAng};TC.wheelHeld=true;try{e.target.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}
+  return}
  if(gestureMode()){startGesture(e);return}
  if(classic()){
   const h=tg&&tg.closest('[data-hold]');if(h){ptr.set(e.pointerId,h.dataset.hold);apply();e.preventDefault()}return;
@@ -165,6 +172,10 @@ addEventListener('pointerdown',e=>{
 addEventListener('pointermove',e=>{
  if(layoutDrag){moveDrag(e);return}
  if(TC.layoutEdit)return;
+ if(wheelMode()){
+  if(wheelPtr&&wheelPtr.id===e.pointerId&&TC.wheel){let d=Math.atan2(e.clientY-TC.wheel.y,e.clientX-TC.wheel.x)-wheelPtr.a0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;TC.wheelAng=clamp(wheelPtr.base+d,-1.7,1.7);TC.steer=clamp(TC.wheelAng/1.15,-1,1);e.preventDefault()}
+  else if(ptr.has(e.pointerId)){const h=holdAt(e.clientX,e.clientY);ptr.set(e.pointerId,h?h.dataset.hold:'');apply();e.preventDefault()}
+  return}
  if(gestureMode()){moveGesture(e);return}
  if(classic()){if(!ptr.has(e.pointerId))return;const h=holdAt(e.clientX,e.clientY);ptr.set(e.pointerId,h?h.dataset.hold:'');apply();e.preventDefault();return}
  if(!active||active.id!==e.pointerId)return;
@@ -177,6 +188,7 @@ addEventListener('pointermove',e=>{
 function end(e){
  if(finishDrag(e))return;
  if(TC.layoutEdit)return;
+ if(wheelMode()){if(wheelPtr&&wheelPtr.id===e.pointerId){wheelPtr=null;TC.wheelHeld=false}if(ptr.delete(e.pointerId))apply();return}
  if(gestureMode()){if(gesturePointers.delete(e.pointerId))updateGestureState();return}
  if(classic()){if(ptr.delete(e.pointerId))apply();return}
  if(!active||active.id!==e.pointerId)return;
@@ -192,6 +204,7 @@ addEventListener('pointerup',end);addEventListener('pointercancel',e=>{
 });
 function frame(){
  syncMode();
+ if(wheelMode()){if(!wheelPtr){TC.wheelAng*=.8;if(Math.abs(TC.wheelAng)<.01)TC.wheelAng=0;TC.steer=clamp(TC.wheelAng/1.15,-1,1)}TC.nos=performance.now()<nosUntil||TC.nos;return}
  if(gestureMode()){TC.nos=performance.now()<nosUntil;TC.nosUntil=nosUntil;return}
  if(!classic()&&active&&!TC.layoutEdit){TC.brake=(performance.now()-active.start>360&&active.moved<18);TC.nos=performance.now()<nosUntil;TC.nosUntil=nosUntil}
 }

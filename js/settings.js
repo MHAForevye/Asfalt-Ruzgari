@@ -7,7 +7,7 @@ const buttonRows=[['left','SOL'],['right','SAĞ'],['gas','GAZ PEDALI'],['brake',
 // v3.10: hıza bağlı ekran efektleri tek tek kapatılabilir (hareket hastalığı / mide bulantısı için)
 const fxRows=[['lines','HIZ ÇİZGİLERİ'],['vig','KENAR KARARTMA'],['zoom','HIZLA UZAKLAŞMA'],['shake','EKRAN SARSINTISI'],['flash','FLAŞ VE RENK FİLTRESİ']];
 const FX_PRESETS=[{lines:1,vig:1,zoom:1,shake:1,flash:1},{lines:0,vig:0,zoom:0,shake:1,flash:1},{lines:0,vig:0,zoom:0,shake:0,flash:0}];
-const S=window.SET={steer:2,gas:0,assist:1,curve:2,fxPreset:0,fx:{lines:true,vig:true,zoom:true,shake:true,flash:true},controlMode:2,buttonSize:1,positions:{},
+const S=window.SET={cam:0,steer:2,gas:0,assist:1,curve:2,fxPreset:0,fx:{lines:true,vig:true,zoom:true,shake:true,flash:true},controlMode:2,buttonSize:1,positions:{},
  buttons:{left:true,right:true,gas:true,brake:true,nos:true,fire:true},
  mul(){return LV[S.steer]||1},isOpen(){return isOpen},open,close,persist:save};
 try{
@@ -17,7 +17,8 @@ try{
  if([0,1].includes(j.assist))S.assist=j.assist;
  if([0,1,2].includes(j.curve))S.curve=j.curve;
  if(j.fx&&typeof j.fx==='object')fxRows.forEach(([k])=>{if(typeof j.fx[k]==='boolean')S.fx[k]=j.fx[k]});
- if([0,1,2].includes(j.controlMode))S.controlMode=j.controlMode;
+ if([0,1,2,3].includes(j.controlMode))S.controlMode=j.controlMode;
+ if([0,1,2].includes(j.cam))S.cam=j.cam;
  // İlk v3.6 açılışında yeni dokunmatik modu varsayılan yap; kullanıcı daha sonra eski modu seçerse tercihini koru.
  try{if(localStorage.getItem('ar_controls_v36_defaulted')!=='1'){S.controlMode=2;localStorage.setItem('ar_controls_v36_defaulted','1');save()}}catch(e){S.controlMode=2}
  if(j.buttons&&typeof j.buttons==='object')buttonRows.forEach(([k])=>{if(typeof j.buttons[k]==='boolean')S.buttons[k]=j.buttons[k]});
@@ -26,21 +27,23 @@ try{
   const p=j.positions[id];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)S.positions[id]={x:p.x,y:p.y};
  });
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({steer:S.steer,gas:S.gas,assist:S.assist,curve:S.curve,fx:S.fx,controlMode:S.controlMode,buttons:S.buttons,buttonSize:S.buttonSize,positions:S.positions}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cam:S.cam,steer:S.steer,gas:S.gas,assist:S.assist,curve:S.curve,fx:S.fx,controlMode:S.controlMode,buttons:S.buttons,buttonSize:S.buttonSize,positions:S.positions}))}catch(e){}}
 const fxMatch=()=>{for(let i=0;i<FX_PRESETS.length;i++)if(fxRows.every(([k])=>!!S.fx[k]===!!FX_PRESETS[i][k]))return i;return -1};
 function fxPreset(i){const p=FX_PRESETS[i];if(p)fxRows.forEach(([k])=>{S.fx[k]=!!p[k]})}
 function modeDescription(){
  if(S.controlMode===2)return 'Yeni dokunmatik: solda sürükle = direksiyon, orta-sağda basılı tut = fren, yukarı kaydır = nitro, en sağda basılı tutup sağa/sola sürükle = drift.';
+ if(S.controlMode===3)return 'Ekran direksiyonu: direksiyonu parmağınla (ya da fareyle) çevir. Sağ tarafta FREN ve NİTRO tuşları vardır. Kokpitte araçtaki direksiyon doğrudan döner.';
  if(S.controlMode===0)return 'Eski kaydırma düzeni: ekranda yatay sürükle = direksiyon, yukarı hızlı kaydır = nitro, dokunup bekle = fren.';
  return 'Klasik ekrandaki tuşlar: sol/sağ direksiyon, gaz, fren ve nitro. Aşağıdan görünmesini istediğin tuşları seçebilirsin.';
 }
 const rows=[
+ ['cam','KAMERA (V tuşu / kamera düğmesi)',['Üstten','Arkadan 3B','Kokpit'],()=>['Klasik kuşbakışı görünüm.','Arkadan eğik 3B görünüm: araçlar arkadan, perspektifle çizilir.','Araç içinden bakış: direksiyon, gösterge paneli ve dikiz aynası.'][S.cam]],
  ['steer','DİREKSİYON AÇISI',['%80','%100','%130','%160','%200'],()=>'Büyüdükçe sağa/sola dönüş daha açılı ve hızlı olur. Normal: %100.'],
  ['gas','GAZ MODU',['Basılı tut','Otomatik','Kilitli'],()=>['GAZ tuşuna basılı tutarsın.','Gaz hep açık; sadece direksiyon ve FREN kullanırsın.','GAZ’a bir kez dokun: kilitlenir. Tekrar dokun veya fren yap: çözülür.'][S.gas]],
  ['assist','OTOMATİK MESAFE FRENİ',['Kapalı','Açık'],()=>S.assist?'Önündeki araca yaklaşınca hızını kendiliğinden düşürür.':'Tamamen elle sürersin.'],
  ['curve','VİRAJ SIKLIĞI',['Az','Normal','Çok'],()=>['Yol neredeyse hiç dönmez (eski düzen).','Orta sıklıkta sağa ve sola virajlar.','Sık sık sağa ve sola virajlar.'][S.curve]],
  ['fxPreset','HIZ EFEKTLERİ',['Tam','Sakin','Kapalı'],()=>[ 'Tüm efektler açık.','Hız çizgileri, kenar karartma ve hızla uzaklaşma kapalı. Mide bulantısı için önerilir.','Tüm ekran efektleri kapalı: en sakin görüntü.'][S.fxPreset]||'Özel seçim: aşağıdan tek tek aç veya kapat.'],
- ['controlMode','KONTROL MODU',['Kaydırma','Klasik Tuşlar','Yeni Dokunmatik'],modeDescription],
+ ['controlMode','KONTROL MODU',['Kaydırma','Tuşlar','Dokunmatik','Direksiyon'],modeDescription],
  ['buttonPrefs','KLASİK TUŞLAR',[],()=>'Klasik modda görünmesini istediğin tuşları seç. Gazı kapatırsan araç otomatik ilerler.']
 ];
 const el=document.createElement('div');el.id='setp';

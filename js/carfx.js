@@ -27,7 +27,7 @@ const FIN_BY_NAME={'Spor Mavi':'metal','Spor Kırmızı':'gloss','Spor Sarı':'g
  'Vektor S1':'satin','Kuzey GT':'satin','Anadolu 4x4':'satin','Mira S':'metal','Apex R':'matte','Polis Aracı':'solid',
  'Delta Kanat K12':'satin','Asil Majestik':'gloss','Boğa Q400':'gloss','Bulvar Kralı V8':'gloss','Kuzgun M36':'metal',
  'Bozkır Atı 69':'gloss','Kor ZX-28':'gloss','Yıldırım E10':'pearl','Panora Gran':'metal','Aura RX V8':'pearl',
- 'Fırtına 288 GTX':'gloss','Minik Sprint':'gloss','Alora Q4':'metal','Marmara Gran GT':'metal','Zenit Hiper Z':'matte'};
+ 'Fırtına 288 GTX':'gloss','Minik Sprint':'gloss','Alora Q4':'metal','Marmara Gran GT':'metal','Zenit Hiper Z':'matte','Testa Kırmızı':'gloss','Testa Beyaz':'pearl'};
 const FIN_BY_KEY={player:'metal',red:'gloss',dark:'metal',grey:'metal',white:'solid',taxi:'solid',npcBlue:'metal',npcSilver:'metal',npcGreen:'satin',npcSand:'satin',npcWine:'pearl',
  truck:'solid',truckRed:'solid',bombTruck:'solid',rampTruck:'solid',rampTruckLow:'solid',rampTruckHigh:'solid',police:'solid',fugitive:'gloss',ambulance:'solid',testaRed:'gloss',testaWhite:'pearl'};
 // Kamyon ve ambulansta kaput/bagaj panel çizgisi çizilmez

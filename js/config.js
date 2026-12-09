@@ -1,5 +1,5 @@
 // Asfalt Rüzgârı: tüm ayarlar ve renk şablonu burada
-const CFG={ver:'3.14.1',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
+const CFG={ver:'3.15.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
 // Çarpma eşikleri (km/h cinsinden çarpma hızı = çarpışma yönündeki göreli hız)
 // soft altı: hiçbir şey olmaz • soft-hard arası: polis tetiklenir • hard üstü: kaza (oyun biter)
 hit:{soft:30,hard:50},
@@ -55,7 +55,7 @@ shop:{on:true,goldMul:.5,price:{
  'Spor Kırmızı':250,'Spor Sarı':250,'Spor Yeşil':250,'Spor Mor':250,'Delta Kanat K12':350,'Bulvar Kralı V8':350,
  'Kuzgun M36':600,'Bozkır Atı 69':600,'Kor ZX-28':650,'Yıldırım E10':650,'Alora Q4':700,
  'Boğa Q400':1000,'Apex R':1000,'Marmara Gran GT':1100,'Panora Gran':1200,
- 'Aura RX V8':1600,'Fırtına 288 GTX':1800,'Zenit Hiper Z':2500}},
+ 'Aura RX V8':1600,'Fırtına 288 GTX':1800,'Zenit Hiper Z':2500,'Testa Kırmızı':2200,'Testa Beyaz':2200}},
 // DEVAM ET: oyun sonunda altınla kaldığın yerden devam • cost: ilk bedel • step: her devamda eklenen • max: bir oyunda en çok kaç kez • safe: devamdan sonra çarpışmasız saniye
 revive:{on:true,cost:150,step:150,max:3,safe:3},
 friends:{cost:200,stay:40,arriveV:760,arriveMax:7,ready:.7,gap:.75,missileV:2400,turn:11,life:2.6,show:5.8,hunt:.45,leaveV:2600,leaveAcc:1700,leaveMax:6},

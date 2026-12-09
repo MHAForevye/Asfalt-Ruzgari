@@ -1,4 +1,12 @@
-# Asfalt Rüzgârı v3.14.1
+# Asfalt Rüzgârı v3.15.0
+
+## v3.15.0 yaması (3B kamera, kokpit, direksiyon, Testa süper otomobilleri)
+- **Kamera:** Ayarlar > KAMERA, klavyede `V` ya da ekrandaki kamera düğmesi. 3 görünüm: **Üstten** (eski), **Arkadan 3B** (eğik perspektif, araçlar arkadan görünür) ve **Kokpit** (araç içi: dönen direksiyon, gösterge paneli, dikiz aynası; arkandaki polis aynada yanıp söner). Seçim cihazda saklanır.
+- **Araç görünümü:** 3B görünümlerde her araç (oyuncu, trafik, polis, kamyon, ambulans, motosiklet, arkadaş araçları) üstten sprite'tan türetilen perspektifli modelle çizilir: bagaj, arka cam, tavan, ön cam, kaput, arka yüz, stop lambaları, plaka ve egzoz. Palmiye, kaya, agav, korkuluk ve aydınlatma direkleri de gerçek perspektifle çizilir.
+- **Direksiyon:** Ayarlar > KONTROL MODU > **Direksiyon**. Ekrandaki direksiyonu parmakla (ya da fareyle) çevir; bırakınca ortaya döner. FREN ve NİTRO tuşları sağdadır. Kokpitte araçtaki direksiyon doğrudan döner. Her görünümde ve her kontrol modunda klavye direksiyonu da çevirir.
+- **Testa Kırmızı ve Testa Beyaz:** Arkadaş desteğinin iki süper otomobili garajda satın alınır (2200 altın) ve sürülür.
+- Kod: yeni `js/cam3d.js`. Çarpışma ve fizik değişmedi, yalnızca çizim. `Üstten` görünümde bu modül hiç çalışmaz.
+
 
 ## v3.14.1 yaması
 - Oyun arka plana alınınca ses artık durdurulur.
