@@ -1075,21 +1075,26 @@ function exit3D(dt){
   if(far&&far.y>-4){const fy2=Math.min(H,far.y);g.fillStyle=fog;g.fillRect(0,0,W,fy2+1);const gr=g.createLinearGradient(0,fy2,0,fy2+H*.14);gr.addColorStop(0,fog);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=1;g.fillStyle=gr;g.fillRect(0,fy2,W,H*.14)}
   else if(CM===1){const gr=g.createLinearGradient(0,0,0,H*.2);gr.addColorStop(0,fog);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.55;g.fillStyle=gr;g.fillRect(0,0,W,H*.2);g.globalAlpha=1}
   const items=[],Yr=y=>fy-y,Xr=(x,y)=>x-fx+shW(y);
+  // v3.17: palmiye, kaya, agav, korkuluk ve direkler WebGL'de (araçlarla aynı derinlik tamponu). CFG.env3d.on:false ya da WebGL yoksa eski 2B çizim.
+  const E3=!!(window.Car3D&&Car3D.hasEnv&&Car3D.hasEnv()&&!(CFG.env3d&&CFG.env3d.on===false));
   const yTop=fy-p.y1-60,yBot=fy-p.y0+60;
   // yol kenarı bitkileri ve kayalar
   for(let k=Math.floor(yTop/110);k<=Math.floor(yBot/110);k++)for(const sd of[-1,1]){
     const h=n=>hs(k*13.7+sd*5.3+n),r=h(1),t=r<.38?'palm':r<.52?'rock':r<.64?'agave':null;if(!t)continue;
     const wy=k*110+h(3)*110;if(nearBridge(wy,60)||ovCover(wy)||(sd<0&&uCover(wy)))continue;
     const wx=sd*(lim+70+h(2)*240),sc=(.8+h(4)*.6)*(t==='palm'?1.15:1.05);
-    items.push({y:wy,f:()=>C3.bill(g,t,Xr(wx,wy),Yr(wy),sc)})}
+    if(E3)Car3D.addEnv(t,Xr(wx,wy),Yr(wy),{s:sc,v:Math.floor(h(5)*12),yaw:h(6)*6.2832,ph:h(7)*60,t:h(8)});
+    else items.push({y:wy,f:()=>C3.bill(g,t,Xr(wx,wy),Yr(wy),sc)})}
   // korkuluklar (90 birimlik parçalar)
   for(const sg of railSegs(yTop,yBot))for(const sd of[-1,1])for(const sub of uCut(sg[0],sg[1],sd)){
     for(let a=Math.max(sub[0],yTop);a<Math.min(sub[1],yBot);a+=90){const b2=Math.min(a+90,sub[1],yBot),x=sd*(lim+10);
+      if(E3){const X0=Xr(x,b2),Y0=Yr(b2),X1=Xr(x,a),Y1=Yr(a);Car3D.addEnv('rail',X0,Y0,{mx:sd,sy:Math.max(.02,Math.hypot(X1-X0,Y1-Y0)/90),yaw:Math.atan2(X1-X0,Y1-Y0)});continue}
       items.push({y:(a+b2)/2-1000,f:()=>C3.rail(g,Xr(x,a),Yr(b2),Yr(a),night),yy:(a+b2)/2});items[items.length-1].y=(a+b2)/2}}
-  eachLamp(yTop,yBot,(sd,y,px,hx)=>{items.push({y:y,f:()=>C3.lamp(g,Xr(px,y),Xr(hx,y),Yr(y),night)})});
+  eachLamp(yTop,yBot,(sd,y,px,hx)=>{if(E3)Car3D.addEnv('lamp',Xr(px,y),Yr(y),{mx:sd});else items.push({y:y,f:()=>C3.lamp(g,Xr(px,y),Xr(hx,y),Yr(y),night)})});
   // araçlar
   let vmax=-1e9;for(const q of c3q){const o=q.o,ry=o.y+o.h/2;items.push({y:o.y,f:()=>C3.drawVehicle(g,o,Xr(o.x,ry),Yr(ry),q.lift,q.ang)});if(o.y>vmax)vmax=o.y}
-  if(window.Car3D&&vmax>-1e9)items.push({y:vmax+.01,f:()=>Car3D.flush(g,{p,W,H,DPR,night,fog,time:rtm,ql:QL})});
+  if(E3)items.push({y:1e12,f:()=>Car3D.flush(g,{p,W,H,DPR,night,fog,time:rtm,ql:QL,wind:(CFG.env3d&&CFG.env3d.sway!=null)?CFG.env3d.sway:1,blob:(CFG.env3d&&CFG.env3d.blob!=null)?CFG.env3d.blob:1})});
+  else if(window.Car3D&&vmax>-1e9)items.push({y:vmax+.01,f:()=>Car3D.flush(g,{p,W,H,DPR,night,fog,time:rtm,ql:QL})});
   items.sort((a,b)=>a.y-b.y);
   for(const it of items)it.f();
   c3q.length=0;

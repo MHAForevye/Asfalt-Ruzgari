@@ -1,4 +1,15 @@
-# Asfalt Rüzgârı v3.16.0
+# Asfalt Rüzgârı v3.17.0
+
+## v3.17.0 yaması (gerçek 3B çevre)
+
+- Palmiye, kaya, agav, korkuluk ve aydınlatma direkleri artık sprite değil, gerçek 3B ağ. Araçlarla aynı WebGL bağlamında ve aynı derinlik tamponunda çizilir; araç/çevre örtüşmesi piksel doğrulukla doğru olur.
+- Palmiye: eğimli, halkalı, uca doğru incelen gövde; kıvrımlı, tarak yapraklı 13 yaprak; rüzgârla salınır. 3 çeşit.
+- Kaya: köşeli yüzlü, 4 çeşit, yanında küçük taşlar. Agav: 3 katmanlı rozet, 2 çeşit.
+- Korkuluk: W profilli şerit, ayak, ara parça, reflektör; virajda yola uyar. Direk: konik gövde, kavisli kol, lamba gövdesi ve camı.
+- Gece: direk lambası yola sıcak ışık havuzu ve parıltı bırakır. Nesne diplerinde yumuşak temas gölgesi vardır (gerçek güneş gölgesi bir sonraki yama).
+- Yeni dosya: js/env3d.js. Ayar: CFG.env3d = {on, sway, blob} (js/config.js). on:false ya da WebGL yoksa eski 2B çizim aynen çalışır.
+
+# Önceki sürüm: v3.16.0
 
 ## v3.16.0 yaması (gerçek 3B araçlar)
 - **Gerçek 3B motor:** yeni `js/car3d.js` (WebGL, harici kütüphane yok). Araçlar artık üstten sprite'tan türetilen kutu değil, gerçek 3B ağlardır: gövde, cam, tavan, sütunlar, ayna, tampon, far, stop, plaka, egzoz, tekerlek (lastik + dönen jant deseni), tekerlek yuvası.

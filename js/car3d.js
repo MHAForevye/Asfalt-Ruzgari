@@ -3,11 +3,14 @@
 // fresnel yansıma (gökyüzü/ufuk ortam haritası), lake parlaması, gece far/stop ışığı ve gerçek derinlik tamponu vardır.
 // Kamera cam3d.js ile birebir aynıdır (aynı f, camH, phi, back, cy), böylece yol düzlemiyle tam oturur.
 // WebGL yoksa ya da bağlam kaybolursa Car3D.ready() false döner ve eski sprite tabanlı çizim çalışır.
+// v3.17: çevre nesneleri (palmiye, kaya, agav, korkuluk, aydınlatma direği) aynı WebGL bağlamında ve aynı derinlik tamponunda çizilir.
+// Nesne geometrileri js/env3d.js içindedir; burada yalnızca kuyruk, gölgelendirici (malzeme 20-29), rüzgâr salınımı ve zemin dekalları vardır.
 (()=>{
 'use strict';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let gl=null,cvs=null,prog=null,U=null,A=null,ok=0,lost=false,gw=0,gh=0;
 const queue=[],cache=new Map(),tint=new WeakMap();
+const envQ=[],ENV=Object.create(null),DQ=320;let dvb=null,dec=null,nd=0;
 
 // ---------- küçük vektör yardımcıları ----------
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -214,11 +217,17 @@ function getMesh(o){
 
 // ---------- gölgelendiriciler ----------
 const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec2 aUV;attribute float aM;
-uniform vec4 uC1;uniform vec4 uC2;uniform vec4 uPos;
-varying vec3 vN;varying vec3 vW;varying vec2 vUV;varying float vM;varying float vZ;varying float vD;
+uniform vec4 uC1;uniform vec4 uC2;uniform vec4 uPos;uniform vec4 uSc;uniform vec4 uSw;
+varying vec3 vN;varying vec3 vW;varying vec2 vUV;varying float vM;varying float vZ;varying float vD;varying vec3 vL;
 void main(){float c=cos(uPos.w),s=sin(uPos.w);
- vec3 wp=vec3(aP.x*c+aP.y*s,-aP.x*s+aP.y*c,aP.z)+uPos.xyz;
- vN=vec3(aN.x*c+aN.y*s,-aN.x*s+aN.y*c,aN.z);vW=wp;vUV=aUV;vM=aM;vZ=aP.z;
+ vec3 p=aP*uSc.xyz;
+ float hh=clamp(aP.z/max(uSw.z,1.),0.,1.);
+ float sw=uSc.w*hh*hh*(.65+.35*sin(uSw.x*.9+uSw.y));
+ p.x+=sw*sin(uSw.x*1.35+uSw.y);p.y+=sw*.45*sin(uSw.x*1.1+uSw.y*1.7+1.3);
+ if(aM>20.5&&aM<21.5)p.z+=sin(uSw.x*3.1+uSw.y*2.+aUV.y*6.)*uSc.w*.035*aUV.y;
+ vec3 wp=vec3(p.x*c+p.y*s,-p.x*s+p.y*c,p.z)+uPos.xyz;
+ vec3 nn=aN*sign(uSc.xyz);
+ vN=vec3(nn.x*c+nn.y*s,-nn.x*s+nn.y*c,nn.z);vW=wp;vUV=aUV;vM=aM;vZ=aP.z;vL=aP;
  float ry=wp.y+uC2.w,rz=wp.z-uC1.y,zc=ry*uC1.z-rz*uC1.w,yc=ry*uC1.w+rz*uC1.z;vD=zc;
  float N=8.,F=4000.;
  float nx=wp.x*uC1.x/zc/(uC2.x*.5),ny=1.-2.*uC2.z+2.*yc*uC1.x/(zc*uC2.y);
@@ -230,7 +239,7 @@ precision highp float;
 precision mediump float;
 #endif
 
-varying vec3 vN;varying vec3 vW;varying vec2 vUV;varying float vM;varying float vZ;varying float vD;
+varying vec3 vN;varying vec3 vW;varying vec2 vUV;varying float vM;varying float vZ;varying float vD;varying vec3 vL;
 uniform vec3 uPaint;uniform vec3 uPaint2;uniform vec3 uCam;uniform vec3 uSun;uniform vec3 uTop;uniform vec3 uHor;uniform vec3 uGnd;uniform vec3 uFog;
 uniform vec4 uM;uniform vec4 uM2;
 vec3 env(vec3 r){float h=r.z;vec3 sky=mix(uHor,uTop,smoothstep(0.,.75,h));vec3 gr=mix(uHor*.5,uGnd,smoothstep(0.,-.4,h));
@@ -238,9 +247,14 @@ vec3 env(vec3 r){float h=r.z;vec3 sky=mix(uHor,uTop,smoothstep(0.,.75,h));vec3 g
  c+=vec3(1.,.95,.82)*(pow(sd,48.)*1.4+pow(sd,5.)*.14)*uM.x;
  c+=vec3(.85,.9,1.)*smoothstep(.02,.2,h)*smoothstep(.5,.2,h)*.12*uM.x;return c;}
 void main(){
+ if(vM>39.5){ // zemin dekalları: 40 temas gölgesi, 41 lamba ışık havuzu, 42 lamba parıltısı (önceden çarpılmış alfa)
+  float d=length(vUV),st=vN.x;
+  if(vM<40.5){float a=smoothstep(1.,.05,d);a*=a;gl_FragColor=vec4(0.,0.,0.,a*st);return;}
+  if(vM<41.5){float a=pow(smoothstep(1.,0.,d),1.6)*st;gl_FragColor=vec4(vec3(1.,.74,.36)*a*.5,a*.5);return;}
+  float a=pow(max(1.-d,0.),2.3)*st;gl_FragColor=vec4(vec3(1.,.82,.5)*a,a*.7);return;}
  vec3 N=normalize(vN),V=normalize(uCam-vW);if(dot(N,V)<0.)N=-N;
  int m=int(vM+.5);float day=uM.x;float night=1.-day;
- vec3 alb=uPaint;float gloss=.9,refl=.85,spec=.8,metal=0.,emi=0.;vec3 emc=vec3(0.);bool glass=false;
+ vec3 alb=uPaint;float gloss=.9,refl=.85,spec=.8,metal=0.,emi=0.;vec3 emc=vec3(0.);bool glass=false;float wrap=0.,trans=0.;
  if(m==1){alb=vec3(.025,.035,.045);glass=true;}
  else if(m==2){alb=vec3(.045,.047,.05);refl=.18;spec=.25;}
  else if(m==3){float rad=length(vUV);float a=atan(vUV.y,vUV.x)+uM.w;float sp=smoothstep(.12,.3,abs(sin(a*2.5)));float hub=smoothstep(.22,.18,rad);
@@ -257,8 +271,25 @@ void main(){
  else if(m==15){alb=vec3(.82,.1,.1);refl=.6;}
  else if(m==16){alb=vec3(.12,.12,.14);refl=.15;spec=.2;}
  else if(m==17){alb=uPaint2;gloss=.6;refl=.45;}
+ else if(m==20){float ring=.5+.5*sin(vL.z*.95),grain=.5+.5*sin(vL.z*.31+vN.x*5.);
+   alb=mix(vec3(.3,.22,.14),vec3(.66,.53,.37),ring*.55+grain*.25)*mix(.7,1.15,smoothstep(0.,160.,vL.z));refl=.05;spec=.1;wrap=.15;}
+ else if(m==21){float side=abs(vUV.x),far=smoothstep(520.,1100.,vD);float ph=fract(vUV.y*24.-side*.9);
+   if(side>.1&&ph>mix(.58,.97,far))discard;
+   alb=mix(uPaint,uPaint2,vUV.y)*(.88+.12*sin(vUV.y*50.));wrap=.45;trans=.75;refl=.05;spec=.12;}
+ else if(m==22){vec3 q=vL*.045;float n1=(sin(q.x*3.1+q.y*2.3)+sin(q.z*4.3+q.x*1.7)+sin((q.x+q.y+q.z)*5.9))*.1667+.5;
+   float strata=.5+.5*sin(vL.z*.28+n1*3.);alb=mix(uPaint2,uPaint,n1*.6+strata*.4);
+   alb=mix(alb,vec3(.55,.53,.46),smoothstep(.55,.95,N.z)*.3);refl=.04;spec=.08;wrap=.1;}
+ else if(m==23){float side=abs(vUV.x);alb=mix(vec3(.1,.27,.2),vec3(.44,.64,.52),smoothstep(0.,.9,vUV.y))*uPaint;
+   alb=mix(alb,alb*1.35,smoothstep(.12,0.,side)*.6);alb=mix(alb,vec3(.62,.58,.3),smoothstep(.86,1.,side)*.5);
+   wrap=.35;trans=.35;refl=.12;spec=.35;}
+ else if(m==24){alb=vec3(.62,.64,.66)*(.88+.12*sin(vL.y*.35));metal=.55;refl=.55;spec=.7;}
+ else if(m==25){alb=vec3(.26,.28,.3);refl=.2;spec=.3;}
+ else if(m==26){alb=vec3(.3,.33,.36);metal=.3;refl=.35;spec=.5;}
+ else if(m==27){alb=vec3(.9,.88,.8);emi=.35+night*2.2;emc=vec3(1.,.78,.45);refl=.3;}
+ else if(m==28){alb=vec3(.95,.45,.05);emi=.1+night*.35;emc=vec3(1.,.5,.1);refl=.5;}
+ else if(m==29){alb=vec3(.2,.12,.06);refl=.1;spec=.2;wrap=.3;}
  else if(m==0){gloss=.92;refl=.85;}
- vec3 L=normalize(uSun);float nl=max(dot(N,L),0.);
+ vec3 L=normalize(uSun);float nl=max((dot(N,L)+wrap)/(1.+wrap),0.);
  vec3 sunc=mix(vec3(.25,.3,.5),vec3(1.,.96,.88),day)*(.35+.65*day);
  vec3 amb=mix(uGnd*.8,mix(uHor,uTop,.5)*1.05,N.z*.5+.5);
  float ao=mix(.5,1.,smoothstep(0.,.3,vZ/max(uM2.x,1.)));if(m==6)ao=1.;
@@ -270,6 +301,7 @@ void main(){
  else{vec3 tintc=metal>.5?alb:vec3(1.);col+=e*F*refl*tintc*(m==0||m==17?1.15:1.)+e*metal*.55*alb;}
  vec3 H=normalize(L+V);float sh=pow(max(dot(N,H),0.),glass?120.:(m==0||m==17)?70.:30.);
  col+=sunc*sh*spec*(glass?1.3:(m==0||m==17)?.8:.3)*step(.0,dot(N,L));
+ col+=alb*sunc*trans*max(-dot(N,L),0.)*.55;
  col+=emc*emi;
  // gece: far ışığıyla yakın ön yüzey aydınlanması
  col*=1.+ .0;
@@ -286,10 +318,11 @@ function init(){
     if(!gl)throw new Error('webgl yok');
     prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
     if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
-    gl.useProgram(prog);U={};['uC1','uC2','uPos','uPaint','uPaint2','uCam','uSun','uTop','uHor','uGnd','uFog','uM','uM2'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+    gl.useProgram(prog);U={};['uC1','uC2','uPos','uSc','uSw','uPaint','uPaint2','uCam','uSun','uTop','uHor','uGnd','uFog','uM','uM2'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
     A={aP:gl.getAttribLocation(prog,'aP'),aN:gl.getAttribLocation(prog,'aN'),aUV:gl.getAttribLocation(prog,'aUV'),aM:gl.getAttribLocation(prog,'aM')};
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
-    cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;ok=0;cache.clear();queue.length=0},false);
+    dvb=gl.createBuffer();dec=new Float32Array(DQ*54);
+    cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;ok=0;cache.clear();queue.length=0;envQ.length=0},false);
     ok=1;
   }catch(err){ok=-1;try{console.warn('car3d',err)}catch(_){}}
   return ok===1}
@@ -299,15 +332,45 @@ function ready(){return ok===1?true:ok===0&&!lost?init():false}
 function add(o,X,Y,lift,ang){
   if(!ready()||!o||!o.s)return false;
   queue.push({o,X,Y:Y+(o.h||80)/2,lift:lift||0,ang:ang||0});return true}
+// ---------- çevre nesneleri (v3.17) ----------
+// regEnv(ad,{build(v)->MB, nv, H, aoH, sway, blob:[rx,ry,güç], lamp, c(t)->[renk1,renk2]}) js/env3d.js'ten çağrılır
+function regEnv(name,d){ENV[name]=d}
+function hasEnv(){return ready()&&!!ENV.palm}
+// o: {s ölçek, v çeşit, yaw, ph rüzgâr fazı, t 0..1 renk oynaması, mx -1 ayna (sol taraf), sy uzunluk çarpanı}
+function addEnv(kind,X,Y,o){
+  if(!ready()||!ENV[kind])return false;
+  envQ.push({kind,k:ENV[kind],X,Y,o:o||{}});return true}
+function getEnvMesh(kind,v){
+  const d=ENV[kind],vv=((v|0)%d.nv+d.nv)%d.nv,key='env|'+kind+'|'+vv;let m=cache.get(key);if(m)return m;
+  const B=d.build(vv);
+  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(B.V),gl.STATIC_DRAW);
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(B.I),gl.STATIC_DRAW);
+  m={vb,ib,n:B.I.length};cache.set(key,m);return m}
+let warmL=null;
+function warmStep(){ // tüm çevre ağlarını kare başına birer birer önceden kur (oyun sırasında takılma olmasın)
+  if(!warmL){warmL=[];for(const k in ENV)for(let v=0;v<ENV[k].nv;v++)warmL.push([k,v])}
+  const w=warmL.shift();if(w&&!cache.has('env|'+w[0]+'|'+w[1])){try{getEnvMesh(w[0],w[1])}catch(e){try{console.warn('env3d',e)}catch(_){}}}}
+function bindMesh(m){
+  gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);
+  gl.enableVertexAttribArray(A.aP);gl.vertexAttribPointer(A.aP,3,gl.FLOAT,false,36,0);
+  gl.enableVertexAttribArray(A.aN);gl.vertexAttribPointer(A.aN,3,gl.FLOAT,false,36,12);
+  gl.enableVertexAttribArray(A.aUV);gl.vertexAttribPointer(A.aUV,2,gl.FLOAT,false,36,24);
+  gl.enableVertexAttribArray(A.aM);gl.vertexAttribPointer(A.aM,1,gl.FLOAT,false,36,32)}
+// dekal dörtgeni: merkez (cx,cy,cz), yarı eksenler a (u) ve b (v), malzeme 40/41/42, güç st
+function dq(cx,cy,cz,ax,ay,az,bx,by,bz,m,st){
+  if(nd>=DQ)return;let o=nd*54;nd++;
+  const V=(x,y,z,u,w)=>{dec[o++]=x;dec[o++]=y;dec[o++]=z;dec[o++]=st;dec[o++]=0;dec[o++]=1;dec[o++]=u;dec[o++]=w;dec[o++]=m};
+  const x0=cx-ax-bx,y0=cy-ay-by,z0=cz-az-bz,x1=cx+ax-bx,y1=cy+ay-by,z1=cz+az-bz,x2=cx+ax+bx,y2=cy+ay+by,z2=cz+az+bz,x3=cx-ax+bx,y3=cy-ay+by,z3=cz-az+bz;
+  V(x0,y0,z0,-1,-1);V(x1,y1,z1,1,-1);V(x2,y2,z2,1,1);V(x0,y0,z0,-1,-1);V(x2,y2,z2,1,1);V(x3,y3,z3,-1,1)}
 const col=(r,g,b)=>[r/255,g/255,b/255];
 function parseCol(s,d){const m=/(\d+)\D+(\d+)\D+(\d+)/.exec(s||'');return m?[+m[1]/255,+m[2]/255,+m[3]/255]:d}
-// env: {p, night, fog, time, W, H, DPR, ql}
+// env: {p, night, fog, time, W, H, DPR, ql, wind}
 function flush(g,env){
-  const n=queue.length;if(!n||!ok){queue.length=0;return}
+  const n=queue.length+envQ.length;if(!n||!ok){queue.length=0;envQ.length=0;return}
   const p=env.p,dpr=Math.min(env.DPR||1,2)*(env.ql>=2?.75:1),w=Math.max(2,Math.round(env.W*dpr)),h=Math.max(2,Math.round(env.H*dpr));
   if(w!==gw||h!==gh){cvs.width=gw=w;cvs.height=gh=h}
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(prog);
+  gl.useProgram(prog);gl.depthMask(true);gl.disable(gl.BLEND);
   const k=cl(env.night||0,0,1),mix=(a,b)=>a+(b-a)*k,day=1-k;
   gl.uniform4f(U.uC1,p.f,p.camH,p.cp,p.sp);gl.uniform4f(U.uC2,p.W,p.H,p.cy,p.back);
   gl.uniform3f(U.uCam,0,-p.back,p.camH);
@@ -317,23 +380,50 @@ function flush(g,env){
   const fg=parseCol(env.fog,[.74,.84,.91]);gl.uniform3f(U.uFog,fg[0],fg[1],fg[2]);
   const t=env.time||performance.now()/1000;
   gl.bindBuffer(gl.ARRAY_BUFFER,null);
-  // yakından uzağa değil; derinlik tamponu sıralar
+  gl.uniform4f(U.uSc,1,1,1,0);gl.uniform4f(U.uSw,t,0,1,0);
+  // araçlar (derinlik tamponu sıralar)
   for(const q of queue){
     const m=getMesh(q.o);if(!m)continue;
     const pt=paintOf(q.o,m.type);
-    gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);
-    gl.enableVertexAttribArray(A.aP);gl.vertexAttribPointer(A.aP,3,gl.FLOAT,false,36,0);
-    gl.enableVertexAttribArray(A.aN);gl.vertexAttribPointer(A.aN,3,gl.FLOAT,false,36,12);
-    gl.enableVertexAttribArray(A.aUV);gl.vertexAttribPointer(A.aUV,2,gl.FLOAT,false,36,24);
-    gl.enableVertexAttribArray(A.aM);gl.vertexAttribPointer(A.aM,1,gl.FLOAT,false,36,32);
+    bindMesh(m);
     gl.uniform4f(U.uPos,q.X,q.Y,q.lift,q.ang);
     gl.uniform3f(U.uPaint,pt.a[0],pt.a[1],pt.a[2]);gl.uniform3f(U.uPaint2,pt.b[0],pt.b[1],pt.b[2]);
     const br=q.o.br>.2||q.o.braking?1:0;
     gl.uniform4f(U.uM,day,t,br,-(q.o.y||0)/m.R);gl.uniform4f(U.uM2,m.W,0,k>.25?1:0,0);
     gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}
-  queue.length=0;
-  g.drawImage(cvs,0,0,env.W,env.H)}
-function clear(){queue.length=0}
+  // çevre nesneleri: aynı derinlik tamponunda, araçlarla doğru örtüşür
+  nd=0;const wind=env.wind==null?1:env.wind,blobK=(.3+.55*day);
+  if(envQ.length){
+    gl.uniform4f(U.uM,day,t,0,0);
+    for(const e of envQ){
+      const d=e.k,o=e.o;let m;try{m=getEnvMesh(e.kind,o.v)}catch(err){continue}
+      bindMesh(m);const sc=o.s||1,tt=o.t==null?.5:o.t,cc=d.c?d.c(tt):[[.7,.7,.7],[.5,.5,.5]];
+      gl.uniform4f(U.uPos,e.X,e.Y,0,o.yaw||0);
+      gl.uniform4f(U.uSc,sc*(o.mx||1),sc*(o.sy||1),sc,(d.sway||0)*sc*wind);gl.uniform4f(U.uSw,t,o.ph||0,d.H||1,0);
+      gl.uniform3f(U.uPaint,cc[0][0],cc[0][1],cc[0][2]);gl.uniform3f(U.uPaint2,cc[1][0],cc[1][1],cc[1][2]);
+      gl.uniform4f(U.uM2,d.aoH||100,0,k>.25?1:0,0);
+      gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
+      if(d.blob&&env.blob!==0)dq(e.X+(d.blob[3]||0)*sc,e.Y,.5,d.blob[0]*sc,0,0,0,d.blob[1]*sc,0,40,d.blob[2]*blobK*(env.blob==null?1:env.blob));
+      if(d.lamp&&k>.08){const mx=o.mx||1,hx=e.X-46*mx;
+        dq(hx-6*mx,e.Y,.5,150,0,0,0,215,0,41,.62*k);
+        dq(hx,e.Y-p.cp*8,128+p.sp*8,46,0,0,0,46*p.sp,46*p.cp,42,.85*k)}}
+    gl.uniform4f(U.uSc,1,1,1,0);gl.uniform4f(U.uSw,t,0,1,0)}
+  // dekallar: yumuşak temas gölgeleri, direk ışık havuzları ve parıltıları
+  if(nd){
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+    gl.uniform4f(U.uPos,0,0,0,0);gl.uniform4f(U.uM,day,t,0,0);gl.uniform4f(U.uM2,1,0,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);gl.bindBuffer(gl.ARRAY_BUFFER,dvb);gl.bufferData(gl.ARRAY_BUFFER,dec.subarray(0,nd*54),gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(A.aP);gl.vertexAttribPointer(A.aP,3,gl.FLOAT,false,36,0);
+    gl.enableVertexAttribArray(A.aN);gl.vertexAttribPointer(A.aN,3,gl.FLOAT,false,36,12);
+    gl.enableVertexAttribArray(A.aUV);gl.vertexAttribPointer(A.aUV,2,gl.FLOAT,false,36,24);
+    gl.enableVertexAttribArray(A.aM);gl.vertexAttribPointer(A.aM,1,gl.FLOAT,false,36,32);
+    gl.drawArrays(gl.TRIANGLES,0,nd*6);
+    gl.depthMask(true);gl.disable(gl.BLEND)}
+  queue.length=0;envQ.length=0;nd=0;
+  g.drawImage(cvs,0,0,env.W,env.H);
+  warmStep()}
+function clear(){queue.length=0;envQ.length=0}
 
-window.Car3D={ready,add,flush,clear,build,classify,SPEC,_dbg:()=>({gl,cvs,cache,ok,lost})};
+window.Car3D={ready,add,addEnv,regEnv,hasEnv,flush,clear,build,classify,SPEC,
+  kit:{MB,grid,box,ell,cyl,norm,sub,cross,dot,ip},_dbg:()=>({gl,cvs,cache,ok,lost})};
 })();

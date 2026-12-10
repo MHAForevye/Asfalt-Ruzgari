@@ -1,5 +1,5 @@
 // Asfalt Rüzgârı: tüm ayarlar ve renk şablonu burada
-const CFG={ver:'3.15.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
+const CFG={ver:'3.17.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
 // Çarpma eşikleri (km/h cinsinden çarpma hızı = çarpışma yönündeki göreli hız)
 // soft altı: hiçbir şey olmaz • soft-hard arası: polis tetiklenir • hard üstü: kaza (oyun biter)
 hit:{soft:30,hard:50},
@@ -59,6 +59,9 @@ shop:{on:true,goldMul:.5,price:{
 // DEVAM ET: oyun sonunda altınla kaldığın yerden devam • cost: ilk bedel • step: her devamda eklenen • max: bir oyunda en çok kaç kez • safe: devamdan sonra çarpışmasız saniye
 revive:{on:true,cost:150,step:150,max:3,safe:3},
 friends:{cost:200,stay:40,arriveV:760,arriveMax:7,ready:.7,gap:.75,missileV:2400,turn:11,life:2.6,show:5.8,hunt:.45,leaveV:2600,leaveAcc:1700,leaveMax:6},
+// Gerçek 3B çevre (v3.17, js/env3d.js): palmiye, kaya, agav, korkuluk ve aydınlatma direkleri WebGL'de, araçlarla aynı derinlik tamponunda.
+// on: false → eski 2B çizim • sway: palmiye rüzgâr salınımı çarpanı (0 = durağan) • blob: temas gölgesi koyuluğu (0 = kapalı)
+env3d:{on:true,sway:1,blob:1},
 // Araç kalite katmanı (v3.8.0, js/carfx.js): açılışta her araç sprite'ı bir kez piksel düzeyinde işlenir.
 // on: false → katmanı kapatır (düz eski görünüm; telefon çok eskiyse açılışı hızlandırır)
 // gloss: boya parlaklığı • flake: metalik pul dokusu • sharp: panel/panjur netliği • ao: cam ve tekerlek çevresi gölgesi
