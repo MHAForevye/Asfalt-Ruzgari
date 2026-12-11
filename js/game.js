@@ -1372,7 +1372,7 @@ gl=g.createRadialGradient(W/2,cyC,0,W/2,cyC,L.th*.8);gl.addColorStop(0,'rgba(255
 const f0=Math.floor(gPos)-4,f1=Math.ceil(gPos)+4;
 for(let i=f0;i<=f1;i++){const o=i-gPos,ao=Math.abs(o);if(ao*sp>avail/2-4)continue;
  const idx=((i%N)+N)%N,v=Sprites.garageCars[idx],scl=1-Math.min(ao,3)*.16,al=ao<.5?1:clamp(1.1-ao*.3,.15,.78),xx=W/2+o*sp,sa=v.sprite.width/v.sprite.height,ih=L.th*.84*scl,iw=ih*sa;
- const lki=isLocked(idx);g.globalAlpha=te*al*(lki?.45:1);g.drawImage(v.sprite,xx-iw/2,cyC-ih/2,iw,ih);if(lki){g.globalAlpha=te*al;lockIcon(xx,cyC,Math.max(9,ih*.2))}if(ao>.5)garageHit.push([xx-sp/2,L.carY-6,sp,L.th+12,idx])}
+ const lki=isLocked(idx);g.globalAlpha=te*al*(lki?.45:1);const t3=window.Car3D&&Car3D.thumb(v,ao<.5?performance.now()/1400:undefined);if(t3){const z=ih*(ao<.5?1.5:1.2);g.drawImage(t3,xx-z/2,cyC-z/2,z,z)}else g.drawImage(v.sprite,xx-iw/2,cyC-ih/2,iw,ih);if(lki){g.globalAlpha=te*al;lockIcon(xx,cyC,Math.max(9,ih*.2))}if(ao>.5)garageHit.push([xx-sp/2,L.carY-6,sp,L.th+12,idx])}
 g.globalAlpha=te;g.fillStyle='#ffd84a';g.beginPath();g.roundRect(W/2-11,L.carY+L.th+1,22,3,2);g.fill();
 // başla düğmesi ve alt yazı
 const bw=land?Math.min(L.colW,260):Math.min(260,W-64),bx=land?L.colX+(L.colW-bw)/2:(W-bw)/2;
