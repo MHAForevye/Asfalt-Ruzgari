@@ -91,6 +91,9 @@ const SPEC={
   prof:[[0,.6],[.02,.64],[.72,.64],[.9,.58],[1,.44]],wid:[[0,.48],[.03,.5],[.92,.5],[1,.46]],nose:.44,tail:.6},
  cab:{zb:.18,rt:.1,rb:.05,crown:.006,belt:.74,roof:1.3,cab:[.0,.05,.6,.92],wB:.95,tum:.9,cp:.1,R:.27,tw:.2,wt:[.2,.85],
   prof:[[0,.76],[.1,.78],[.8,.78],[.95,.7],[1,.55]],wid:[[0,.5],[.1,.5],[.95,.5],[1,.47]],nose:.55,tail:.76},
+ hatch:{zb:.09,rt:.1,rb:.05,crown:.014,belt:.5,roof:.84,cab:[.02,.17,.54,.72],wB:.9,tum:.8,cp:.25,R:.2,tw:.15,wt:[.17,.8],prof:[[0,.47],[.04,.52],[.7,.52],[.84,.46],[1,.31]],wid:[[0,.45],[.05,.49],[.12,.5],[.9,.49],[1,.4]],nose:.31,tail:.45},
+ wagon:{zb:.09,rt:.07,rb:.04,crown:.008,belt:.5,roof:.82,cab:[.01,.07,.57,.73],wB:.9,tum:.84,cp:.12,R:.2,tw:.15,wt:[.17,.8],prof:[[0,.48],[.03,.52],[.72,.52],[.86,.48],[1,.34]],wid:[[0,.47],[.04,.49],[.1,.5],[.9,.5],[1,.43]],nose:.34,tail:.47},
+ pickup:{zb:.14,rt:.05,rb:.04,crown:.006,belt:.56,roof:.92,cab:[.43,.47,.63,.76],wB:.93,tum:.85,cp:.3,R:.24,tw:.17,wt:[.17,.8],prof:[[0,.46],[.41,.46],[.44,.58],[.76,.58],[.9,.54],[1,.42]],wid:[[0,.48],[.03,.5],[.9,.5],[1,.45]],nose:.4,tail:.44},
  trailer:{zb:.2,rt:.05,rb:.03,crown:0,prof:[[0,1.45],[1,1.45]],wid:[[0,.5],[1,.5]],nose:1.45,tail:1.45}};
 
 const STYLE={};`Spor Mavi,coupe,1,1,1,2.5,3,2,2,d
@@ -119,10 +122,27 @@ Alora Q4,sedan,.94,.98,1,2.5,3,1,2,kd
 Marmara Gran GT,coupe,1,1.04,1.04,7,3,2,3,ce
 Zenit Hiper Z,super,.86,1.1,1.08,6,9,2,1,wlve,#222222
 Testa Kırmızı,super,.95,1.12,1.05,2.5,3,0,4,v
-Testa Beyaz,super,.95,1.12,1.05,5,9,0,4,vd`.split("\n").forEach(l=>{const a=l.split(",");STYLE[a[0]]={b:a[1],h:+a[2],w:+a[3],R:+a[4],sp:+a[5],rm:+a[6],hd:+a[7],tl:+a[8],f:a[9]||"",c2:a[10]}});
-function styleOf(o){try{const m=window.Sprites&&Sprites.garageCars.find(m=>m.sprite===o.s);return m&&!m.cop?STYLE[m.name]:null}catch(e){return null}}
+Testa Beyaz,super,.95,1.12,1.05,5,9,0,4,vd
+t0,sedan,1,1,1,2.5,3,0,0,
+t1,hatch,1,.92,.9,3,3,3,3,
+t2,wagon,1,1,1,5,3,0,3,r
+t3,pickup,1,1.02,1.1,3,13,0,3,g
+t4,suv,1,1.05,1.12,2.5,3,2,2,rb
+t5,van,.95,1,1,2,13,0,3,
+t6,boxy,1,.95,.95,6,3,1,1,c
+t7,coupe,1,1,1,5,13,2,2,d
+t8,hatch,1.14,.86,.84,2,3,1,1,t,#f2f2f2
+t9,van,1.15,1.05,1.02,3,3,3,0,r
+t10,pickup,.95,1,1.18,5,9,2,0,f
+t11,super,1.08,1.02,1,5,3,2,4,
+t12,suv,.84,1,1,6,13,3,0,d`.split("\n").forEach(l=>{const a=l.split(",");STYLE[a[0]]={b:a[1],h:+a[2],w:+a[3],R:+a[4],sp:+a[5],rm:+a[6],hd:+a[7],tl:+a[8],f:a[9]||"",c2:a[10]}});
+function styleOf(o){if(o.tv!=null)return STYLE['t'+o.tv];try{const m=typeof Sprites!=='undefined'&&(o.gar||Sprites.garageCars.find(m=>m.sprite===o.s));if(!m||m.cop)return null;
+  const st=STYLE[m.name],t=window.Tuning&&Tuning.get(m.name);if(!st||!t)return st;
+  const r={...st,...t};let f=st.f;if(t.wing!==undefined)f=f.replace(/[wd]/g,'')+t.wing;if(t.stripe!==undefined)f=f.replace('p','')+(t.stripe?'p':'');r.f=f+(t.kit||'');if(t.rimC)r.rm=3;return r}catch(e){return null}}
 function styled(st){const S=SPEC[st.b];return{...S,roof:S.belt+(S.roof-S.belt)*st.h,wid:S.wid.map(a=>[a[0],a[1]*st.w]),R:S.R*st.R,wing:0}}
 function extras(B,S,st,W,L){const h=L/2,f=st.f,has=c=>f.includes(c),rz=S.roof*W,tz=S.tail*W,hw=ip(S.wid,.1)*W,Y=t=>-h+L*t;
+  if(st.b==='pickup'){for(const s of[-1,1])box(B,s*W*.44*st.w,Y(.21),tz+.05*W,.07*W,L*.4,.11*W,0);box(B,0,Y(.015),tz+.05*W,W*.9*st.w,L*.025,.11*W,0)}
+  if(has('g')){box(B,-W*.14,Y(.18),tz+.11*W,W*.38,L*.13,.22*W,29);box(B,W*.18,Y(.3),tz+.08*W,W*.3,L*.1,.16*W,29)}
   if(has('w')){box(B,0,Y(.03),tz+.2*W,W*1.02*st.w,.07*L,.03*W,2);for(const s of[-1,1]){box(B,s*hw*.6,Y(.05),tz+.1*W,.04*W,.04*L,.19*W,2);box(B,s*W*.51*st.w,Y(.03),tz+.2*W,.025*W,.09*L,.1*W,0)}}
   if(has('d'))box(B,0,Y(.035),tz+.045*W,hw*1.7,.05*L,.04*W,0,-.35);
   if(has('s'))box(B,0,Y(.8),ip(S.prof,.8)*W+.035*W,W*.3,L*.13,.07*W,2);
@@ -213,7 +233,7 @@ function build(type,W,L,k,st){
   // tekerlekler ve kemer koyuluğu
   const R=S.R*W,tw=S.tw*W;
   for(const tt of S.wt){const y=-h+L*tt,hw=ip(S.wid,tt)*W;
-    for(const s of[-1,1]){wheel(B,s*hw*.86,y,R,R,tw,s,st?st.rm:3);
+    for(const s of[-1,1]){wheel(B,s*(hw-tw*.5+1.2),y,R,R,tw,s,st?st.rm:3);
       // tekerlek yuvası: yan düzlemde koyu disk
       const dx=s*(hw+.5),P=[];const c=B.vert([dx,y,R*1.05],[s,0,0],0,0,2);const ids=[];for(let j=0;j<=16;j++){const a=Math.PI*2*j/16;ids.push(B.vert([dx,y+R*1.18*Math.cos(a),R*1.05+R*1.12*Math.sin(a)],[s,0,0],0,0,2))}
       for(let j=0;j<16;j++)B.I.push(c,ids[j],ids[j+1])}}
@@ -231,7 +251,7 @@ function build(type,W,L,k,st){
 
 // ---------- tür tespiti ----------
 function classify(o){const k=o.k||'';let gm=null;
-  try{if(window.Sprites&&Sprites.garageCars)gm=Sprites.garageCars.find(m=>m.sprite===o.s)||null}catch(e){}
+  try{if(typeof Sprites!=='undefined'&&Sprites.garageCars)gm=(o.gar||Sprites.garageCars.find(m=>m.sprite===o.s))||null}catch(e){}
   const r=(o.h||80)/(o.w||40),nm=gm?(gm.name||'')+' '+(gm.desc||''):'';
   if(/moto/i.test(k))return'moto';
   if(/truck|tir|hauler/i.test(k))return'truck';
@@ -290,7 +310,7 @@ precision mediump float;
 
 varying vec3 vN;varying vec3 vW;varying vec2 vUV;varying float vM;varying float vZ;varying float vD;varying vec3 vL;
 uniform vec3 uPaint;uniform vec3 uPaint2;uniform vec3 uCam;uniform vec3 uSun;uniform vec3 uTop;uniform vec3 uHor;uniform vec3 uGnd;uniform vec3 uFog;
-uniform vec4 uM;uniform vec4 uM2;
+uniform vec4 uM;uniform vec4 uM2;uniform vec3 uRim;uniform vec3 uLight;uniform vec3 uGlass;uniform vec3 uGlow;
 vec3 env(vec3 r){float h=r.z;vec3 sky=mix(uHor,uTop,smoothstep(0.,.75,h));vec3 gr=mix(uHor*.5,uGnd,smoothstep(0.,-.4,h));
  vec3 c=h>0.?sky:gr;float sd=max(dot(r,uSun),0.);
  c+=vec3(1.,.95,.82)*(pow(sd,48.)*1.4+pow(sd,5.)*.14)*uM.x;
@@ -298,17 +318,18 @@ vec3 env(vec3 r){float h=r.z;vec3 sky=mix(uHor,uTop,smoothstep(0.,.75,h));vec3 g
 void main(){
  if(vM>39.5){ // zemin dekalları: 40 temas gölgesi, 41 lamba ışık havuzu, 42 lamba parıltısı (önceden çarpılmış alfa)
   float d=length(vUV),st=vN.x;
+  if(vM>42.5){float a=smoothstep(1.,.2,d)*st;gl_FragColor=vec4(uGlow*a,a*.45);return;}
   if(vM<40.5){float a=smoothstep(1.,.05,d);a*=a;gl_FragColor=vec4(0.,0.,0.,a*st);return;}
   if(vM<41.5){float a=pow(smoothstep(1.,0.,d),1.6)*st;gl_FragColor=vec4(vec3(1.,.74,.36)*a*.5,a*.5);return;}
   float a=pow(max(1.-d,0.),2.3)*st;gl_FragColor=vec4(vec3(1.,.82,.5)*a,a*.7);return;}
  vec3 N=normalize(vN),V=normalize(uCam-vW);if(dot(N,V)<0.)N=-N;
  int m=int(vM+.5);float day=uM.x;float night=1.-day;
  vec3 alb=uPaint;float gloss=.9,refl=.85,spec=.8,metal=0.,emi=0.;vec3 emc=vec3(0.);bool glass=false;float wrap=0.,trans=0.;
- if(m==1){alb=vec3(.025,.035,.045);glass=true;}
+ if(m==1){alb=uGlass;glass=true;}
  else if(m==2){alb=vec3(.045,.047,.05);refl=.18;spec=.25;}
  else if(m==3||m==9||m==13){float rad=length(vUV);float a=atan(vUV.y,vUV.x)+uM.w;float sp=smoothstep(.12,.3,abs(sin(a*uM2.y)));float hub=smoothstep(.22,.18,rad);
-   alb=mix(vec3(.05),vec3(.74,.77,.8),max(sp,hub)*smoothstep(1.,.9,rad));refl=.7;spec=1.;metal=1.;if(m==9)alb*=vec3(1.,.74,.3);if(m==13)alb*=.28;}
- else if(m==4){alb=vec3(.9,.9,.85);emi=.25+night*1.5+uM2.z*.5;emc=vec3(1.,.93,.75);refl=.5;}
+   alb=mix(vec3(.05),vec3(.74,.77,.8),max(sp,hub)*smoothstep(1.,.9,rad));refl=.7;spec=1.;metal=1.;if(m==9)alb*=vec3(1.,.74,.3);if(m==13)alb*=.28;if(m==3)alb*=uRim;}
+ else if(m==4){alb=uLight*.9;emi=.35+night*1.5+uM2.z*.5;emc=uLight;refl=.5;}
  else if(m==5){alb=vec3(.35,.02,.03);emi=.3+uM.z*1.6+night*.35;emc=vec3(1.,.12,.08);refl=.4;}
  else if(m==6){alb=vec3(.03);refl=.08;spec=.12;}
  else if(m==7){alb=vec3(.85,.84,.76);refl=.1;spec=.2;}
@@ -347,7 +368,7 @@ void main(){
  vec3 R=reflect(-V,N);float nv=max(dot(N,V),0.);float fr=pow(1.-nv,5.);
  float f0=glass?.07:(m==0||m==17)?.05:.03;float F=(f0+(1.-f0)*fr);
  vec3 e=env(R);
- if(glass){col+=e*(.28+.85*F)*1.1;}
+ if(glass){col+=e*(.28+.85*F)*1.1+uGlass*.5;}
  else{vec3 tintc=metal>.5?alb:vec3(1.);col+=e*F*refl*tintc*(m==0||m==17?1.15:1.)+e*metal*.55*alb;}
  vec3 H=normalize(L+V);float sh=pow(max(dot(N,H),0.),glass?120.:(m==0||m==17)?70.:30.);
  col+=sunc*sh*spec*(glass?1.3:(m==0||m==17)?.8:.3)*step(.0,dot(N,L));
@@ -368,7 +389,7 @@ function init(){
     if(!gl)throw new Error('webgl yok');
     prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
     if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
-    gl.useProgram(prog);U={};['uC1','uC2','uPos','uSc','uSw','uPaint','uPaint2','uCam','uSun','uTop','uHor','uGnd','uFog','uM','uM2'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+    gl.useProgram(prog);U={};['uC1','uC2','uPos','uSc','uSw','uPaint','uPaint2','uCam','uSun','uTop','uHor','uGnd','uFog','uM','uM2','uRim','uLight','uGlass','uGlow'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
     A={aP:gl.getAttribLocation(prog,'aP'),aN:gl.getAttribLocation(prog,'aN'),aUV:gl.getAttribLocation(prog,'aUV'),aM:gl.getAttribLocation(prog,'aM')};
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
     dvb=gl.createBuffer();dec=new Float32Array(DQ*54);
@@ -443,6 +464,7 @@ function flush(g,env){
     gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}
   // çevre nesneleri: aynı derinlik tamponunda, araçlarla doğru örtüşür
   nd=0;const wind=env.wind==null?1:env.wind,blobK=(.3+.55*day);
+  for(const q of queue){const m=getMesh(q.o);if(m)glowQuad(m,q.X,q.Y,q.lift,q.ang)}
   if(envQ.length){
     gl.uniform4f(U.uM,day,t,0,0);
     for(const e of envQ){
@@ -459,6 +481,26 @@ function flush(g,env){
         dq(hx,e.Y-p.cp*8,128+p.sp*8,46,0,0,0,46*p.sp,46*p.cp,42,.85*k)}}
     gl.uniform4f(U.uSc,1,1,1,0);gl.uniform4f(U.uSw,t,0,1,0)}
   // dekallar: yumuşak temas gölgeleri, direk ışık havuzları ve parıltıları
+  drawDecals(day,t);
+  queue.length=0;envQ.length=0;nd=0;
+  g.drawImage(cvs,0,0,env.W,env.H);
+  warmStep()}
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),stripe=m=>m.st&&m.st.f.includes('p')?m.W*.055:0;
+function setPaint(m,pt){const s=m.st||{},u=(n,c,d)=>gl.uniform3fv(U[n],c?hex(c):d);
+  u('uPaint',s.paint,pt.a);u('uPaint2',s.c2||(s.f&&s.f.includes('p')?'#f2f2f2':0),s.paint?hex(s.paint):pt.b);
+  u('uRim',s.rimC,[1,1,1]);u('uLight',s.light,[1,.93,.75]);u('uGlass',s.glass,[.025,.035,.045]);if(s.glow)u('uGlow',s.glow)}
+const thumbs=new Map();let live=null;
+function thumb(v,ang){
+  if(!ready()||!v.sprite)return null;const spin=ang!==undefined;const id=v.name+JSON.stringify(window.Tuning&&Tuning.get(v.name));let c=spin?live:thumbs.get(id);if(c&&!spin)return c;
+  const S=256,L=96,m=getMesh({s:v.sprite,w:48,h:L,k:'player',tv:v.tv,gar:v.tv==null?v:null}),D=L*4,phi=.36,co=Math.cos(phi),si=Math.sin(phi);
+  if(!c){c=document.createElement('canvas');c.width=c.height=S;if(spin)live=c;else thumbs.set(id,c)}
+  cvs.width=cvs.height=S;gw=gh=0;gl.viewport(0,0,S,S);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);
+  gl.uniform4f(U.uC1,S*3.1,D*si+14,co,si);gl.uniform4f(U.uC2,S,S,.5,D*co);gl.uniform3f(U.uCam,0,-D*co,D*si+14);
+  gl.uniform3f(U.uSun,-.42,-.55,.72);gl.uniform3f(U.uTop,.3,.53,.8);gl.uniform3f(U.uHor,.75,.84,.91);gl.uniform3f(U.uGnd,.26,.27,.28);
+  gl.uniform4f(U.uSc,1,1,1,0);gl.uniform4f(U.uSw,0,0,1,0);bindMesh(m);setPaint(m,paintOf({s:v.sprite},m.type));
+  gl.uniform4f(U.uPos,0,0,0,spin?ang:.65);gl.uniform4f(U.uM,1,0,0,0);gl.uniform4f(U.uM2,m.W,m.st?m.st.sp:2.5,0,stripe(m));
+  gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);nd=0;glowQuad(m,0,0,0,spin?ang:.65);drawDecals(1,0);nd=0;const x=c.getContext('2d');x.clearRect(0,0,S,S);x.drawImage(cvs,0,0);return c}
+function drawDecals(day,t){
   if(nd){
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
     gl.uniform4f(U.uPos,0,0,0,0);gl.uniform4f(U.uM,day,t,0,0);gl.uniform4f(U.uM2,1,0,0,0);
@@ -469,24 +511,22 @@ function flush(g,env){
     gl.enableVertexAttribArray(A.aM);gl.vertexAttribPointer(A.aM,1,gl.FLOAT,false,36,32);
     gl.drawArrays(gl.TRIANGLES,0,nd*6);
     gl.depthMask(true);gl.disable(gl.BLEND)}
-  queue.length=0;envQ.length=0;nd=0;
-  g.drawImage(cvs,0,0,env.W,env.H);
-  warmStep()}
-const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),stripe=m=>m.st&&m.st.f.includes('p')?m.W*.055:0;
-function setPaint(m,pt){const a=pt.a,b=m.st&&m.st.c2?hex(m.st.c2):pt.b;gl.uniform3f(U.uPaint,a[0],a[1],a[2]);gl.uniform3f(U.uPaint2,b[0],b[1],b[2])}
-const thumbs=new Map();let live=null;
-function thumb(v,ang){
-  if(!ready()||!v.sprite)return null;const spin=ang!==undefined;let c=spin?live:thumbs.get(v.name);if(c&&!spin)return c;
-  const S=256,L=96,m=getMesh({s:v.sprite,w:48,h:L,k:'player'}),D=L*4,phi=.36,co=Math.cos(phi),si=Math.sin(phi);
-  if(!c){c=document.createElement('canvas');c.width=c.height=S;if(spin)live=c;else thumbs.set(v.name,c)}
-  cvs.width=cvs.height=S;gw=gh=0;gl.viewport(0,0,S,S);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);
-  gl.uniform4f(U.uC1,S*3.1,D*si+14,co,si);gl.uniform4f(U.uC2,S,S,.5,D*co);gl.uniform3f(U.uCam,0,-D*co,D*si+14);
-  gl.uniform3f(U.uSun,-.42,-.55,.72);gl.uniform3f(U.uTop,.3,.53,.8);gl.uniform3f(U.uHor,.75,.84,.91);gl.uniform3f(U.uGnd,.26,.27,.28);
-  gl.uniform4f(U.uSc,1,1,1,0);gl.uniform4f(U.uSw,0,0,1,0);bindMesh(m);setPaint(m,paintOf({s:v.sprite},m.type));
-  gl.uniform4f(U.uPos,0,0,0,spin?ang:.65);gl.uniform4f(U.uM,1,0,0,0);gl.uniform4f(U.uM2,m.W,m.st?m.st.sp:2.5,0,stripe(m));
-  gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);const x=c.getContext('2d');x.clearRect(0,0,S,S);x.drawImage(cvs,0,0);return c}
+}
+function glowQuad(m,X,Y,lift,ang){if(!m.st||!m.st.glow)return;const c=Math.cos(ang),n=Math.sin(ang),w=m.W*1.05,l=m.L*.68;dq(X,Y,lift+.8,w*c,-w*n,0,l*n,l*c,0,43,.95)}
+// kuşbakışı görünüm: 2B kamerada da gerçek 3B modeller (bir kez çizilip önbelleğe alınır)
+function top(o){
+  if(!o.s||!ready()||(o.tv==null&&!styleOf(o)))return null;
+  const m=getMesh(o),T=m.tops||(m.tops=new WeakMap());let c=T.get(o.s);if(c)return c;
+  const W=Math.round(m.W*4.6),H=Math.round(m.L*3),D=500;c=document.createElement('canvas');c.width=W;c.height=H;
+  cvs.width=W;cvs.height=H;gw=gh=0;gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);
+  gl.uniform4f(U.uC1,2*D,D,0,1);gl.uniform4f(U.uC2,W,H,.5,0);gl.uniform3f(U.uCam,0,0,D);
+  gl.uniform3f(U.uSun,-.5,.3,.81);gl.uniform3f(U.uTop,.3,.53,.8);gl.uniform3f(U.uHor,.75,.84,.91);gl.uniform3f(U.uGnd,.26,.27,.28);
+  gl.uniform4f(U.uSc,1,1,1,0);gl.uniform4f(U.uSw,0,0,1,0);bindMesh(m);setPaint(m,paintOf(o,m.type));
+  gl.uniform4f(U.uPos,0,0,0,0);gl.uniform4f(U.uM,1,0,0,0);gl.uniform4f(U.uM2,m.W,m.st?m.st.sp:2.5,0,stripe(m));
+  gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);nd=0;glowQuad(m,0,0,0,0);drawDecals(1,0);nd=0;
+  c.getContext('2d').drawImage(cvs,0,0);T.set(o.s,c);return c}
 function clear(){queue.length=0;envQ.length=0}
 
-window.Car3D={thumb,STYLE,ready,add,addEnv,regEnv,hasEnv,flush,clear,build,classify,SPEC,
+window.Car3D={top,thumb,STYLE,ready,add,addEnv,regEnv,hasEnv,flush,clear,build,classify,SPEC,
   kit:{MB,grid,box,ell,cyl,norm,sub,cross,dot,ip},_dbg:()=>({gl,cvs,cache,ok,lost})};
 })();

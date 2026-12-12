@@ -149,7 +149,7 @@ function finishDrag(e){
 }
 addEventListener('pointerdown',e=>{
  const tg=e.target&&e.target.closest?e.target:null;
- if(tg&&tg.closest('#setp'))return;
+ if(tg&&tg.closest('#setp,#tune'))return;
  // Düzenleme modunda oyun hareketi devre dışıdır; görünür bütün kontrol tuşları taşınabilir.
  if(TC.layoutEdit){const b=tg&&tg.closest('#ui .btn');if(b&&POSITION_IDS.includes(b.id)){beginDrag(e,b);return}return}
  const target=tg&&tg.closest('[data-tap]');

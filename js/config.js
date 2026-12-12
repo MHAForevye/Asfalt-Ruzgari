@@ -1,5 +1,5 @@
 // Asfalt Rüzgârı: tüm ayarlar ve renk şablonu burada
-const CFG={ver:'3.17.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
+const CFG={ver:'3.19.0',name:'Asfalt Rüzgârı',lane:68,lanes:6,maxSpeed:1000,accel:430,brake:820,nosTop:1.28,nosAcc:380,steerAng:.36,grip:11,drift:3.2,
 // Çarpma eşikleri (km/h cinsinden çarpma hızı = çarpışma yönündeki göreli hız)
 // soft altı: hiçbir şey olmaz • soft-hard arası: polis tetiklenir • hard üstü: kaza (oyun biter)
 hit:{soft:30,hard:50},

@@ -1,6 +1,6 @@
 # Son yama: 100 madde
 
-## Yapıldı (cihazda henüz denenmedi)
+## Yapıldı (masaüstü tarayıcıda denendi, telefonda denenmeli)
 1. ✅ Araca özel tavan yüksekliği
 2. ✅ Araca özel genişlik
 3. ✅ Araca özel teker boyu
@@ -28,8 +28,8 @@
 25. ✅ Önbellek sürümü 3.18
 
 ## Araç
-26. ⬜ Trafik araçlarına çeşit
-27. ⬜ Pikap gövdesi
+26. ✅ Trafik araçlarına çeşit (13 gövde: sedan, hatchback, station, pikap, SUV, van, coupe...)
+27. ✅ Pikap gövdesi
 28. ⬜ Cabrio gövdesi
 29. ⬜ Otobüs
 30. ⬜ 3B iç mekân ve sürücü
@@ -39,9 +39,9 @@
 34. ⬜ Kırılan farlar
 35. ⬜ Sinyal lambaları
 36. ⬜ Geri vites lambası
-37. ⬜ Boya seçimi
-38. ⬜ Jant seçimi
-39. ⬜ Kanat seçimi
+37. ✅ Boya, ikinci renk ve şerit seçimi
+38. ✅ Jant modeli ve rengi
+39. ✅ Spoiler ve ek parça seçimi (raf, hava girişi, egzoz, çamurluk)
 40. ⬜ Plaka yazısı
 
 ## 3B / hız
@@ -55,8 +55,8 @@
 48. ⬜ Pil tasarrufu modu
 49. ⬜ Arka planda durdurma
 50. ⬜ Zayıf telefonda test
-51. ⬜ Islak yol yansıması
-52. ⬜ Far ışık hüzmesi
+51. ⬜ Islak yol yansıması (neon alt ışık yapıldı)
+52. ⬜ Far ışık hüzmesi (far rengi seçimi yapıldı)
 53. ⬜ Egzoz alevi
 54. ⬜ Lastik dumanı
 55. ⬜ Yağmur
